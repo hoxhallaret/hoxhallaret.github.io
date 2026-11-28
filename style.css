@@ -382,3 +382,8 @@ footer .soc{width:46px;height:46px;border-radius:14px}footer .soc svg{width:24px
 .fr.noimg .ini{color:#0b1a16;opacity:.18}
 .film .hf b{left:6px;right:6px;bottom:6px;padding:5px 7px;border-radius:7px;background:rgba(6,14,12,.82);font-size:13px}
 .fr img,.film .hf img{height:94%}
+
+/* studio look: black background + green light behind the head (user 28 Nov ref) */
+.fr,.fr.noimg,.film .hf{background:radial-gradient(42% 34% at 50% 34%,rgba(70,255,180,.75),rgba(24,170,120,.35) 45%,rgba(6,40,30,0) 75%),radial-gradient(90% 70% at 50% 40%,#08251c,#000 72%)}
+.fr img,.film .hf img{height:96%;filter:drop-shadow(0 0 18px rgba(0,0,0,.55))}
+.fr.noimg .ini{color:#fff;opacity:.22}
