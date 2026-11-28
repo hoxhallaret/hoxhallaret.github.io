@@ -1,1 +1,1 @@
-window.HOXIMG=["hasan", "jusuf", "kujtim", "sadullah"];
+window.HOXIMG=["enis", "hasan", "jusuf", "kujtim", "sadullah"];
