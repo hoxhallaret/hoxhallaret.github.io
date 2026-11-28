@@ -50,9 +50,7 @@ const PH = [
 const now = new Date(), hr = now.getHours() + now.getMinutes() / 60;
 const phase = PH.filter(p => p.from <= hr).pop();
 const mode = (hr >= 3 && hr < 14) ? 'm' : 'e';
-root.style.setProperty('--sky1', phase.s[0]); root.style.setProperty('--sky2', phase.s[1]); root.style.setProperty('--sky3', phase.s[2]);
-root.style.setProperty('--sun', phase.sun); root.style.setProperty('--sun-ink', phase.ink);
-document.querySelector('meta[name=theme-color]').content = phase.s[0];
+
 window.HX.phase = phase; window.HX.hr = hr;
 
 function drawSky() {
@@ -60,30 +58,15 @@ function drawSky() {
   const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
   const x = cv.getContext('2d'), W = cv.width, H = cv.height;
-  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, phase.s[0]); g.addColorStop(.62, phase.s[1]); g.addColorStop(1, phase.s[2]);
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#020605'); g.addColorStop(.55, '#07231b'); g.addColorStop(1, '#0d4a39');
   x.fillStyle = g; x.fillRect(0, 0, W, H);
-  const night = phase.k === 'nate' || phase.k === 'agim';
-  if (night) { let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 220; i++) { x.globalAlpha = .2 + rnd() * .7; x.fillStyle = '#fff'; const z = rnd() * 1.6 * dpr; x.beginPath(); x.arc(rnd() * W, rnd() * H * .75, z, 0, 7); x.fill(); } x.globalAlpha = 1; }
-  // sun / moon on an arc across the sky, by the real hour
-  const t = night ? ((hr + 4) % 24) / 12 : (hr - 5) / 15;
-  const cx = W * (.5 + .44 * Math.min(1, Math.max(0, t))), cy = H * (.92 - Math.sin(Math.PI * Math.min(1, Math.max(0, t))) * .62);
-  const rad = Math.max(W, H) * .07;
-  const glow = x.createRadialGradient(cx, cy, 0, cx, cy, rad * 6); glow.addColorStop(0, phase.sun + 'aa'); glow.addColorStop(1, phase.sun + '00');
+  const glow = x.createRadialGradient(W * .78, H * .3, 0, W * .78, H * .3, W * .55); glow.addColorStop(0, 'rgba(94,242,192,.34)'); glow.addColorStop(1, 'rgba(94,242,192,0)');
   x.fillStyle = glow; x.fillRect(0, 0, W, H);
-  const m = document.createElement('canvas'); m.width = m.height = Math.ceil(rad * 1.2); const mx = m.getContext('2d'), c0 = rad * .6;
-  mx.fillStyle = phase.sun; mx.beginPath(); mx.arc(c0, c0, rad * .55, 0, 7); mx.fill();
-  if (night) { mx.globalCompositeOperation = 'destination-out'; mx.beginPath(); mx.arc(c0 + rad * .25, c0 - rad * .12, rad * .5, 0, 7); mx.fill(); }
-  x.drawImage(m, cx - c0, cy - c0);
-  // layered hills
-  const hills = [[.78, .10, .5], [.86, .07, .7], [.93, .05, .9]];
-  hills.forEach(([y0, amp, a], i) => {
-    x.fillStyle = `rgba(4,10,12,${a * .55})`; x.beginPath(); x.moveTo(0, H);
-    for (let px = 0; px <= W; px += 8) { const yy = H * (y0 + amp * Math.sin(px / W * (3 + i) + i * 1.7) * .5 + amp * .3 * Math.sin(px / W * 11 + i)); x.lineTo(px, yy); }
-    x.lineTo(W, H); x.fill();
-  });
-  // grain
-  const n = x.createImageData(256, 256); for (let i = 0; i < n.data.length; i += 4) { const v = Math.random() * 255; n.data[i] = n.data[i + 1] = n.data[i + 2] = v; n.data[i + 3] = 14; }
+  x.save(); x.globalCompositeOperation = 'screen'; x.filter = `blur(${40 * dpr}px)`;
+  x.fillStyle = 'rgba(120,255,210,.10)'; x.beginPath(); x.moveTo(W * .55, 0); x.lineTo(W * .72, 0); x.lineTo(W * .4, H); x.lineTo(W * .25, H); x.fill(); x.restore();
+  const big = x.createRadialGradient(-W * .05, -H * .3, 0, -W * .05, -H * .3, H * 1.1); big.addColorStop(0, 'rgba(255,255,255,.07)'); big.addColorStop(.6, 'rgba(255,255,255,.02)'); big.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = big; x.fillRect(0, 0, W, H);
+  const n = x.createImageData(256, 256); for (let i = 0; i < n.data.length; i += 4) { const v = Math.random() * 255; n.data[i] = n.data[i + 1] = n.data[i + 2] = v; n.data[i + 3] = 30; }
   const tile = document.createElement('canvas'); tile.width = tile.height = 256; tile.getContext('2d').putImageData(n, 0, 0);
   x.fillStyle = x.createPattern(tile, 'repeat'); x.fillRect(0, 0, W, H);
 }

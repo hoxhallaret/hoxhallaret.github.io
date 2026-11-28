@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const { $, esc, toast, store } = window.HX;
-const NAMES = ['Sabahu', 'Lindja e diellit', 'Dreka', 'Ikindia', 'Akshami', 'Jacia'];
+const NAMES = ['Imsaku', 'Lindja e diellit', 'Dreka', 'Ikindia', 'Akshami', 'Jacia'];
 const GEN = { shkup: 'Shkupit', tetove: 'Tetovës', gostivar: 'Gostivarit', kercove: 'Kërçovës', diber: 'Dibrës', struge: 'Strugës', oher: 'Ohrit', manastir: 'Manastirit', prilep: 'Prilepit', veles: 'Velesit', kumanove: 'Kumanovës', shtip: 'Shtipit', strumice: 'Strumicës', radovish: 'Radovishit', kavadarci: 'Kavadarit' };
 const KAABA = [21.422487, 39.826206];
 const P = window.PLACES, TKI = window.TKI;
@@ -62,7 +62,7 @@ async function render() {
     if (i < 0) { const nm = data[key(new Date(d.getTime() + 864e5))], tm = new Date(d.getTime() + 864e5); const row = (nm || m)[(nm ? tm.getDate() : d.getDate()) - 1].split(' '); target = toMin(row[0]) * 60 + 86400; label = NAMES[0]; }
     else { target = toMin(t[i]) * 60; label = NAMES[i]; }
     const r = target - s, h = Math.floor(r / 3600), mm = Math.floor(r % 3600 / 60), ss = r % 60;
-    const el = $('#nzNext'); if (el) el.innerHTML = `Deri në <b>${label === 'Sabahu' ? 'namazin e Sabahut' : label === 'Jacia' ? 'namazin e Jacisë' : label === 'Dreka' ? 'namazin e Drekës' : label === 'Ikindia' ? 'namazin e Ikindisë' : 'namazin e Akshamit'}</b><span>${h ? h + ':' : ''}${String(mm).padStart(h ? 2 : 1, '0')}:${String(ss).padStart(2, '0')}</span>`;
+    const el = $('#nzNext'); if (el) el.innerHTML = `Deri në <b>${label === 'Imsaku' ? 'kohën e Imsakut' : label === 'Jacia' ? 'namazin e Jacisë' : label === 'Dreka' ? 'namazin e Drekës' : label === 'Ikindia' ? 'namazin e Ikindisë' : 'namazin e Akshamit'}</b><span>${h ? h + ':' : ''}${String(mm).padStart(h ? 2 : 1, '0')}:${String(ss).padStart(2, '0')}</span>`;
   };
   upd(); tick = setInterval(upd, 1000);
   // month table
@@ -128,7 +128,8 @@ window.HX.namaziOpen = () => {
 window.HX.nextPrayer = async () => {  // for the home tile
   const l = store.get('loc', null) || { n: 'Shkup', c: 'shkup' }; const data = await loadCity(l.c); const now = new Date(); const m = data[key(now)]; if (!m) return null;
   const t = m[now.getDate() - 1].split(' '), nm = now.getHours() * 60 + now.getMinutes(); const i = t.findIndex((x, j) => j !== 1 && toMin(x) > nm);
-  return { place: l.n, name: i < 0 ? NAMES[0] : NAMES[i], time: i < 0 ? '' : t[i], all: t };
+  if (i < 0) { const tm = new Date(now.getTime() + 864e5), nm2 = data[key(tm)]; const row = nm2 ? nm2[tm.getDate() - 1].split(' ') : t; return { place: l.n, name: NAMES[0], time: row[0], all: t }; }
+  return { place: l.n, name: NAMES[i], time: t[i], all: t };
 };
 if (location.hash === '#namazi') window.HX.namaziOpen();
 })();
