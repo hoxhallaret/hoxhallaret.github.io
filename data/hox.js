@@ -1,0 +1,1 @@
+window.HOXIMG=["hasan", "jusuf", "kujtim", "sadullah"];

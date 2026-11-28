@@ -308,7 +308,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:70;opa
 .film::before,.film::after{content:"";position:absolute;top:0;bottom:0;width:30px;background:repeating-linear-gradient(#020504 0 10px,rgba(205,255,236,.82) 10px 22px,#020504 22px 34px);
   -webkit-mask:linear-gradient(90deg,transparent 8px,#000 8px 22px,transparent 22px);mask:linear-gradient(90deg,transparent 8px,#000 8px 22px,transparent 22px)}
 .film::before{left:0}.film::after{right:0}
-.film img{width:100%;aspect-ratio:4/5;object-fit:cover;filter:saturate(.75) sepia(.15) hue-rotate(110deg) contrast(1.05);border-radius:3px}
+.film img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:3px}
 .film.f2{right:330px;top:120px;width:230px;transform:rotate(-8deg) rotateY(18deg);opacity:.55}
 .socials{position:absolute;right:max(24px,env(safe-area-inset-right,0px));bottom:34px;display:flex;gap:14px;z-index:2}
 .soc{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;text-decoration:none;position:relative;transition:transform .2s;
@@ -322,3 +322,19 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:70;opa
 .soc[hidden]{display:none}
 @media (max-width:899px){.hero-film{width:60vw;right:-150px;opacity:.26}.film.f2{display:none}.socials{bottom:22px;gap:10px}.soc{width:48px;height:48px;border-radius:15px}.soc svg{width:26px;height:26px}.hero .wrap{padding-bottom:90px}}
 footer .soc{width:46px;height:46px;border-radius:14px}footer .soc svg{width:24px;height:24px}
+
+/* hoxha cards: natural-colour cut-outs on a soft gradient, some cards big, some small */
+.hcards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:150px;grid-auto-flow:dense}
+.hcard{position:relative;border-radius:22px;overflow:hidden;text-decoration:none;color:#fff;isolation:isolate;
+  background:radial-gradient(80% 70% at 50% 30%,rgba(255,255,255,.16),transparent 70%),linear-gradient(165deg,var(--h1),var(--h2));box-shadow:0 18px 36px -22px rgba(0,0,0,.7)}
+.hcard.big{grid-column:span 2;grid-row:span 2}.hcard.mid{grid-row:span 2}
+.hcard img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:88%;width:auto;max-width:none;z-index:-1;transition:transform .35s}
+.hcard:hover img{transform:translateX(-50%) scale(1.04)}
+.hcard::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,rgba(0,0,0,.78));z-index:-1}
+.hcard .hn{position:absolute;left:14px;right:14px;bottom:12px;display:grid;gap:3px}
+.hcard .hn small{font:700 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.hcard .hn b{font:800 18px/1.05 var(--display)}
+.hcard.big .hn b{font-size:28px}
+.hcard .hn i{font:600 12.5px/1 var(--body);font-style:normal;opacity:.8}
+.hcard.noimg{display:flex;align-items:center;justify-content:center}
+.hcard.noimg .ini{font:800 46px/1 var(--display);opacity:.35;margin-bottom:30px}
