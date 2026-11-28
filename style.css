@@ -387,3 +387,24 @@ footer .soc{width:46px;height:46px;border-radius:14px}footer .soc svg{width:24px
 .fr,.fr.noimg,.film .hf{background:radial-gradient(42% 34% at 50% 34%,rgba(70,255,180,.75),rgba(24,170,120,.35) 45%,rgba(6,40,30,0) 75%),radial-gradient(90% 70% at 50% 40%,#08251c,#000 72%)}
 .fr img,.film .hf img{height:96%;filter:drop-shadow(0 0 18px rgba(0,0,0,.55))}
 .fr.noimg .ini{color:#fff;opacity:.22}
+
+/* hero wall: three moving film strips with every hoxha, behind the text */
+.hero-film{display:none}
+.hero-wall{position:absolute;left:-12%;right:-12%;top:-30%;bottom:-30%;z-index:0;transform:rotate(-8deg);display:flex;flex-direction:column;justify-content:center;gap:22px;pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(3,10,8,.93) 0%,rgba(3,10,8,.82) 38%,rgba(3,10,8,.45) 62%,rgba(3,10,8,.18) 100%),linear-gradient(0deg,rgba(3,10,8,.7),transparent 30%)}
+.hero .wrap,.hero .socials{position:relative;z-index:2}
+.hero .socials{position:absolute}
+.hw-row{position:relative;background:#020504;padding:24px 0;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.hw-row::before,.hw-row::after{content:"";position:absolute;left:0;right:0;height:12px;background:repeating-linear-gradient(90deg,transparent 0 12px,rgba(205,255,236,.8) 12px 26px,transparent 26px 38px);z-index:1}
+.hw-row::before{top:6px}.hw-row::after{bottom:6px}
+.hw-track{display:flex;gap:10px;width:max-content;animation:hwmove 90s linear infinite}
+.hw-row.r1 .hw-track{animation-duration:110s;animation-direction:reverse}
+.hw-row.r2 .hw-track{animation-duration:100s}
+@keyframes hwmove{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.hw-track{animation:none}}
+.hw-row .hf{position:relative;display:block;flex:none;width:170px;aspect-ratio:4/5;border-radius:3px;overflow:hidden;isolation:isolate;
+  background:radial-gradient(42% 34% at 50% 34%,rgba(70,255,180,.7),rgba(24,170,120,.3) 45%,rgba(6,40,30,0) 75%),radial-gradient(90% 70% at 50% 40%,#08251c,#000 72%)}
+.hw-row .hf img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:94%;width:auto;max-width:none;z-index:-1}
+.hw-row .hf b{position:absolute;left:6px;right:6px;bottom:6px;padding:5px 7px;border-radius:7px;background:rgba(6,14,12,.82);color:#fff;font:800 13px/1.05 var(--display)}
+@media (max-width:899px){.hw-row .hf{width:120px}.hero::after{background:linear-gradient(90deg,rgba(3,10,8,.9),rgba(3,10,8,.7)),linear-gradient(0deg,rgba(3,10,8,.7),transparent 30%)}}
