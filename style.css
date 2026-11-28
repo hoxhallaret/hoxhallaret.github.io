@@ -338,3 +338,13 @@ footer .soc{width:46px;height:46px;border-radius:14px}footer .soc svg{width:24px
 .hcard .hn i{font:600 12.5px/1 var(--body);font-style:normal;opacity:.8}
 .hcard.noimg{display:flex;align-items:center;justify-content:center}
 .hcard.noimg .ini{font:800 46px/1 var(--display);opacity:.35;margin-bottom:30px}
+
+.tp{padding-right:80px;min-height:126px}
+.tp::after{display:none}
+.ticon{position:absolute;right:14px;top:14px;width:56px;height:56px;border-radius:18px;display:grid;place-items:center;transform:rotate(-6deg);transition:transform .25s;
+  background:linear-gradient(150deg,var(--t1),var(--t2));box-shadow:0 14px 24px -10px var(--t2),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -6px 10px rgba(0,0,0,.18)}
+.ticon::before{content:"";position:absolute;left:10%;right:10%;top:6%;height:40%;border-radius:14px 14px 40% 40%;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,0))}
+.ticon svg{width:30px;height:30px;position:relative;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.tp:hover .ticon{transform:rotate(0) translateY(-3px) scale(1.05)}
+.tp b{overflow-wrap:anywhere}
+@media (max-width:899px){.tp{padding-right:60px}.ticon{width:44px;height:44px;border-radius:14px;right:10px;top:10px}.ticon svg{width:24px;height:24px}}

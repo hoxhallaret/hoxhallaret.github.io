@@ -139,6 +139,26 @@ function listView({ items, card, listEl, filterEl, searchEl, key }) {
   render();
 }
 
+
+const TICON = {  // simple line icons, white, drawn on a glossy tile (no people, no faces)
+  namazi: '<path d="M12 3c-2.5 2-4 3.6-4 5.8V20h8V8.8C16 6.6 14.5 5 12 3z"/><path d="M5 20V12.5a2 2 0 0 1 4 0M15 12.5a2 2 0 0 1 4 0V20M3 20h18M12 3V1.5"/>',
+  ramazani: '<path d="M15.5 3.5a8.5 8.5 0 1 0 5 11.8A7 7 0 1 1 15.5 3.5z"/><path d="M18 3l.6 1.4L20 5l-1.4.6L18 7l-.6-1.4L16 5l1.4-.6z"/>',
+  pendimi: '<path d="M12 21s-7-4.6-7-10.2A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7 2.8C19 16.4 12 21 12 21z"/><path d="M9.5 12.5 11.5 14.5 15 11"/>',
+  durimi: '<path d="M3 20 9.5 8l4 7 2.5-4L21 20z"/><path d="m7.6 11.4 1.9 1.6 1.6-1.4"/>',
+  lutja: '<path d="M8 21v-6.5L5.5 10a1.6 1.6 0 0 1 2.7-1.6L10 11V5.5a1.5 1.5 0 0 1 3 0V11l1.8-2.6a1.6 1.6 0 0 1 2.7 1.6L15 14.5V21"/>',
+  ahireti: '<path d="M6 21V10a6 6 0 0 1 12 0v11"/><path d="M3 21h18M10 21v-5a2 2 0 0 1 4 0v5"/>',
+  familja: '<path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M12 17.5s-3-1.8-3-4a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 2.2-3 4-3 4z"/>',
+  morali: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="M12 15.5s-2.6-1.5-2.6-3.4a1.4 1.4 0 0 1 2.6-.7 1.4 1.4 0 0 1 2.6.7c0 1.9-2.6 3.4-2.6 3.4z"/>',
+  besimi: '<path d="M12 2.5 14.4 8l6 .5-4.6 3.9 1.4 5.9L12 15.2l-5.2 3.1 1.4-5.9L3.6 8.5l6-.5z"/>',
+  profeti: '<path d="M4 21V13a8 8 0 0 1 16 0v8"/><path d="M2.5 21h19M12 5V2.5M9 21v-4a3 3 0 0 1 6 0v4"/>',
+  dija: '<path d="M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2z"/><path d="M12 6.5v14"/>',
+  rinia: '<path d="M7 3h10M7 21h10M8 3v3.5a4 4 0 0 0 8 0V3M8 21v-3.5a4 4 0 0 1 8 0V21"/>'
+};
+const TCOL = { namazi: ['#5ef2c0', '#0f8f6a'], ramazani: ['#ffd27a', '#c7801a'], pendimi: ['#ff9ab0', '#c2335a'], durimi: ['#9cc8ff', '#2f6fc7'],
+  lutja: ['#c7a8ff', '#6b3fc7'], ahireti: ['#7fe3f0', '#167f91'], familja: ['#ffb38a', '#c75a1f'], morali: ['#a6f07a', '#3f9a1a'],
+  besimi: ['#ffe58a', '#b58a0f'], profeti: ['#6fe0a8', '#127a4f'], dija: ['#8fd0ff', '#1f6fa8'], rinia: ['#f0a6ff', '#9a2fb3'] };
+const ticon = k => { const [c1, c2] = TCOL[k] || ['#5ef2c0', '#0f8f6a']; return `<span class="ticon" style="--t1:${c1};--t2:${c2}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${TICON[k] || ''}</svg></span>`; };
+
 /* ---------- home ---------- */
 function home() {
   const DY = ['E diel', 'E hënë', 'E martë', 'E mërkurë', 'E enjte', 'E premte', 'E shtunë'], MO = ['janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor', 'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor'];
@@ -157,7 +177,7 @@ function home() {
     <div class="qcf" style="font-size:clamp(24px,2.6vw,30px)">${qcfHTML(a.q)}</div><p class="ayah-sq">${a.t}</p>
     <div class="row-actions"><a class="act" href="#studio" data-poster="a${ai}">${ICON.img}Bëje foto</a><a class="act" href="#kuran">Më shumë ajete →</a></div>`;
   homeDhikrTile(); homeCountTile();
-  $('#homeTopics').innerHTML = V.topics.filter(t => t.c).map(t => `<a class="tp" href="#video-${t.k}"><b>${esc(t.n)}</b><small>${t.c} video</small></a>`).join('');
+  $('#homeTopics').innerHTML = V.topics.filter(t => t.c).map(t => `<a class="tp" href="#video-${t.k}">${ticon(t.k)}<b>${esc(t.n)}</b><small>${t.c} video</small></a>`).join('');
   $('#homeHox').innerHTML = hoxList();
 }
 function hoxList() {
