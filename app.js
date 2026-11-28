@@ -157,8 +157,6 @@ function home() {
     <div class="qcf" style="font-size:clamp(24px,2.6vw,30px)">${qcfHTML(a.q)}</div><p class="ayah-sq">${a.t}</p>
     <div class="row-actions"><a class="act" href="#studio" data-poster="a${ai}">${ICON.img}Bëje foto</a><a class="act" href="#kuran">Më shumë ajete →</a></div>`;
   homeDhikrTile(); homeCountTile();
-  setTimeout(async () => { try { const n = window.HX.nextPrayer && await window.HX.nextPrayer(); if (!n) return; const el = $('#heroPrayer');
-    el.innerHTML = `<span>Namazi i radhës · ${esc(n.place)}</span><b>${esc(n.name)} ${esc(n.time)}</b>`; el.hidden = false; } catch (e) {} }, 50);
   $('#homeTopics').innerHTML = V.topics.filter(t => t.c).map(t => `<a class="tp" href="#video-${t.k}"><b>${esc(t.n)}</b><small>${t.c} video</small></a>`).join('');
   $('#homeHox').innerHTML = hoxList();
 }
@@ -331,11 +329,12 @@ $('#btnSearch').onclick = () => {
 };
 
 /* ---------- router ---------- */
-const VIEWS = ['kreu', 'namazi', 'hadithe', 'kuran', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio'];
+const VIEWS = ['kreu', 'kibla', 'hadithe', 'kuran', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio'];
 const built = {};
 let cur = '';
 function route() {
   let h = location.hash.replace('#', '') || 'kreu', sub = '';
+  if (h === 'namazi') h = 'kibla';
   if (h.startsWith('video-')) { sub = h.slice(6); h = 'video'; }
   if (!VIEWS.includes(h)) h = 'kreu';
   cur = h;
@@ -356,7 +355,7 @@ function route() {
   else if (h === 'numeruesi') paintDial();
   if (h === 'video' && sub) { vTp = V.topics.some(t => t.k === sub) ? sub : ''; vShown = 36; videos(); }
   if (h === 'studio' && window.HX.studioOpen) window.HX.studioOpen();
-  if (h === 'namazi' && window.HX.namaziOpen) window.HX.namaziOpen();
+  if (h === 'kibla' && window.HX.kiblaOpen) window.HX.kiblaOpen();
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
 }
 addEventListener('hashchange', route);
