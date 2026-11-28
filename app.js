@@ -185,12 +185,16 @@ function hoxList() {
   const imgs = new Set(window.HOXIMG || []);
   const gs = V.groups.filter(g => g.pl && !['quran', 'dua', 'komplet', 'others'].includes(g.k)).sort((a, b) => (imgs.has(b.k) - imgs.has(a.k)) || b.c - a.c);
   const extra = V.groups.filter(g => g.pl && ['quran', 'dua', 'komplet', 'others'].includes(g.k));
-  return `<div class="hcards">` + gs.map((g, i) => {
+  const frame = (g, i) => {
     const has = imgs.has(g.k), [h1, h2] = PAL[i % PAL.length], nm = g.n.replace(/^Hoxhë\s+/, '');
-    const size = has ? (g.c >= 100 ? 'big' : g.c >= 30 ? 'mid' : '') : '';
+    const size = g.c >= 100 ? 'big' : g.c >= 20 ? 'mid' : 'sm';
     const ini = nm.replace(/^(Dr\.|Hfz\.)\s+/, '').split(/\s+/).map(w => w[0]).join('').slice(0, 2);
-    return `<a class="hcard ${size}${has ? '' : ' noimg'}" style="--h1:${h1};--h2:${h2}" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener">${has ? `<img loading="lazy" src="img/hox/${g.k}.webp?v=1" alt="${esc(g.n)}">` : `<span class="ini">${esc(ini)}</span>`}<span class="hn"><small>Hoxhë</small><b>${esc(nm)}</b><i>${g.c} video ↗</i></span></a>`;
-  }).join('') + `</div><div class="hox" style="margin-top:12px">` + extra.map(g => `<a class="hx" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"><span class="av">${g.k === 'quran' || g.k === 'komplet' ? 'ق' : g.k === 'dua' ? 'د' : '+'}</span><span><b>${esc(g.n)}</b><small>${g.c ? g.c + ' video ↗' : 'Lista ↗'}</small></span></a>`).join('') + `</div>`;
+    return `<a class="fr ${size}${has ? '' : ' noimg'}" style="--h1:${h1};--h2:${h2}" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener">${has ? `<img loading="lazy" src="img/hox/${g.k}.webp?v=2" alt="${esc(g.n)}">` : `<span class="ini">${esc(ini)}</span>`}<span class="hn"><small>Hoxhë</small><b>${esc(nm)}</b><i>${g.c} video ↗</i></span></a>`;
+  };
+  const half = Math.ceil(gs.length / 2);
+  const strip = (list, off, cls) => `<div class="hstrip ${cls}"><div class="hstrip-in">${list.map((g, i) => frame(g, i + off)).join('')}</div></div>`;
+  return strip(gs.slice(0, half), 0, 'a') + strip(gs.slice(half), half, 'b') +
+    `<div class="hox" style="margin-top:18px">` + extra.map(g => `<a class="hx" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"><span class="av">${g.k === 'quran' || g.k === 'komplet' ? 'ق' : g.k === 'dua' ? 'د' : '+'}</span><span><b>${esc(g.n)}</b><small>${g.c ? g.c + ' video ↗' : 'Lista ↗'}</small></span></a>`).join('') + `</div>`;
 }
 function homeDhikrTile() {
   const items = dItems(mode), st = dState(mode), done = items.filter((x, i) => (st[i] || 0) >= x.x).length;

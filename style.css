@@ -348,3 +348,23 @@ footer .soc{width:46px;height:46px;border-radius:14px}footer .soc svg{width:24px
 .tp:hover .ticon{transform:rotate(0) translateY(-3px) scale(1.05)}
 .tp b{overflow-wrap:anywhere}
 @media (max-width:899px){.tp{padding-right:60px}.ticon{width:44px;height:44px;border-radius:14px;right:10px;top:10px}.ticon svg{width:24px;height:24px}}
+
+/* hoxhallarët film strips */
+.hstrip{position:relative;margin:18px -6px;background:#020504;border-radius:6px;box-shadow:0 30px 60px -30px rgba(0,0,0,.8),0 0 0 1px rgba(94,242,192,.12);
+  padding:30px 0;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:rgba(94,242,192,.4) transparent}
+.hstrip.a{transform:rotate(-1.2deg)}.hstrip.b{transform:rotate(.8deg)}
+.hstrip::before,.hstrip::after{content:"";position:sticky;display:block;left:0;width:100%;height:12px;
+  background:repeating-linear-gradient(90deg,transparent 0 12px,rgba(205,255,236,.85) 12px 26px,transparent 26px 38px)}
+.hstrip::before{margin:-21px 0 9px}.hstrip::after{margin:9px 0 -21px}
+.hstrip-in{display:flex;gap:12px;align-items:flex-end;padding:0 14px;width:max-content}
+.fr{position:relative;flex:none;scroll-snap-align:start;width:170px;height:215px;border-radius:4px;overflow:hidden;text-decoration:none;color:#fff;isolation:isolate;
+  background:radial-gradient(80% 60% at 50% 28%,rgba(255,255,255,.18),transparent 70%),linear-gradient(165deg,var(--h1),var(--h2))}
+.fr.big{width:230px;height:290px}.fr.mid{width:195px;height:250px}.fr.sm{width:150px;height:190px}
+.fr img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:90%;width:auto;max-width:none;z-index:-1;transition:transform .35s}
+.fr:hover img{transform:translateX(-50%) scale(1.05)}
+.fr::after{content:"";position:absolute;inset:auto 0 0 0;height:52%;background:linear-gradient(transparent,rgba(0,0,0,.82));z-index:-1}
+.fr .hn{position:absolute;left:12px;right:10px;bottom:10px;display:grid;gap:3px}
+.fr .hn small{font:700 10.5px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.fr .hn b{font:800 17px/1.05 var(--display)}.fr.big .hn b{font-size:22px}
+.fr .hn i{font:600 12px/1 var(--body);font-style:normal;opacity:.8}
+.fr.noimg .ini{position:absolute;left:0;right:0;top:28%;text-align:center;font:800 54px/1 var(--display);opacity:.3}
