@@ -374,3 +374,11 @@ footer .soc{width:46px;height:46px;border-radius:14px}footer .soc svg{width:24px
 .film .hf::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.8));z-index:-1}
 .film .hf b{position:absolute;left:10px;right:8px;bottom:8px;color:#fff;font:800 15px/1.05 var(--display)}
 .film{max-height:none}
+
+/* white background behind every hoxha (user 28 Nov) */
+.fr,.fr.noimg,.film .hf{background:#fff}
+.fr::after,.film .hf::after{display:none}
+.fr .hn{left:8px;right:8px;bottom:8px;padding:8px 10px;border-radius:10px;background:rgba(6,14,12,.82);backdrop-filter:blur(6px)}
+.fr.noimg .ini{color:#0b1a16;opacity:.18}
+.film .hf b{left:6px;right:6px;bottom:6px;padding:5px 7px;border-radius:7px;background:rgba(6,14,12,.82);font-size:13px}
+.fr img,.film .hf img{height:94%}
