@@ -159,6 +159,17 @@ const TCOL = { namazi: ['#5ef2c0', '#0f8f6a'], ramazani: ['#ffd27a', '#c7801a'],
   besimi: ['#ffe58a', '#b58a0f'], profeti: ['#6fe0a8', '#127a4f'], dija: ['#8fd0ff', '#1f6fa8'], rinia: ['#f0a6ff', '#9a2fb3'] };
 const ticon = k => { const [c1, c2] = TCOL[k] || ['#5ef2c0', '#0f8f6a']; return `<span class="ticon" style="--t1:${c1};--t2:${c2}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${TICON[k] || ''}</svg></span>`; };
 
+/* ---------- hero film: hoxhas + posters ---------- */
+function heroFilm() {
+  const PAL = [['#0f5a45', '#062a21'], ['#1d3b6e', '#0b1730'], ['#6b3b1d', '#2a160a'], ['#4a2a6b', '#1c0f2e'], ['#0e5566', '#06242c'], ['#6b1d3b', '#2c0a18']];
+  const names = Object.fromEntries(V.groups.map(g => [g.k, g.n.replace(/^Hoxhë\s+/, '')]));
+  const hox = (window.HOXIMG || []).filter(k => names[k]).map((k, i) => `<span class="hf" style="--h1:${PAL[i % 6][0]};--h2:${PAL[i % 6][1]}"><img src="img/hox/${k}.webp?v=2" alt="" loading="lazy"><b>${esc(names[k])}</b></span>`);
+  const posters = Q.map(q => `<img src="${q.img}" alt="" loading="lazy">`);
+  const mix = []; for (let i = 0; i < Math.max(hox.length, posters.length); i++) { if (hox[i]) mix.push(hox[i]); if (posters[i] && i % 2 === 0) mix.push(posters[i]); }
+  const half = Math.ceil(mix.length / 2);
+  $('#film1').innerHTML = mix.slice(0, half).join(''); $('#film2').innerHTML = mix.slice(half).join('');
+}
+
 /* ---------- home ---------- */
 function home() {
   const DY = ['E diel', 'E hënë', 'E martë', 'E mërkurë', 'E enjte', 'E premte', 'E shtunë'], MO = ['janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor', 'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor'];
@@ -176,7 +187,7 @@ function home() {
   $('#tAyah').innerHTML = `<span class="eyebrow">${ICON.book}Ajeti i ditës · Surja ${esc(a.s)} ${esc(a.v)}</span>
     <div class="qcf" style="font-size:clamp(24px,2.6vw,30px)">${qcfHTML(a.q)}</div><p class="ayah-sq">${a.t}</p>
     <div class="row-actions"><a class="act" href="#studio" data-poster="a${ai}">${ICON.img}Bëje foto</a><a class="act" href="#kuran">Më shumë ajete →</a></div>`;
-  homeDhikrTile(); homeCountTile();
+  homeDhikrTile(); homeCountTile(); heroFilm();
   $('#homeTopics').innerHTML = V.topics.filter(t => t.c).map(t => `<a class="tp" href="#video-${t.k}">${ticon(t.k)}<b>${esc(t.n)}</b><small>${t.c} video</small></a>`).join('');
   $('#homeHox').innerHTML = hoxList();
 }
