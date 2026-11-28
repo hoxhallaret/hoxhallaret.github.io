@@ -1,0 +1,403 @@
+/* Hoxhallarët Tanë — app */
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const C = window.C, V = window.VID, Q = window.QUOTES || [];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’'`"“”]/g, '');
+const plain = h => String(h).replace(/<br>/g, ' ').replace(/<[^>]+>/g, '');
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('hx-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('hx-' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const dayNo = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+let toastT;
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); };
+window.HX = { $, esc, plain, toast, store, C };
+
+const ICON = {
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+  img: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>',
+  yt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8ZM10 15V9l5.2 3z"/></svg>'
+};
+
+/* ---------- theme ---------- */
+const root = document.documentElement;
+const th = store.get('theme', null); if (th) root.dataset.theme = th;
+$('#btnTheme').onclick = () => {
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark'; store.set('theme', root.dataset.theme);
+};
+
+/* ---------- time of day: the sky follows the hour ---------- */
+const PH = [
+  { from: 0, k: 'nate', l: 'Natë', s: ['#070b1a', '#141a3a', '#2a2f5c'], sun: '#c9d4ff', ink: '#0b0f22' },
+  { from: 4, k: 'agim', l: 'Agim', s: ['#1b1d44', '#5b4a86', '#e59aa6'], sun: '#ffc3b4', ink: '#2a1020' },
+  { from: 6.5, k: 'mengjes', l: 'Mëngjes', s: ['#0f3b4c', '#2f86a0', '#9fd5d8'], sun: '#ffd27a', ink: '#1a1306' },
+  { from: 12, k: 'dite', l: 'Mesditë', s: ['#0e4a63', '#3a9cc0', '#bfe6ec'], sun: '#ffe08a', ink: '#1a1306' },
+  { from: 15, k: 'ikindi', l: 'Pasdite', s: ['#2e2a3f', '#a0613a', '#f0b37a'], sun: '#ffc285', ink: '#24120a' },
+  { from: 18, k: 'aksham', l: 'Mbrëmje', s: ['#1d1230', '#7a2f5c', '#e3787d'], sun: '#ffa8a0', ink: '#2a0d14' },
+  { from: 20.5, k: 'nate', l: 'Natë', s: ['#070b1a', '#141a3a', '#2a2f5c'], sun: '#c9d4ff', ink: '#0b0f22' }
+];
+const now = new Date(), hr = now.getHours() + now.getMinutes() / 60;
+const phase = PH.filter(p => p.from <= hr).pop();
+const mode = (hr >= 3 && hr < 14) ? 'm' : 'e';
+root.style.setProperty('--sky1', phase.s[0]); root.style.setProperty('--sky2', phase.s[1]); root.style.setProperty('--sky3', phase.s[2]);
+root.style.setProperty('--sun', phase.sun); root.style.setProperty('--sun-ink', phase.ink);
+document.querySelector('meta[name=theme-color]').content = phase.s[0];
+window.HX.phase = phase; window.HX.hr = hr;
+
+function drawSky() {
+  const cv = $('#sky'); if (!cv) return;
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  const x = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, phase.s[0]); g.addColorStop(.62, phase.s[1]); g.addColorStop(1, phase.s[2]);
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const night = phase.k === 'nate' || phase.k === 'agim';
+  if (night) { let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 220; i++) { x.globalAlpha = .2 + rnd() * .7; x.fillStyle = '#fff'; const z = rnd() * 1.6 * dpr; x.beginPath(); x.arc(rnd() * W, rnd() * H * .75, z, 0, 7); x.fill(); } x.globalAlpha = 1; }
+  // sun / moon on an arc across the sky, by the real hour
+  const t = night ? ((hr + 4) % 24) / 12 : (hr - 5) / 15;
+  const cx = W * (.5 + .44 * Math.min(1, Math.max(0, t))), cy = H * (.92 - Math.sin(Math.PI * Math.min(1, Math.max(0, t))) * .62);
+  const rad = Math.max(W, H) * .07;
+  const glow = x.createRadialGradient(cx, cy, 0, cx, cy, rad * 6); glow.addColorStop(0, phase.sun + 'aa'); glow.addColorStop(1, phase.sun + '00');
+  x.fillStyle = glow; x.fillRect(0, 0, W, H);
+  const m = document.createElement('canvas'); m.width = m.height = Math.ceil(rad * 1.2); const mx = m.getContext('2d'), c0 = rad * .6;
+  mx.fillStyle = phase.sun; mx.beginPath(); mx.arc(c0, c0, rad * .55, 0, 7); mx.fill();
+  if (night) { mx.globalCompositeOperation = 'destination-out'; mx.beginPath(); mx.arc(c0 + rad * .25, c0 - rad * .12, rad * .5, 0, 7); mx.fill(); }
+  x.drawImage(m, cx - c0, cy - c0);
+  // layered hills
+  const hills = [[.78, .10, .5], [.86, .07, .7], [.93, .05, .9]];
+  hills.forEach(([y0, amp, a], i) => {
+    x.fillStyle = `rgba(4,10,12,${a * .55})`; x.beginPath(); x.moveTo(0, H);
+    for (let px = 0; px <= W; px += 8) { const yy = H * (y0 + amp * Math.sin(px / W * (3 + i) + i * 1.7) * .5 + amp * .3 * Math.sin(px / W * 11 + i)); x.lineTo(px, yy); }
+    x.lineTo(W, H); x.fill();
+  });
+  // grain
+  const n = x.createImageData(256, 256); for (let i = 0; i < n.data.length; i += 4) { const v = Math.random() * 255; n.data[i] = n.data[i + 1] = n.data[i + 2] = v; n.data[i + 3] = 14; }
+  const tile = document.createElement('canvas'); tile.width = tile.height = 256; tile.getContext('2d').putImageData(n, 0, 0);
+  x.fillStyle = x.createPattern(tile, 'repeat'); x.fillRect(0, 0, W, H);
+}
+
+/* ---------- Qur'an QCF fonts (one subset per Mushaf page) ---------- */
+const loadedPages = new Set();
+function qcfFace(p) {
+  if (loadedPages.has(p)) return; loadedPages.add(p);
+  const st = document.createElement('style');
+  st.textContent = `@font-face{font-family:qcf${p};src:url(fonts/qcf/p${p}.woff) format("woff");font-display:block}`;
+  document.head.appendChild(st);
+}
+function qcfHTML(verses) {
+  return verses.map(ws => ws.map(([c, p]) => { qcfFace(p); return `<span style="font-family:qcf${p}">${c}</span>`; }).join(' ')).join(' ');
+}
+window.HX.qcfFace = qcfFace;
+
+/* ---------- copy / share ---------- */
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); toast('U kopjua'); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('U kopjua'); } catch (_) { toast('Kopjimi nuk u lejua'); } ta.remove(); }
+}
+async function shareText(t) {
+  if (navigator.share) { try { await navigator.share({ text: t + '\n\n' + location.href.split('#')[0] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  copyText(t);
+}
+const hText = h => `I Dërguari i Allahut ﷺ ${h.in}\n«${plain(h.t)}»\n${h.src.join(' · ')} · ${h.gr}`;
+const aText = a => `${plain(a.t)}\nSurja ${a.s}, ${a.v.includes('-') ? 'ajetet' : 'ajeti'} ${a.v}`;
+
+/* ---------- cards ---------- */
+const TOPN = C.TOPN;
+function hadithCard(h, i) {
+  return `<article class="card">
+    <div class="lead">I Dërguari i Allahut ﷺ ${esc(h.in)}</div>
+    <p class="t">${h.t}</p>
+    <div class="ref">${h.src.map(s => `<span class="chip">${ICON.book}${esc(s)}</span>`).join('')}<span class="chip ok">${ICON.check}${esc(h.gr)}</span></div>
+    <div class="row-actions"><button class="act" data-copy="h${i}">${ICON.copy}Kopjo</button><button class="act" data-share="h${i}">${ICON.share}Shpërndaj</button><a class="act" href="#studio" data-poster="h${i}">${ICON.img}Bëje foto</a></div>
+  </article>`;
+}
+function ayahCard(a, i) {
+  return `<article class="card">
+    <div class="lead"><span class="sura-tag">Surja ${esc(a.s)}</span> · ${a.v.includes('-') ? 'Ajetet' : 'Ajeti'} ${esc(a.v)}</div>
+    <div class="qcf">${qcfHTML(a.q)}</div>
+    <p class="ayah-sq">${a.t}</p>
+    <div class="row-actions"><button class="act" data-copy="a${i}">${ICON.copy}Kopjo</button><button class="act" data-share="a${i}">${ICON.share}Shpërndaj</button><a class="act" href="#studio" data-poster="a${i}">${ICON.img}Bëje foto</a></div>
+  </article>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-copy],[data-share],[data-poster]'); if (!b) return;
+  const key = b.dataset.copy || b.dataset.share || b.dataset.poster, it = key[0] === 'h' ? C.H[+key.slice(1)] : C.A[+key.slice(1)];
+  const txt = key[0] === 'h' ? hText(it) : aText(it);
+  if (b.dataset.copy) copyText(txt); else if (b.dataset.share) shareText(txt); else window.HX.posterSel = key;
+});
+
+/* ---------- list views with filters ---------- */
+function listView({ items, card, listEl, filterEl, searchEl, key }) {
+  let tp = '', q = '';
+  const counts = {}; items.forEach(x => counts[x.tp] = (counts[x.tp] || 0) + 1);
+  const keys = Object.keys(TOPN).filter(k => counts[k]);
+  filterEl.innerHTML = `<button class="fchip" data-tp="" aria-pressed="true">Të gjitha<small>${items.length}</small></button>` +
+    keys.map(k => `<button class="fchip" data-tp="${k}" aria-pressed="false">${esc(TOPN[k])}<small>${counts[k]}</small></button>`).join('');
+  const idx = items.map(x => norm(plain(x.t) + ' ' + (x.src ? x.src.join(' ') : 'surja ' + x.s + ' ' + x.v)));
+  const render = () => {
+    const nq = norm(q.trim());
+    const html = items.map((x, i) => (!tp || x.tp === tp) && (!nq || nq.split(/\s+/).every(w => idx[i].includes(w))) ? card(x, i) : '').join('');
+    listEl.innerHTML = html || '<p class="empty">Nuk u gjet asgjë. Provo një fjalë tjetër.</p>';
+  };
+  filterEl.onclick = e => { const b = e.target.closest('[data-tp]'); if (!b) return; tp = b.dataset.tp; $$('[data-tp]', filterEl).forEach(x => x.setAttribute('aria-pressed', x === b)); render(); };
+  searchEl.oninput = () => { q = searchEl.value; render(); };
+  render();
+}
+
+/* ---------- home ---------- */
+function home() {
+  const DY = ['E diel', 'E hënë', 'E martë', 'E mërkurë', 'E enjte', 'E premte', 'E shtunë'], MO = ['janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor', 'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor'];
+  $('#heroTime').textContent = `${phase.l} · ${DY[now.getDay()]}, ${now.getDate()} ${MO[now.getMonth()]}`;
+  const hd = $('#heroDhikr'); hd.querySelector('span').textContent = mode === 'm' ? 'Dhikri i mëngjesit' : 'Dhikri i mbrëmjes';
+  hd.querySelector('svg').outerHTML = mode === 'm' ? ICON.sun : ICON.moon;
+  const nHox = V.groups.filter(g => !['quran', 'dua', 'komplet', 'others'].includes(g.k)).length;
+  $('#heroStats').innerHTML = `<span><b>${C.H.length}</b>hadithe</span><span><b>${C.A.length}</b>ajete</span><span><b>${V.videos.length}</b>video</span><span><b>${nHox}</b>hoxhallarë</span>`;
+  const d = dayNo(), hi = d % C.H.length, ai = (d * 7 + 3) % C.A.length, h = C.H[hi], a = C.A[ai];
+  $('#tHadith').innerHTML = `<span class="eyebrow">${ICON.book}Hadithi i ditës</span>
+    <div class="lead" style="color:var(--muted);font-weight:600;font-size:14px">I Dërguari i Allahut ﷺ ${esc(h.in)}</div>
+    <p class="big-quote">${h.t}</p>
+    <div class="ref">${h.src.map(s => `<span class="chip">${esc(s)}</span>`).join('')}<span class="chip ok">${ICON.check}${esc(h.gr)}</span></div>
+    <div class="row-actions"><button class="act" data-copy="h${hi}">${ICON.copy}Kopjo</button><button class="act" data-share="h${hi}">${ICON.share}Shpërndaj</button><a class="act" href="#studio" data-poster="h${hi}">${ICON.img}Bëje foto</a></div>`;
+  $('#tAyah').innerHTML = `<span class="eyebrow">${ICON.book}Ajeti i ditës · Surja ${esc(a.s)} ${esc(a.v)}</span>
+    <div class="qcf" style="font-size:clamp(24px,2.6vw,30px)">${qcfHTML(a.q)}</div><p class="ayah-sq">${a.t}</p>
+    <div class="row-actions"><a class="act" href="#studio" data-poster="a${ai}">${ICON.img}Bëje foto</a><a class="act" href="#kuran">Më shumë ajete →</a></div>`;
+  homeDhikrTile(); homeCountTile();
+  $('#homeTopics').innerHTML = V.topics.filter(t => t.c).map(t => `<a class="tp" href="#video-${t.k}"><b>${esc(t.n)}</b><small>${t.c} video</small></a>`).join('');
+  $('#homeHox').innerHTML = hoxList();
+}
+function hoxList() {
+  return V.groups.filter(g => g.pl).map(g => {
+    const nm = g.n.replace(/^Hoxhë\s+(Dr\.\s+|Hfz\.\s+)?/, ''), ini = g.k === 'quran' ? 'ق' : g.k === 'dua' ? 'د' : nm.split(/\s+/).map(w => w[0]).join('').slice(0, 2);
+    return `<a class="hx" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"><span class="av">${esc(ini)}</span><span><b>${esc(g.n)}</b><small>${g.c ? g.c + ' video ↗' : 'Lista ↗'}</small></span></a>`;
+  }).join('');
+}
+function homeDhikrTile() {
+  const items = dItems(mode), st = dState(mode), done = items.filter((x, i) => (st[i] || 0) >= x.x).length;
+  const pct = items.length ? done / items.length : 0, c = 2 * Math.PI * 26;
+  $('#tDhikr').innerHTML = `<span class="eyebrow">${mode === 'm' ? ICON.sun : ICON.moon}Tani</span>
+    <h3>${mode === 'm' ? 'Dhikri i mëngjesit' : 'Dhikri i mbrëmjes'}</h3>
+    <div class="ring-mini"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--sun)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" fill="#fff" font-size="15" font-weight="800" font-family="Brico,sans-serif">${done}/${items.length}</text></svg><span>${done === items.length ? 'I ke përfunduar sot.' : 'Lexo me radhë, me numërues për secilin.'}</span></div>
+    <a class="btn btn-sun" href="#dhikri" style="align-self:flex-start;margin-top:auto">${done ? 'Vazhdo' : 'Fillo tani'} →</a>`;
+}
+function homeCountTile() {
+  const t = store.get('cnt-' + today(), 0);
+  $('#tCount').innerHTML = `<span class="eyebrow">Numëruesi</span>
+    <div style="display:flex;align-items:end;gap:14px;flex-wrap:wrap"><span style="font:800 64px/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums">${t}</span><span style="color:var(--muted);font-weight:600;padding-bottom:8px">herë dhikër sot me numëruesin</span></div>
+    <div class="phrases" style="justify-content:flex-start">${PHR.slice(0, 4).map((p, i) => `<a class="fchip" href="#numeruesi" data-ph="${i}">${esc(p.l)}</a>`).join('')}</div>`;
+}
+
+/* ---------- dhikr ---------- */
+const dItems = m => C.D.filter(x => x.w === 'me' || x.w === m || x.w === 'd');
+const dKey = m => 'dh-' + today() + '-' + m;
+const dState = m => store.get(dKey(m), {});
+let dMode = mode;
+function dhikr() {
+  $('#segM').setAttribute('aria-pressed', dMode === 'm'); $('#segE').setAttribute('aria-pressed', dMode === 'e');
+  $('#dhTitle').textContent = dMode === 'm' ? 'Dhikri i mëngjesit' : 'Dhikri i mbrëmjes';
+  const items = dItems(dMode), st = dState(dMode), tl = $('#dhTl').checked;
+  $('#dl').innerHTML = items.map((d, i) => {
+    const n = st[i] || 0, left = Math.max(0, d.x - n), done = left === 0;
+    const quran = d.q ? d.q.map(s => `<div class="qsub"><h4>${esc(s.n)}</h4><div class="qcf" style="font-size:clamp(24px,3vw,30px)">${qcfHTML(s.w)}</div><p class="sq">${esc(s.sq.join(' '))}</p></div>`).join('') : '';
+    return `<article class="dcard${done ? ' done' : ''}" data-i="${i}">
+      ${d.ti ? `<span class="eyebrow">${esc(d.ti)}</span>` : ''}
+      ${d.ar ? `<p class="ar" lang="ar">${esc(d.ar)}</p>` : ''}
+      ${d.tl && tl ? `<p class="tl">${esc(d.tl)}</p>` : ''}
+      ${d.sq ? `<p class="sq">${esc(d.sq)}</p>` : ''}${quran}
+      ${d.f ? `<p class="fz">${esc(d.f)}</p>` : ''}
+      <div class="foot"><div class="ref"><span class="chip">${ICON.book}${esc(d.r)}</span><span class="chip ok">${ICON.check}${esc(d.g)}</span>${d.w === 'd' ? '<span class="chip">Çdo ditë</span>' : ''}</div>
+      <button class="tap" data-tap="${i}" aria-label="Lexova, mbeten ${left}"><span class="num">${done ? ICON.check.replace('<svg', '<svg width="20" height="20"') : left}</span>${done ? 'U krye' : d.x > 1 ? `Lexova · ${d.x} herë` : 'Lexova'}</button></div>
+    </article>`;
+  }).join('');
+  dProgress();
+}
+function dProgress() {
+  const items = dItems(dMode), st = dState(dMode), done = items.filter((x, i) => (st[i] || 0) >= x.x).length;
+  $('#dhCount').textContent = `${done} / ${items.length}`; $('#dhBar').style.width = (100 * done / items.length) + '%';
+}
+$('#dl').addEventListener('click', e => {
+  const b = e.target.closest('[data-tap]'); if (!b) return;
+  const i = +b.dataset.tap, d = dItems(dMode)[i], st = dState(dMode);
+  if ((st[i] || 0) >= d.x) return;
+  st[i] = (st[i] || 0) + 1; store.set(dKey(dMode), st);
+  if (navigator.vibrate) navigator.vibrate(st[i] >= d.x ? [20, 40, 30] : 12);
+  const card = b.closest('.dcard'), left = d.x - st[i];
+  if (left <= 0) { card.classList.add('done'); b.innerHTML = `<span class="num">${ICON.check.replace('<svg', '<svg width="20" height="20"')}</span>U krye`;
+    const nx = card.nextElementSibling; if (nx) setTimeout(() => nx.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250); }
+  else b.querySelector('.num').textContent = left;
+  dProgress(); homeDhikrTile();
+});
+$('#segM').onclick = () => { dMode = 'm'; dhikr(); };
+$('#segE').onclick = () => { dMode = 'e'; dhikr(); };
+$('#dhTl').onchange = dhikr;
+$('#dhReset').onclick = () => { store.set(dKey(dMode), {}); dhikr(); homeDhikrTile(); };
+
+/* ---------- counter ---------- */
+const PHR = [
+  { l: 'Subhanallah', a: 'سُبْحَانَ اللَّهِ' }, { l: 'Elhamdulilah', a: 'الْحَمْدُ لِلَّهِ' }, { l: 'Allahu ekber', a: 'اللَّهُ أَكْبَرُ' },
+  { l: 'La ilahe il-lallah', a: 'لَا إِلَهَ إِلَّا اللَّهُ' }, { l: 'Estagfirullah', a: 'أَسْتَغْفِرُ اللَّهَ' },
+  { l: 'Subhanallahi ue bihamdih', a: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ' }, { l: 'Salavat', a: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ' }
+];
+let cPh = store.get('cph', 0), cGoal = store.get('cgoal', 33), cN = store.get('cn', 0);
+function counter() {
+  $('#phr').innerHTML = PHR.map((p, i) => `<button class="fchip" data-ph="${i}" aria-pressed="${i === cPh}">${esc(p.l)}</button>`).join('');
+  $$('[data-goal]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.goal === cGoal));
+  paintDial();
+}
+function paintDial() {
+  $('#dialPh').textContent = PHR[cPh].a; $('#dialN').textContent = cN;
+  $('#dialOf').textContent = cGoal ? `nga ${cGoal}` : PHR[cPh].l;
+  const L = 295.3, p = cGoal ? Math.min(1, cN / cGoal) : (cN % 100) / 100;
+  $('#ringArc').style.strokeDashoffset = L * (1 - p);
+  $('#today').innerHTML = `Sot: <b>${store.get('cnt-' + today(), 0)}</b> herë`;
+}
+function tick() {
+  cN++; store.set('cn', cN); store.set('cnt-' + today(), store.get('cnt-' + today(), 0) + 1);
+  const dial = $('#dial');
+  if (cGoal && cN === cGoal) { navigator.vibrate && navigator.vibrate([40, 60, 40]); dial.classList.remove('pulse'); void dial.offsetWidth; dial.classList.add('pulse'); toast(`${cGoal} herë ${PHR[cPh].l}`); }
+  else navigator.vibrate && navigator.vibrate(10);
+  if (cGoal && cN > cGoal) { cN = 1; store.set('cn', 1); }
+  paintDial();
+}
+$('#dial').addEventListener('click', tick);
+document.addEventListener('keydown', e => { if (e.code === 'Space' && cur === 'numeruesi' && e.target === document.body) { e.preventDefault(); tick(); } });
+$('#phr').onclick = e => { const b = e.target.closest('[data-ph]'); if (!b) return; cPh = +b.dataset.ph; cN = 0; store.set('cph', cPh); store.set('cn', 0); counter(); };
+$$('[data-goal]').forEach(b => b.onclick = () => { cGoal = +b.dataset.goal; cN = 0; store.set('cgoal', cGoal); store.set('cn', 0); counter(); });
+$('#cReset').onclick = () => { cN = 0; store.set('cn', 0); paintDial(); };
+$('#tCount').addEventListener('click', e => { const b = e.target.closest('[data-ph]'); if (b) { cPh = +b.dataset.ph; store.set('cph', cPh); cN = 0; store.set('cn', 0); } });
+
+/* ---------- videos ---------- */
+const G = Object.fromEntries(V.groups.map(g => [g.k, g]));
+const vIdx = V.videos.map(v => norm(v.t + ' ' + (G[v.g] ? G[v.g].n : '')));
+let vTp = '', vHx = '', vQ = '', vShown = 36;
+const fmt = s => { s = +s || 0; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
+function vFiltered() {
+  const nq = norm(vQ.trim()).split(/\s+/).filter(Boolean);
+  return V.videos.filter((v, i) => (!vTp || v.tp.includes(vTp)) && (!vHx || v.g === vHx) && nq.every(w => vIdx[i].includes(w)));
+}
+function videoCard(v) {
+  const g = G[v.g];
+  return `<button class="v" data-vid="${v.id}" data-s="${v.s}"><span class="th"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt=""><span class="dur">${fmt(v.d)}</span><span class="play"><span>${ICON.play}</span></span></span>
+    <span class="vt">${esc(v.t)}</span><span class="vh">${esc(g ? g.n : '')}</span></button>`;
+}
+function videos() {
+  $('#vtf').innerHTML = `<button class="fchip" data-vtp="" aria-pressed="${!vTp}">Të gjitha temat</button>` + V.topics.filter(t => t.c).map(t => `<button class="fchip" data-vtp="${t.k}" aria-pressed="${vTp === t.k}">${esc(t.n)}<small>${t.c}</small></button>`).join('');
+  $('#vhf').innerHTML = `<button class="fchip" data-vhx="" aria-pressed="${!vHx}">Të gjithë hoxhallarët</button>` + V.groups.filter(g => g.c).map(g => `<button class="fchip" data-vhx="${g.k}" aria-pressed="${vHx === g.k}">${esc(g.n.replace(/^Hoxhë\s+/, ''))}<small>${g.c}</small></button>`).join('');
+  vRender();
+}
+function vRender() {
+  const list = vFiltered();
+  $('#vCount').textContent = `${list.length} video`;
+  $('#vl').innerHTML = list.slice(0, vShown).map(videoCard).join('') || '<p class="empty">Nuk u gjet asnjë video.</p>';
+  $('#vMore').hidden = list.length <= vShown;
+}
+$('#vtf').onclick = e => { const b = e.target.closest('[data-vtp]'); if (!b) return; vTp = b.dataset.vtp; vShown = 36; $$('[data-vtp]').forEach(x => x.setAttribute('aria-pressed', x === b)); vRender(); };
+$('#vhf').onclick = e => { const b = e.target.closest('[data-vhx]'); if (!b) return; vHx = b.dataset.vhx; vShown = 36; $$('[data-vhx]').forEach(x => x.setAttribute('aria-pressed', x === b)); vRender(); };
+$('#vq').oninput = e => { vQ = e.target.value; vShown = 36; vRender(); };
+$('#vMore').onclick = () => { vShown += 36; vRender(); };
+function openVideo(id, short, title) {
+  const m = $('#modal');
+  m.innerHTML = `<div class="modal-box${short ? ' short' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title || 'Video')}"><div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1" title="${esc(title || 'Video')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+    <div class="mb"><b>${esc(title || '')}</b><a class="btn btn-line" style="color:#e8eeed;border-color:rgba(214,236,236,.2)" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${ICON.yt}Hape në YouTube</a><button class="btn btn-sun" id="mClose">Mbylle</button></div></div>`;
+  m.hidden = false; $('#mClose').focus();
+}
+const closeModal = () => { const m = $('#modal'); m.hidden = true; m.innerHTML = ''; };
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-vid]'); if (b) { const v = V.videos.find(x => x.id === b.dataset.vid); openVideo(b.dataset.vid, b.dataset.s === '1', v ? v.t : b.dataset.title); return; }
+  if (e.target.id === 'mClose' || e.target.id === 'modal') closeModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+window.HX.openVideo = openVideo;
+
+/* ---------- quotes (pre-made posters) ---------- */
+function quotes(el, n) {
+  if (!Q.length) { el.innerHTML = '<p class="empty">Së shpejti.</p>'; return; }
+  el.innerHTML = Q.slice(0, n || Q.length).map((q, i) => `<figure class="qp">
+      <img loading="lazy" src="${q.img}" alt="${esc(q.hoxha)}: ${esc(q.q)}" width="1080" height="1350">
+      <figcaption><span>${esc(q.hoxha)}</span><span class="qa">${q.vid ? `<button class="act" data-vid="${q.vid}" data-s="${q.s || 0}" data-title="${esc(q.title || q.hoxha)}">${ICON.play.replace('width="22" height="22"', 'width="15" height="15"')}Shiko videon</button>` : ''}<a class="act" href="${q.img}" download>${ICON.img}Shkarko</a></span></figcaption></figure>`).join('');
+}
+
+/* ---------- global search ---------- */
+$('#btnSearch').onclick = () => {
+  const m = $('#modal');
+  m.innerHTML = `<div class="sbox" role="dialog" aria-modal="true" aria-label="Kërko"><input id="gs" type="search" placeholder="Kërko hadith, ajet ose video" autocomplete="off"><div class="sres" id="gsr"></div><button class="btn btn-line" id="mClose" style="color:#e8eeed;justify-self:end">Mbylle</button></div>`;
+  m.hidden = false; const inp = $('#gs'); inp.focus();
+  inp.oninput = () => {
+    const w = norm(inp.value.trim()).split(/\s+/).filter(Boolean); if (!w.length) { $('#gsr').innerHTML = ''; return; }
+    const hit = s => w.every(x => norm(s).includes(x));
+    const r = [];
+    C.H.forEach((h, i) => hit(plain(h.t) + ' ' + h.src.join(' ')) && r.push(`<a class="sitem" href="#hadithe" data-gs="h"><span class="k">Hadith</span><span>${esc(plain(h.t).slice(0, 150))} <small style="color:var(--muted)">${esc(h.src[0])}</small></span></a>`));
+    C.A.forEach((a, i) => hit(plain(a.t) + ' ' + a.s) && r.push(`<a class="sitem" href="#kuran"><span class="k">Ajet</span><span>${esc(plain(a.t).slice(0, 150))} <small style="color:var(--muted)">${esc(a.s)} ${esc(a.v)}</small></span></a>`));
+    V.videos.forEach((v, i) => vIdx[i] && w.every(x => vIdx[i].includes(x)) && r.push(`<button class="sitem" data-vid="${v.id}" data-s="${v.s}"><span class="k">Video</span><span>${esc(v.t)}</span></button>`));
+    $('#gsr').innerHTML = r.slice(0, 60).join('') || '<p class="empty" style="padding:12px">Asgjë.</p>';
+  };
+  $('#gsr').onclick = e => { const a = e.target.closest('a.sitem'); if (a) { closeModal(); if (a.dataset.gs === 'h') $('#hq').value = inp.value; else $('#aq').value = inp.value; setTimeout(() => { ($('#hq').value ? $('#hq') : $('#aq')).dispatchEvent(new Event('input')); }, 30); } };
+};
+
+/* ---------- router ---------- */
+const VIEWS = ['kreu', 'hadithe', 'kuran', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio'];
+const built = {};
+let cur = '';
+function route() {
+  let h = location.hash.replace('#', '') || 'kreu', sub = '';
+  if (h.startsWith('video-')) { sub = h.slice(6); h = 'video'; }
+  if (!VIEWS.includes(h)) h = 'kreu';
+  cur = h;
+  $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + h));
+  $$('.nav a, .tabs a').forEach(a => a.getAttribute('href') === '#' + h ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (!built[h]) {
+    built[h] = 1;
+    if (h === 'kreu') { home(); quotes($('#homeQuotes'), 4); requestAnimationFrame(drawSky); }
+    if (h === 'hadithe') listView({ items: C.H, card: hadithCard, listEl: $('#hl'), filterEl: $('#hf'), searchEl: $('#hq') });
+    if (h === 'kuran') { listView({ items: C.A, card: ayahCard, listEl: $('#al'), filterEl: $('#af'), searchEl: $('#aq') });
+      const g = k => V.groups.find(x => x.k === k);
+      $('#quranLinks').innerHTML = [['komplet', 'Komplet Kur’ani me titra shqip'], ['quran', 'Recitime kur’anore'], ['dua', 'Dua me titra shqip']].map(([k, l]) => g(k) && g(k).pl ? `<a class="btn btn-line" href="https://www.youtube.com/playlist?list=${g(k).pl}" target="_blank" rel="noopener">${ICON.yt}${l} ↗</a>` : '').join(''); }
+    if (h === 'dhikri') dhikr();
+    if (h === 'numeruesi') counter();
+    if (h === 'video') videos();
+    if (h === 'thenie') quotes($('#ql'));
+  } else if (h === 'kreu') { homeDhikrTile(); homeCountTile(); }
+  else if (h === 'numeruesi') paintDial();
+  if (h === 'video' && sub) { vTp = V.topics.some(t => t.k === sub) ? sub : ''; vShown = 36; videos(); }
+  if (h === 'studio' && window.HX.studioOpen) window.HX.studioOpen();
+  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+}
+addEventListener('hashchange', route);
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => cur === 'kreu' && drawSky(), 150); });
+route();
+
+
+/* ---------- install as an app (free, from the browser) ---------- */
+let deferred = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if (standalone) $$('[data-install]').forEach(b => b.hidden = true);
+document.addEventListener('click', async e => {
+  if (!e.target.closest('[data-install]')) return;
+  if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; return; }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const m = $('#modal');
+  m.innerHTML = `<div class="sbox" role="dialog" aria-modal="true" aria-label="Instalo aplikacionin">
+    <h3 style="font:800 26px/1.1 var(--display)">Instalo aplikacionin</h3>
+    <p style="margin:0;color:#b9c6c7">Falas. Ikona del në ekranin e telefonit dhe dhikri, hadithet e ajetet hapen edhe pa internet.</p>
+    <div style="display:grid;gap:10px;font:500 15.5px/1.5 var(--body)">
+      <div style="${ios ? 'order:-1;' : ''}padding:14px;border:1px solid rgba(214,236,236,.14);border-radius:14px"><b>iPhone (Safari)</b><br>Shtyp butonin Shpërndaj (katrori me shigjetë lart), pastaj «Shto në ekranin bazë» (Add to Home Screen).</div>
+      <div style="padding:14px;border:1px solid rgba(214,236,236,.14);border-radius:14px"><b>Android (Chrome)</b><br>Shtyp ⋮ lart djathtas, pastaj «Instalo aplikacionin» ose «Shto në ekranin bazë».</div>
+    </div>
+    <button class="btn btn-sun" id="mClose" style="justify-self:end">Në rregull</button></div>`;
+  m.hidden = false;
+});
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
