@@ -163,7 +163,7 @@ const ticon = k => { const [c1, c2] = TCOL[k] || ['#5ef2c0', '#0f8f6a']; return 
 function heroFilm() {
   const PAL = [['#0f5a45', '#062a21'], ['#1d3b6e', '#0b1730'], ['#6b3b1d', '#2a160a'], ['#4a2a6b', '#1c0f2e'], ['#0e5566', '#06242c'], ['#6b1d3b', '#2c0a18']];
   const names = Object.fromEntries(V.groups.map(g => [g.k, g.n.replace(/^Hoxhë\s+/, '')]));
-  const hox = (window.HOXIMG || []).filter(k => names[k]).map((k, i) => `<span class="hf" style="--h1:${PAL[i % 6][0]};--h2:${PAL[i % 6][1]}"><img src="img/hox/${k}.webp?v=2" alt="" loading="lazy"><b>${esc(names[k])}</b></span>`);
+  const hox = (window.HOXIMG || []).filter(k => names[k]).map((k, i) => `<span class="hf" style="--h1:${PAL[i % 6][0]};--h2:${PAL[i % 6][1]}"><img src="img/hox/${k}.webp?v=3" alt="" loading="lazy"><b>${esc(names[k])}</b></span>`);
   const posters = Q.map(q => `<img src="${q.img}" alt="" loading="lazy">`);
   const mix = []; for (let i = 0; i < Math.max(hox.length, posters.length); i++) { if (hox[i]) mix.push(hox[i]); if (posters[i] && i % 2 === 0) mix.push(posters[i]); }
   const half = Math.ceil(mix.length / 2);
@@ -200,7 +200,7 @@ function hoxList() {
     const has = imgs.has(g.k), [h1, h2] = PAL[i % PAL.length], nm = g.n.replace(/^Hoxhë\s+/, '');
     const size = g.c >= 100 ? 'big' : g.c >= 20 ? 'mid' : 'sm';
     const ini = nm.replace(/^(Dr\.|Hfz\.)\s+/, '').split(/\s+/).map(w => w[0]).join('').slice(0, 2);
-    return `<a class="fr ${size}${has ? '' : ' noimg'}" style="--h1:${h1};--h2:${h2}" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener">${has ? `<img loading="lazy" src="img/hox/${g.k}.webp?v=2" alt="${esc(g.n)}">` : `<span class="ini">${esc(ini)}</span>`}<span class="hn"><small>Hoxhë</small><b>${esc(nm)}</b><i>${g.c} video ↗</i></span></a>`;
+    return `<a class="fr ${size}${has ? '' : ' noimg'}" style="--h1:${h1};--h2:${h2}" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener">${has ? `<img loading="lazy" src="img/hox/${g.k}.webp?v=3" alt="${esc(g.n)}">` : `<span class="ini">${esc(ini)}</span>`}<span class="hn"><small>Hoxhë</small><b>${esc(nm)}</b><i>${g.c} video ↗</i></span></a>`;
   };
   const half = Math.ceil(gs.length / 2);
   const strip = (list, off, cls) => `<div class="hstrip ${cls}"><div class="hstrip-in">${list.map((g, i) => frame(g, i + off)).join('')}</div></div>`;
