@@ -24,7 +24,7 @@ function view() {
     <button class="btn btn-sun onb-next" data-go="4" ${chosen ? '' : 'disabled'}>Vazhdo</button><button class="onb-back" data-go="2">‹ Kthehu</button>`;
   if (step === 4) h = `<span class="onb-step">Hapi 3 nga 4</span><h2>Njoftimet e namazit</h2><p>T’ju njoftojmë kur hyn koha e çdo namazi?</p>
     <div class="onb-list">${[['silent', 'Po, pa zë dhe pa vibrim'], ['vib', 'Po, me zë dhe vibrim'], ['off', 'Jo, pa njoftime']].map(([k, n]) => `<button class="onb-opt${notif === k ? ' on' : ''}" data-notif="${k}">${n}</button>`).join('')}</div>
-    ${window.HX_APP ? '' : '<p class="onb-small">Njoftimet punojnë në aplikacionin për iPhone.</p>'}
+    ${window.HX_APP ? '' : '<p class="onb-small">Njoftimet punojnë në aplikacion (iPhone dhe Android).</p>'}
     <button class="btn btn-sun onb-next" data-go="5">Vazhdo</button><button class="onb-back" data-go="3">‹ Kthehu</button>`;
   if (step === 5) h = `<span class="onb-step">Hapi 4 nga 4</span><h2>Gati!</h2>
     <p>Kohët e namazit për <b>${esc((P.cities()[chosen] || {}).n || '')}</b>${notif === 'off' ? '.' : ', me njoftim ' + (notif === 'vib' ? 'me zë dhe vibrim.' : 'pa zë dhe pa vibrim.')}</p>

@@ -130,7 +130,7 @@ async function scheduleNotifs() {
 }
 function ntfUI() {
   const box = document.getElementById('tkNtf'); if (!box) return;
-  if (!window.HX_APP) { box.innerHTML = '<p class="tknote">Njoftimet për kohën e namazit punojnë në aplikacionin për iPhone.</p>'; return; }
+  if (!window.HX_APP) { box.innerHTML = '<p class="tknote">Njoftimet për kohën e namazit punojnë në aplikacion (iPhone dhe Android).</p>'; return; }
   const st = ntf();
   box.innerHTML = `<label class="ntfrow"><span><b>Më njofto kur hyn koha e namazit</b><small>${esc(IDX[city || defaultCity()].n)} · Sabahu, Dreka, Ikindia, Akshami, Jacia</small></span><input type="checkbox" id="ntfOn" ${st.on ? 'checked' : ''}><i></i></label>
     <div class="seg ntfseg" ${st.on ? '' : 'hidden'}><button data-vib="0" aria-pressed="${!st.vib}">Pa zë, pa vibrim</button><button data-vib="1" aria-pressed="${st.vib}">Me zë dhe vibrim</button></div>`;

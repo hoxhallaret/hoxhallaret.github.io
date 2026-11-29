@@ -14,7 +14,7 @@ function open() {
       <label class="tksel"><select id="setCity" aria-label="Qyteti">${cities}</select></label>
       <button class="btn btn-line setbtn" id="setGps">Gjej lokacionin tim</button></section>
     <section class="setsec"><h4>Njoftimet e namazit</h4>
-      ${window.HX_APP ? '' : '<p>Njoftimet punojnë në aplikacionin për iPhone.</p>'}
+      ${window.HX_APP ? '' : '<p>Njoftimet punojnë në aplikacion (iPhone dhe Android).</p>'}
       <div class="setseg" role="group">
         <button data-n="silent" aria-pressed="${ntf.on && !ntf.vib}">Pa zë</button>
         <button data-n="vib" aria-pressed="${ntf.on && ntf.vib}">Me zë e vibrim</button>
