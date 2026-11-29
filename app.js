@@ -274,7 +274,7 @@ $('#dhReset').onclick = () => { store.set(dKey(dMode), {}); dhikr(); homeDhikrTi
 const PHR = [
   { l: 'Subhanallah', a: 'سُبْحَانَ اللَّهِ' }, { l: 'Elhamdulilah', a: 'الْحَمْدُ لِلَّهِ' }, { l: 'Allahu ekber', a: 'اللَّهُ أَكْبَرُ' },
   { l: 'La ilahe il-lallah', a: 'لَا إِلَهَ إِلَّا اللَّهُ' }, { l: 'Estagfirullah', a: 'أَسْتَغْفِرُ اللَّهَ' },
-  { l: 'Subhanallahi ue bihamdih', a: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ' }, { l: 'Salavat', a: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ' }
+  { l: 'Subhanallahi ue bihamdihi', a: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ' }, { l: 'Salavat', a: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ' }
 ];
 let cPh = store.get('cph', 0), cGoal = store.get('cgoal', 33), cN = store.get('cn', 0);
 function counter() {
