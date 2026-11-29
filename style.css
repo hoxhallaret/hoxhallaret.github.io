@@ -606,3 +606,5 @@ footer .soc{width:46px;height:46px;border-radius:14px}footer .soc svg{width:24px
 .tkkibla{margin-top:22px}
 .np{display:inline-flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:999px;background:#2d211a;color:#fff;text-decoration:none;font:600 13px/1 var(--body)}
 .np b{padding:7px 10px;border-radius:999px;background:#f3872e;font:800 14px/1 var(--display)}
+
+.du .qar{font-size:clamp(26px,7vw,32px);line-height:2}
