@@ -755,7 +755,7 @@ html.onb-on,html.onb-on body{overflow:hidden}
 /* Kur'ani: compact reading bar that stays on top while scrolling */
 #v-mushaf .mbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:20;flex-wrap:nowrap;gap:8px;
   margin:0 calc(-1 * max(18px,env(safe-area-inset-left,0px))) 12px;padding:8px max(18px,env(safe-area-inset-left,0px));
-  background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  background:var(--bg);background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 #v-mushaf .mback{padding:9px 12px;font-size:14px}
 #v-mushaf .mtitle{min-width:0}
 #v-mushaf .mtitle b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

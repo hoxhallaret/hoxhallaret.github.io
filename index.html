@@ -29,7 +29,11 @@
 <link rel="apple-touch-icon" href="icon192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/brico-800.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=54">
+<script>/* old phones (Android 6-9 WebView / old Chrome): small helpers the site uses */
+if(!Object.fromEntries)Object.fromEntries=function(a){var o={};Array.from(a,function(p){o[p[0]]=p[1]});return o};
+if(!Array.prototype.flat)Array.prototype.flat=function(d){d=d===undefined?1:d;return this.reduce(function(a,v){return a.concat(Array.isArray(v)&&d>0?v.flat(d-1):v)},[])};
+if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.map(f,t).flat()};</script>
+<link rel="stylesheet" href="style.css?v=55">
 </head>
 <body>
 <header class="top">
@@ -286,7 +290,7 @@
 <script src="data/hox.js?v=21"></script>
 <script src="data/quotes.js?v=20" onerror="window.QUOTES=[]"></script>
 <script src="data/quran/meta.js?v=22"></script>
-<script src="app.js?v=35"></script>
+<script src="app.js?v=36"></script>
 <script src="mushaf.js?v=7"></script>
 <script src="data/duas.js?v=6"></script>
 <script src="duate.js?v=4"></script>
