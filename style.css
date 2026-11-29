@@ -656,3 +656,23 @@ footer .soc{width:46px;height:46px;border-radius:14px}footer .soc svg{width:24px
 .board .htimes{margin-top:8px}
 .board .htitle{margin:0 8px 6px}
 .clip{top:-26px}
+
+/* 29 Nov: everything in the first view, row straight and centred */
+.hero .wrap{padding-top:34px !important}
+.board{transform:rotate(-.6deg);margin-top:24px}
+.paper{gap:12px;padding:34px 16px 16px}
+.hero .paper h1.hero-word{font-size:clamp(60px,17vw,104px)}
+.hero .paper .hero-time{font-size:10.5px}
+#heroNext{display:none !important}
+.hero .paper .hero-cta .btn{min-height:58px;padding:9px 6px;gap:4px;font-size:13px}
+.hero .paper .hero-cta .btn svg{width:19px;height:19px}
+.hero .paper .socials{padding:6px 8px}
+.hero .paper .soc{width:40px;height:40px;border-radius:12px}
+.hero .paper .soc svg{width:21px;height:21px}
+.board .hgrid{gap:2px;padding:5px}
+.hero .hs-out{justify-content:center;margin-top:16px;color:#fff}
+.hero .hs-out b{color:#fff}
+
+/* hoxhas behind a bit more visible (29 Nov) */
+.hero::after{background:linear-gradient(180deg,rgba(243,135,46,.16),rgba(200,90,16,.34)) !important}
+.hero .hw-row .hf img{filter:saturate(1.05) brightness(1.05)}
