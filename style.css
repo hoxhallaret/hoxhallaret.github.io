@@ -676,3 +676,11 @@ footer .soc{width:46px;height:46px;border-radius:14px}footer .soc svg{width:24px
 /* hoxhas behind a bit more visible (29 Nov) */
 .hero::after{background:linear-gradient(180deg,rgba(243,135,46,.16),rgba(200,90,16,.34)) !important}
 .hero .hw-row .hf img{filter:saturate(1.05) brightness(1.05)}
+
+/* 29 Nov: smaller logo, date not under the clip, orange fills the first screen */
+.brand img{height:31px}
+.paper{padding-top:50px}
+@media (max-width:899px){
+  .hero{min-height:calc(100svh - 64px - 74px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;justify-content:center}
+  .hero .wrap{width:100%}
+}

@@ -182,7 +182,7 @@ function home() {
   const hd = $('#heroDhikr'); hd.querySelector('span').textContent = mode === 'm' ? 'Dhikri i mëngjesit' : 'Dhikri i mbrëmjes';
   hd.querySelector('svg').outerHTML = mode === 'm' ? ICON.sun : ICON.moon;
   const nHox = V.groups.filter(g => !['quran', 'dua', 'komplet', 'others'].includes(g.k)).length;
-  $('#heroStats').innerHTML = `<span><b>${C.H.length}</b>hadithe</span><span><b>${C.A.length}</b>ajete</span><span><b>${V.videos.length}</b>video</span><span><b>${nHox}</b>hoxhallarë</span>`;
+  $('#heroStats').innerHTML = `<span><b>${C.H.length}</b>hadithe</span><span><b id="statDua">${(window.DUAS || []).length || '—'}</b>lutje</span><span><b>${V.videos.length}</b>video</span><span><b>${nHox}</b>hoxhallarë</span>`;
   const d = dayNo(), hi = d % C.H.length, ai = (d * 7 + 3) % C.A.length, h = C.H[hi], a = C.A[ai];
   $('#tHadith').innerHTML = `<span class="eyebrow">${ICON.book}Hadithi i ditës</span>
     <div class="lead" style="color:var(--muted);font-weight:600;font-size:14px">I Dërguari i Allahut ﷺ ${esc(h.in)}</div>
@@ -380,7 +380,8 @@ $('#btnSearch').onclick = () => {
 function heroNext() {
   setTimeout(async () => { try { const n = window.HX.nextPrayer && await window.HX.nextPrayer(); const el = $('#heroNext'); if (!n || !el) return;
     el.innerHTML = `<span>${esc(n.name)} · ${esc(n.place)}</span><b>${esc(n.time)}</b>`; el.hidden = false; } catch (e) {}
-    try { window.HX.homeTimes && await window.HX.homeTimes(); } catch (e) {} }, 80);
+    try { window.HX.homeTimes && await window.HX.homeTimes(); } catch (e) {}
+    const sd = document.getElementById('statDua'); if (sd && window.DUAS) sd.textContent = window.DUAS.length; }, 80);
 }
 
 /* ---------- router ---------- */
