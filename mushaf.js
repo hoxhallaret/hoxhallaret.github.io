@@ -6,15 +6,9 @@ if (!QM) return;
 const pageCache = {}, sqCache = {};
 let page = store.get('mPage', 1), mode = store.get('mMode2', 'tr'), showAr = store.get('mAr', true), built = false;
 
-// QCF page fonts: loaded through the FontFace API, so we know exactly when a page font is ready
-const fontP = {};
-function face(p) {
-  return fontP[p] || (fontP[p] = (async () => {
-    const f = new FontFace('qcf' + p, `url(fonts/qcf/p${p}.woff) format("woff")`, { display: 'block' });
-    document.fonts.add(f);
-    try { await f.load(); } catch (e) {}
-  })());
-}
+// QCF page fonts (shared loader in app.js): resolves true when ready, false when the font cannot load
+const face = p => window.HX.qcfFace(p);
+const BSML_U = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
 const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
 const loadPage = p => pageCache[p] || (pageCache[p] = getJSON(`data/quran/p/${p}.json`));
 const loadSq = n => sqCache[n] || (sqCache[n] = getJSON(`data/quran/sq/${n}.json`));
@@ -50,15 +44,31 @@ function lineHTML(l, p) {
   if (l[0] === 'b') return `<div class="ml mb"><span class="bsml">&#xF3;</span></div>`;
   return `<div class="ml" style="font-family:qcf${p}">${l[1].map(([c, k, e]) => `<span${e ? ' class="ae"' : ''} data-k="${k}">${c}</span>`).join('')}</div>`;
 }
-// build one page block (font loaded first, so its height does not jump after it is placed)
+// build one page block (font loaded first, so its height does not jump after it is placed).
+// If the page font cannot load (blocked fonts, bad internet), the page is shown in plain Arabic (Uthmani text).
 async function makeBlock(p) {
-  const [d] = await Promise.all([loadPage(p), face(p)]);
+  const [d, ok] = await Promise.all([loadPage(p), face(p)]);
+  let U = null;
+  if (!ok) { try { U = await window.HX.uthmani(); } catch (e) {} }
   try { await document.fonts.ready; } catch (e) {}
+  const uni = k => `${esc(U[k] || '')}&nbsp;<span class="qn">﴿${window.HX.arDigits(k.split(':')[1])}﴾</span>`;
+  const head = (s, more) => U ? `<small>Surja ${s.n} · ${esc(s.sq)}${more || ''}</small>` : `${glyph(s)}<small>Surja ${s.n} · ${esc(s.sq)}${more || ''}</small>`;
   const sec = document.createElement('section');
   sec.dataset.p = p;
   if (mode === 'mushaf') {
     sec.className = 'mblk mpage' + (p <= 2 ? ' first' : '');
-    sec.innerHTML = `<div class="mframe">${d.l.map(l => lineHTML(l, p)).join('')}</div><div class="mno">${p}</div>`;
+    if (U) {
+      // plain-Arabic page: surah headers, bismillah and the ayat of this page as flowing text
+      let html = '', run = [];
+      const flush = () => { if (run.length) html += `<p class="qu-p">${run.map(uni).join(' ')}</p>`; run = []; };
+      d.l.forEach(l => {
+        if (l[0] === 'h') { flush(); html += `<div class="ml mh"><span class="mhbox">${head(QM.s[l[1] - 1])}</span></div>`; }
+        else if (l[0] === 'b') { flush(); html += `<p class="qu-b">${BSML_U}</p>`; }
+        else l[1].forEach(([, k]) => { if (!run.includes(k)) run.push(k); });
+      });
+      flush();
+      sec.innerHTML = `<div class="mframe qu">${html}</div><div class="mno">${p}</div>`;
+    } else sec.innerHTML = `<div class="mframe">${d.l.map(l => lineHTML(l, p)).join('')}</div><div class="mno">${p}</div>`;
   } else {
     const ay = [];
     d.l.forEach(l => { if (l[0] === 'w') l[1].forEach(([c, k]) => { let a = ay[ay.length - 1]; if (!a || a.k !== k) ay.push(a = { k, w: [] }); a.w.push(c); }); else if (l[0] === 'h') ay.push({ h: l[1] }); });
@@ -67,10 +77,11 @@ async function makeBlock(p) {
     try { (await Promise.all(ns.map(loadSq))).forEach((t, i) => tr[ns[i]] = t); } catch (e) {}
     sec.className = 'mblk mtr';
     sec.innerHTML = ay.map(a => {
-      if (a.h) { const s = QM.s[a.h - 1]; return `<div class="mh tr">${glyph(s)}<small>Surja ${s.n} · ${esc(s.sq)} · ${s.a} ajete · ${plc(s)}</small>${a.h !== 1 && a.h !== 9 ? '<span class="bsml">&#xF3;</span>' : ''}</div>`; }
+      if (a.h) { const s = QM.s[a.h - 1], b = a.h !== 1 && a.h !== 9; return `<div class="mh tr">${head(s, ` · ${s.a} ajete · ${plc(s)}`)}${b ? (U ? `<span class="qu-b">${BSML_U}</span>` : '<span class="bsml">&#xF3;</span>') : ''}</div>`; }
       const [n, v] = a.k.split(':').map(Number), t = tr[n] && tr[n][v - 1];
+      const ar = U ? `<div class="ar qu">${uni(a.k)}</div>` : `<div class="ar" style="font-family:qcf${p}">${a.w.join(' ')}</div>`;
       return `<article class="tra"><div class="trh"><span class="vn">${esc(QM.s[n - 1].sq)} ${n}:${v}</span></div>
-        <div class="ar" style="font-family:qcf${p}">${a.w.join(' ')}</div><p>${t ? esc(t) : ''}</p></article>`;
+        ${ar}<p>${t ? esc(t) : ''}</p></article>`;
     }).join('') + `<div class="mno">${p}</div>`;
   }
   return sec;

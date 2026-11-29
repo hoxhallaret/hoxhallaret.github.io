@@ -7,7 +7,7 @@ const CATS = [['', 'Të gjitha'], ['gjumi', 'Gjumi dhe nata'], ['shtepia', 'Sht�
   ['mbrojtja', 'Mbrojtja'], ['shendeti', 'Sëmundja dhe shërimi'], ['vdekja', 'Vdekja dhe fatkeqësia'], ['familja', 'Familja'],
   ['pendimi', 'Pendimi dhe falja'], ['gjitheperf', 'Lutjet gjithëpërfshirëse'], ['kuran', "Nga Kur'ani"], ['tjera', 'Të tjera']];
 let cat = '', q = '', built = false;
-const arHTML = d => d.qw ? `<p class="ar qar" lang="ar">${d.qw.map(([c, p]) => { window.HX.qcfFace && window.HX.qcfFace(p); return `<span style="font-family:qcf${p}">${c}</span>`; }).join(' ')}</p>` : `<p class="ar" lang="ar">${esc(d.ar)}</p>`;
+const arHTML = d => d.qw ? `<p class="ar qar" lang="ar">${window.HX.qcfHTML([d.qw], d.r)}</p>` : `<p class="ar" lang="ar">${esc(d.ar)}</p>`;
 const text = d => `${d.ti}\n\n${d.ar ? d.ar + '\n\n' : ''}${d.sq}\n\n${d.r} · ${d.g}`;
 function card(d, i) {
   return `<article class="dcard du" data-i="${i}">

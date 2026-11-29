@@ -771,3 +771,13 @@ html.onb-on,html.onb-on body{overflow:hidden}
 #v-mushaf .mar[aria-pressed="false"]::after{content:"";position:absolute;width:26px;height:2px;border-radius:2px;background:currentColor;transform:rotate(-45deg)}
 #v-mushaf .mar[hidden]{display:none}
 @media (max-width:420px){#v-mushaf .mback{padding:9px 10px;gap:0;font-size:0}#v-mushaf .mback svg{margin:0}}
+
+/* Qur'an text: hidden until its QCF page font is ready; plain-Arabic fallback when the font cannot load */
+.qwait,.qwait *{color:transparent!important}
+.qu{font-family:AmiriW,"Geeza Pro","Noto Naskh Arabic","Traditional Arabic","Times New Roman",serif!important;direction:rtl;line-height:2.1;word-spacing:.05em}
+.qx.qu{display:block;font-size:.86em}
+.qu .qn{font-size:.8em;color:var(--sun)}
+.mframe.qu{font-size:clamp(20px,5.2vw,28px);text-align:justify;text-align-last:center}
+.mframe.qu .qu-p{margin:.2em 0}
+.qu-b,.mframe.qu .qu-b{display:block;text-align:center;font-family:AmiriW,"Geeza Pro","Noto Naskh Arabic",serif;font-size:1.05em;margin:.3em 0;direction:rtl}
+.tra .ar.qu{font-size:clamp(22px,5.6vw,28px);text-align:right}

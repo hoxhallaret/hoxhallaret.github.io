@@ -71,18 +71,65 @@ function drawSky() {
   x.fillStyle = x.createPattern(tile, 'repeat'); x.fillRect(0, 0, W, H);
 }
 
-/* ---------- Qur'an QCF fonts (one subset per Mushaf page) ---------- */
-const loadedPages = new Set();
+/* ---------- Qur'an QCF fonts (one subset per Mushaf page) ----------
+   Loaded with the FontFace API, so we know when a page font is ready or has failed.
+   If it fails (blocked fonts, very slow internet), the same ayat are shown in plain Arabic (Uthmani text). */
+const qcfP = {};
 function qcfFace(p) {
-  if (loadedPages.has(p)) return; loadedPages.add(p);
-  const st = document.createElement('style');
-  st.textContent = `@font-face{font-family:qcf${p};src:url(fonts/qcf/p${p}.woff) format("woff");font-display:block}`;
-  document.head.appendChild(st);
+  if (qcfP[p]) return qcfP[p];
+  const f = new FontFace('qcf' + p, `url(fonts/qcf/p${p}.woff) format("woff")`, { display: 'block' });
+  document.fonts.add(f);
+  return (qcfP[p] = f.load().then(() => true, () => false));
 }
-function qcfHTML(verses) {
-  return verses.map(ws => ws.map(([c, p]) => { qcfFace(p); return `<span style="font-family:qcf${p}">${c}</span>`; }).join(' ')).join(' ');
+// verses = [[ [glyph, page], … ], …]; ref = "2:201", "94:5-6" or "El-Bekare 201" (for the plain-text fallback)
+function qcfHTML(verses, ref) {
+  const pages = new Set();
+  const html = verses.map(ws => ws.map(([c, p]) => { pages.add(p); return `<span style="font-family:qcf${p}">${c}</span>`; }).join(' ')).join(' ');
+  return `<span class="qx" data-qp="${[...pages].join(',')}" data-qk="${esc(ref || '')}">${html}</span>`;
 }
-window.HX.qcfFace = qcfFace;
+let uthP = null;
+const uthmani = () => uthP || (uthP = fetch('data/quran/uthmani.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { uthP = null; throw e; }));
+const arDigits = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+// "2:285-286" / "El-Bekare 201" → ['2:285', '2:286']
+function verseKeys(ref) {
+  ref = String(ref || '').trim();
+  let m = ref.match(/^(\d+):(\d+)(?:-(\d+))?$/);
+  if (!m) {
+    const n = ref.match(/^(.+?)\s+(\d+)(?:-(\d+))?$/);
+    const norm = s => s.toLowerCase().replace(/[^a-zëç]/g, '');
+    const s = n && window.QM && window.QM.s.find(x => norm(x.sq) === norm(n[1]));
+    if (!s) return [];
+    m = [0, s.n, n[2], n[3]];
+  }
+  const out = []; for (let v = +m[2]; v <= +(m[3] || m[2]); v++) out.push(m[1] + ':' + v);
+  return out;
+}
+async function qcfUnicode(keys) {
+  const U = await uthmani();
+  return keys.map(k => `${esc(U[k] || '')}&nbsp;<span class="qn">﴿${arDigits(k.split(':')[1])}﴾</span>`).join(' ');
+}
+// keep QCF text invisible until its fonts are ready; if they fail, switch to plain Arabic
+function qcfGuard(el) {
+  if (el.dataset.qg) return; el.dataset.qg = '1';
+  const pp = el.dataset.qp.split(',').filter(Boolean).map(Number);
+  let done = false;
+  const fallback = async () => {
+    if (done) return; done = true;
+    const keys = verseKeys(el.dataset.qk);
+    try { if (keys.length) { el.innerHTML = await qcfUnicode(keys); el.classList.add('qu'); } } catch (e) {}
+    el.classList.remove('qwait');
+  };
+  el.classList.add('qwait');
+  const t = setTimeout(fallback, 15000);
+  Promise.all(pp.map(qcfFace)).then(ok => {
+    if (done) return; clearTimeout(t);
+    if (ok.every(Boolean)) { done = true; el.classList.remove('qwait'); } else fallback();
+  });
+}
+let qScan = 0;
+new MutationObserver(() => { if (qScan) return; qScan = requestAnimationFrame(() => { qScan = 0; document.querySelectorAll('.qx:not([data-qg])').forEach(qcfGuard); }); })
+  .observe(document.documentElement, { childList: true, subtree: true });
+Object.assign(window.HX, { qcfFace, qcfHTML, qcfUnicode, verseKeys, uthmani, arDigits });
 
 /* ---------- copy / share ---------- */
 async function copyText(t) {
@@ -109,7 +156,7 @@ function hadithCard(h, i) {
 function ayahCard(a, i) {
   return `<article class="card">
     <div class="lead"><span class="sura-tag">Surja ${esc(a.s)}</span> · ${a.v.includes('-') ? 'Ajetet' : 'Ajeti'} ${esc(a.v)}</div>
-    <div class="qcf">${qcfHTML(a.q)}</div>
+    <div class="qcf">${qcfHTML(a.q, a.n + ':' + a.v)}</div>
     <p class="ayah-sq">${a.t}</p>
     <div class="row-actions"><button class="act" data-copy="a${i}">${ICON.copy}Kopjo</button><button class="act" data-share="a${i}">${ICON.share}Shpërndaj</button><a class="act" href="#studio" data-poster="a${i}">${ICON.img}Bëje foto</a></div>
   </article>`;
@@ -190,7 +237,7 @@ function home() {
     <div class="ref">${h.src.map(s => `<span class="chip">${esc(s)}</span>`).join('')}<span class="chip ok">${ICON.check}${esc(h.gr)}</span></div>
     <div class="row-actions"><button class="act" data-copy="h${hi}">${ICON.copy}Kopjo</button><button class="act" data-share="h${hi}">${ICON.share}Shpërndaj</button><a class="act" href="#studio" data-poster="h${hi}">${ICON.img}Bëje foto</a></div>`;
   $('#tAyah').innerHTML = `<span class="eyebrow">${ICON.book}Ajeti i ditës · Surja ${esc(a.s)} ${esc(a.v)}</span>
-    <div class="qcf" style="font-size:clamp(24px,2.6vw,30px)">${qcfHTML(a.q)}</div><p class="ayah-sq">${a.t}</p>
+    <div class="qcf" style="font-size:clamp(24px,2.6vw,30px)">${qcfHTML(a.q, a.n + ':' + a.v)}</div><p class="ayah-sq">${a.t}</p>
     <div class="row-actions"><a class="act" href="#studio" data-poster="a${ai}">${ICON.img}Bëje foto</a><a class="act" href="#kuran">Më shumë ajete →</a></div>`;
   homeDhikrTile(); homeCountTile(); heroFilm(); heroNext();
   $('#homeTopics').innerHTML = V.topics.filter(t => t.c).map(t => `<a class="tp" href="#video-${t.k}">${ticon(t.k)}<b>${esc(t.n)}</b><small>${t.c} video</small></a>`).join('');
@@ -238,7 +285,7 @@ function dhikr() {
   const items = dItems(dMode), st = dState(dMode);
   $('#dl').innerHTML = items.map((d, i) => {
     const n = st[i] || 0, left = Math.max(0, d.x - n), done = left === 0;
-    const quran = d.q ? d.q.map(s => `<div class="qsub"><h4>${esc(s.n)}</h4><div class="qcf" style="font-size:clamp(24px,3vw,30px)">${qcfHTML(s.w)}</div><p class="sq">${esc(s.sq.join(' '))}</p></div>`).join('') : '';
+    const quran = d.q ? d.q.map(s => `<div class="qsub"><h4>${esc(s.n)}</h4><div class="qcf" style="font-size:clamp(24px,3vw,30px)">${qcfHTML(s.w, s.ref)}</div><p class="sq">${esc(s.sq.join(' '))}</p></div>`).join('') : '';
     return `<article class="dcard${done ? ' done' : ''}" data-i="${i}">
       ${d.ti ? `<span class="eyebrow">${esc(d.ti)}</span>` : ''}
       ${d.ar ? `<p class="ar" lang="ar">${esc(d.ar)}</p>` : ''}
