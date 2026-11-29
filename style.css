@@ -742,3 +742,4 @@ html.onb-on,html.onb-on body{overflow:hidden}
 .setseg button{border:0;border-radius:12px;padding:11px 4px;background:transparent;color:#d8cfc8;font:700 13px/1.15 var(--body)}
 .setseg button[aria-pressed="true"]{background:linear-gradient(160deg,#ffa04a,#f07d1f);color:#fff}
 .setlink{border:0;background:none;padding:0;color:#f3a35c;font:inherit;text-decoration:underline}
+

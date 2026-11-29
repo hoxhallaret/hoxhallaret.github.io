@@ -235,14 +235,13 @@ let dMode = mode;
 function dhikr() {
   $('#segM').setAttribute('aria-pressed', dMode === 'm'); $('#segE').setAttribute('aria-pressed', dMode === 'e');
   $('#dhTitle').textContent = dMode === 'm' ? 'Dhikri i mëngjesit' : 'Dhikri i mbrëmjes';
-  const items = dItems(dMode), st = dState(dMode), tl = $('#dhTl').checked;
+  const items = dItems(dMode), st = dState(dMode);
   $('#dl').innerHTML = items.map((d, i) => {
     const n = st[i] || 0, left = Math.max(0, d.x - n), done = left === 0;
     const quran = d.q ? d.q.map(s => `<div class="qsub"><h4>${esc(s.n)}</h4><div class="qcf" style="font-size:clamp(24px,3vw,30px)">${qcfHTML(s.w)}</div><p class="sq">${esc(s.sq.join(' '))}</p></div>`).join('') : '';
     return `<article class="dcard${done ? ' done' : ''}" data-i="${i}">
       ${d.ti ? `<span class="eyebrow">${esc(d.ti)}</span>` : ''}
       ${d.ar ? `<p class="ar" lang="ar">${esc(d.ar)}</p>` : ''}
-      ${d.tl && tl ? `<p class="tl">${esc(d.tl)}</p>` : ''}
       ${d.sq ? `<p class="sq">${esc(d.sq)}</p>` : ''}${quran}
       ${d.f ? `<p class="fz">${esc(d.f)}</p>` : ''}
       <div class="foot"><div class="ref"><span class="chip">${ICON.book}${esc(d.r)}</span><span class="chip ok">${ICON.check}${esc(d.g)}</span>${d.w === 'd' ? '<span class="chip">Çdo ditë</span>' : ''}</div>
@@ -269,7 +268,6 @@ $('#dl').addEventListener('click', e => {
 });
 $('#segM').onclick = () => { dMode = 'm'; dhikr(); };
 $('#segE').onclick = () => { dMode = 'e'; dhikr(); };
-$('#dhTl').onchange = dhikr;
 $('#dhReset').onclick = () => { store.set(dKey(dMode), {}); dhikr(); homeDhikrTile(); };
 
 /* ---------- counter ---------- */
