@@ -17,7 +17,7 @@ const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); 
 const loadPage = p => pageCache[p] || (pageCache[p] = getJSON(`data/quran/p/${p}.json`));
 const loadSq = n => sqCache[n] || (sqCache[n] = getJSON(`data/quran/sq/${n}.json`));
 const surahOfPage = p => { let s = QM.s[0]; for (const x of QM.s) if (x.p <= p) s = x; return s; };
-const glyph = cp => `<span class="sname" aria-hidden="true">&#x${cp};</span>`;
+const glyph = s => `<span class="sname" aria-hidden="true" style="transform:translate(${s.ox || 0}em,${s.oy || 0}em)">&#x${s.cp};</span>`;
 const plc = s => s.pl === 'mk' ? 'Mekë' : 'Medinë';
 
 /* ---------- index ---------- */
@@ -25,7 +25,7 @@ function buildIndex() {
   $('#mList').innerHTML = QM.s.map(s => `<a class="sura" href="#mushaf-${s.p}" data-n="${s.n}">
     <span class="no">${s.n}</span>
     <span class="nm"><b>${esc(s.sq)}</b><small>${s.a} ajete · ${plc(s)} · faqja ${s.p}</small></span>
-    ${glyph(s.cp)}</a>`).join('');
+    ${glyph(s)}</a>`).join('');
   $('#mq').oninput = e => {
     const q = e.target.value.trim().toLowerCase().replace(/[-‘'’\s]/g, '');
     $('#mList').querySelectorAll('.sura').forEach(a => {
@@ -43,7 +43,7 @@ function resume() {
 
 /* ---------- reader ---------- */
 function lineHTML(l, p) {
-  if (l[0] === 'h') { const s = QM.s[l[1] - 1]; return `<div class="ml mh"><span class="mhbox">${glyph(s.cp)}<small>Surja ${s.n} · ${esc(s.sq)}</small></span></div>`; }
+  if (l[0] === 'h') { const s = QM.s[l[1] - 1]; return `<div class="ml mh"><span class="mhbox">${glyph(s)}<small>Surja ${s.n} · ${esc(s.sq)}</small></span></div>`; }
   if (l[0] === 'b') return `<div class="ml mb"><span class="bsml">&#xF3;</span></div>`;
   return `<div class="ml" style="font-family:qcf${p}">${l[1].map(([c, k, e]) => `<span${e ? ' class="ae"' : ''} data-k="${k}">${c}</span>`).join('')}</div>`;
 }
@@ -72,10 +72,10 @@ async function render() {
     if (p !== page) return;
     el.className = 'mtr';
     el.innerHTML = ay.map(a => {
-      if (a.h) { const s = QM.s[a.h - 1]; return `<div class="mh tr">${glyph(s.cp)}<small>Surja ${s.n} · ${esc(s.sq)} · ${s.a} ajete · ${plc(s)}</small>${a.h !== 1 && a.h !== 9 ? '<span class="bsml">&#xF3;</span>' : ''}</div>`; }
+      if (a.h) { const s = QM.s[a.h - 1]; return `<div class="mh tr">${glyph(s)}<small>Surja ${s.n} · ${esc(s.sq)} · ${s.a} ajete · ${plc(s)}</small>${a.h !== 1 && a.h !== 9 ? '<span class="bsml">&#xF3;</span>' : ''}</div>`; }
       const [n, v] = a.k.split(':').map(Number), t = tr[n] && tr[n][v - 1];
-      return `<article class="tra"><div class="ar" style="font-family:qcf${p}">${a.w.join(' ')}</div>
-        <p><span class="vn">${n}:${v}</span>${t ? esc(t) : ''}</p></article>`;
+      return `<article class="tra"><div class="trh"><span class="vn">${esc(QM.s[n - 1].sq)} ${n}:${v}</span></div>
+        <div class="ar" style="font-family:qcf${p}">${a.w.join(' ')}</div><p>${t ? esc(t) : ''}</p></article>`;
     }).join('') + `<div class="mno">${p}</div>`;
   }
 }

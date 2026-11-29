@@ -412,7 +412,7 @@ footer .soc{width:46px;height:46px;border-radius:14px}footer .soc svg{width:24px
 /* ---------- Kur'ani i plotë ---------- */
 @font-face{font-family:SNames;src:url(fonts/surah_names.woff) format("woff");font-display:block}
 @font-face{font-family:QBsml;src:url(fonts/qcf/bsml.woff) format("woff");font-display:block}
-.sname{font-family:SNames;font-size:30px;line-height:1;direction:rtl;color:var(--fg);flex:none}
+.sname{display:inline-block;font-family:SNames;font-size:30px;line-height:1;direction:rtl;color:var(--fg);flex:none}
 .bsml{font-family:QBsml;line-height:1;direction:rtl}
 .mcta{display:flex;align-items:center;gap:16px;margin:0 0 18px;padding:18px 20px;border-radius:22px;text-decoration:none;color:#03140e;
   background:linear-gradient(135deg,#8dffd9,#22c995 55%,#0e8f6d);box-shadow:0 18px 40px -18px rgba(34,201,149,.6)}
@@ -465,4 +465,7 @@ footer .soc{width:46px;height:46px;border-radius:14px}footer .soc svg{width:24px
 .tra{padding:16px 18px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
 .tra .ar{direction:rtl;text-align:right;font-size:30px;line-height:2;color:var(--fg)}
 .tra p{margin:8px 0 0;font:500 16px/1.6 var(--body)}
-.tra .vn{display:inline-block;margin-right:8px;padding:3px 8px;border-radius:999px;background:var(--surface2);border:1px solid var(--line2);color:var(--sun);font:700 12px/1.2 var(--body)}
+.trh{display:flex;justify-content:flex-start;margin-bottom:6px}
+.tra .vn{display:inline-block;padding:3px 8px;border-radius:999px;background:var(--surface2);border:1px solid var(--line2);color:var(--sun);font:700 12px/1.2 var(--body)}
+
+.copy{display:block;color:var(--muted);font:500 13px/1.4 var(--body)}
