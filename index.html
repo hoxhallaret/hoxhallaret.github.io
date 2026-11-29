@@ -29,7 +29,7 @@
 <link rel="apple-touch-icon" href="icon192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/brico-800.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=51">
+<link rel="stylesheet" href="style.css?v=52">
 </head>
 <body>
 <header class="top">
@@ -164,7 +164,7 @@
     <div class="wrap">
       <div id="mIndex">
         <div class="page-head"><span class="eyebrow">114 sure · 604 faqe</span><h1>Kur'ani i plotë</h1><p>Teksti arabisht si në Mushafin e Medinës, me përkthimin e Hasan Efendi Nahit.</p></div>
-        <div id="mResume" style="margin-bottom:16px"></div>
+        <div class="mtop"><div id="mResume"></div><label class="mgo">Shko te faqja <input id="mGo" type="number" min="1" max="604" inputmode="numeric" placeholder="1–604" aria-label="Shko te faqja"></label></div>
         <label class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mq" type="search" placeholder="Kërko suren me emër ose numër, p.sh. Jasin, 18" autocomplete="off"></label>
         <div class="filters" id="mJuz"></div>
         <div class="suras" id="mList"></div>
@@ -173,14 +173,9 @@
         <div class="mbar">
           <a class="btn btn-line mback" href="#mushaf" aria-label="Lista e sureve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Suret</a>
           <div class="mtitle" id="mTitle"></div>
-          <div class="seg mseg" role="group" aria-label="Pamja"><button data-mm="mushaf">Mushaf</button><button data-mm="tr">Me përkthim</button></div>
+          <div class="seg mseg" role="group" aria-label="Pamja"><button data-mm="mushaf">Mushaf</button><button data-mm="tr">Përkthim</button></div>
         </div>
         <div id="mPage" class="mpage"></div>
-        <div class="mnav">
-          <button class="btn btn-line" id="mPrev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>Faqja tjetër</button>
-          <input id="mGo" type="number" min="1" max="604" inputmode="numeric" placeholder="Faqja" aria-label="Shko te faqja">
-          <button class="btn btn-line" id="mNext">Faqja e kaluar<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
-        </div>
       </div>
     </div>
   </section>
@@ -292,7 +287,7 @@
 <script src="data/quotes.js?v=20" onerror="window.QUOTES=[]"></script>
 <script src="data/quran/meta.js?v=22"></script>
 <script src="app.js?v=34"></script>
-<script src="mushaf.js?v=22"></script>
+<script src="mushaf.js?v=5"></script>
 <script src="data/duas.js?v=6"></script>
 <script src="duate.js?v=3"></script>
 <script src="studio.js?v=20"></script>

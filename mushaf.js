@@ -6,12 +6,14 @@ if (!QM) return;
 const pageCache = {}, sqCache = {};
 let page = store.get('mPage', 1), mode = store.get('mMode', 'mushaf'), built = false;
 
-const fontOnce = new Set();
+// QCF page fonts: loaded through the FontFace API, so we know exactly when a page font is ready
+const fontP = {};
 function face(p) {
-  if (fontOnce.has(p)) return; fontOnce.add(p);
-  const st = document.createElement('style');
-  st.textContent = `@font-face{font-family:qcf${p};src:url(fonts/qcf/p${p}.woff) format("woff");font-display:block}`;
-  document.head.appendChild(st);
+  return fontP[p] || (fontP[p] = (async () => {
+    const f = new FontFace('qcf' + p, `url(fonts/qcf/p${p}.woff) format("woff")`, { display: 'block' });
+    document.fonts.add(f);
+    try { await f.load(); } catch (e) {}
+  })());
 }
 const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
 const loadPage = p => pageCache[p] || (pageCache[p] = getJSON(`data/quran/p/${p}.json`));
@@ -41,75 +43,107 @@ function resume() {
   $('#mResume').innerHTML = p ? `<a class="btn btn-sun" href="#mushaf-${p}">Vazhdo leximin · ${esc(surahOfPage(p).sq)}, faqja ${p}</a>` : '';
 }
 
-/* ---------- reader ---------- */
+/* ---------- reader: one continuous scroll, Fatiha → Nas; pages load by themselves ---------- */
+let gen = 0, first = 0, last = 0, busyTop = false, busyBot = false;
 function lineHTML(l, p) {
   if (l[0] === 'h') { const s = QM.s[l[1] - 1]; return `<div class="ml mh"><span class="mhbox">${glyph(s)}<small>Surja ${s.n} · ${esc(s.sq)}</small></span></div>`; }
   if (l[0] === 'b') return `<div class="ml mb"><span class="bsml">&#xF3;</span></div>`;
   return `<div class="ml" style="font-family:qcf${p}">${l[1].map(([c, k, e]) => `<span${e ? ' class="ae"' : ''} data-k="${k}">${c}</span>`).join('')}</div>`;
 }
-async function render() {
-  const p = page, el = $('#mPage');
-  store.set('mPage', p);
-  const s = surahOfPage(p);
-  $('#mTitle').innerHTML = `<b>${esc(s.sq)}</b><small>Faqja ${p} · Xhuzi ${QM.j[p - 1]}</small>`;
-  $('#mPrev').disabled = p >= 604; $('#mNext').disabled = p <= 1;
-  document.querySelectorAll('[data-mm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mm === mode));
-  face(p);
-  let d;
-  try { d = await loadPage(p); } catch (e) { el.innerHTML = '<p class="mmsg">Faqja nuk u hap. Kontrollo internetin dhe provo përsëri.</p>'; return; }
-  if (p !== page) return;
+// build one page block (font loaded first, so its height does not jump after it is placed)
+async function makeBlock(p) {
+  const [d] = await Promise.all([loadPage(p), face(p)]);
+  try { await document.fonts.ready; } catch (e) {}
+  const sec = document.createElement('section');
+  sec.dataset.p = p;
   if (mode === 'mushaf') {
-    el.className = 'mpage' + (p <= 2 ? ' first' : '');
-    el.innerHTML = `<div class="mframe">${d.l.map(l => lineHTML(l, p)).join('')}</div><div class="mno">${p}</div>`;
-    fit();
+    sec.className = 'mblk mpage' + (p <= 2 ? ' first' : '');
+    sec.innerHTML = `<div class="mframe">${d.l.map(l => lineHTML(l, p)).join('')}</div><div class="mno">${p}</div>`;
   } else {
-    // translation mode: ayah by ayah, Arabic words of this page + Nahi
     const ay = [];
-    d.l.forEach(l => { if (l[0] === 'w') l[1].forEach(([c, k, e]) => { let a = ay[ay.length - 1]; if (!a || a.k !== k) ay.push(a = { k, w: [] }); a.w.push(c); }); else if (l[0] === 'h') ay.push({ h: l[1] }); });
+    d.l.forEach(l => { if (l[0] === 'w') l[1].forEach(([c, k]) => { let a = ay[ay.length - 1]; if (!a || a.k !== k) ay.push(a = { k, w: [] }); a.w.push(c); }); else if (l[0] === 'h') ay.push({ h: l[1] }); });
     const ns = [...new Set(ay.filter(a => a.k).map(a => +a.k.split(':')[0]))];
-    let tr = {};
-    try { (await Promise.all(ns.map(loadSq))).forEach((t, i) => tr[ns[i]] = t); } catch (e) { tr = {}; }
-    if (p !== page) return;
-    el.className = 'mtr';
-    el.innerHTML = ay.map(a => {
+    const tr = {};
+    try { (await Promise.all(ns.map(loadSq))).forEach((t, i) => tr[ns[i]] = t); } catch (e) {}
+    sec.className = 'mblk mtr';
+    sec.innerHTML = ay.map(a => {
       if (a.h) { const s = QM.s[a.h - 1]; return `<div class="mh tr">${glyph(s)}<small>Surja ${s.n} · ${esc(s.sq)} · ${s.a} ajete · ${plc(s)}</small>${a.h !== 1 && a.h !== 9 ? '<span class="bsml">&#xF3;</span>' : ''}</div>`; }
       const [n, v] = a.k.split(':').map(Number), t = tr[n] && tr[n][v - 1];
       return `<article class="tra"><div class="trh"><span class="vn">${esc(QM.s[n - 1].sq)} ${n}:${v}</span></div>
         <div class="ar" style="font-family:qcf${p}">${a.w.join(' ')}</div><p>${t ? esc(t) : ''}</p></article>`;
     }).join('') + `<div class="mno">${p}</div>`;
   }
+  return sec;
 }
-// make the longest Mushaf line of this page fit the width (glyph widths differ from page to page)
-async function fit() {
-  const fr = $('#mPage .mframe'); if (!fr) return;
-  const p = page, base = Math.min(34, fr.clientWidth / 15.2);
+// make the longest Mushaf line of a page fit the width (glyph widths differ from page to page)
+function fitBlock(sec) {
+  const fr = sec.querySelector('.mframe'); if (!fr) return;
+  const base = Math.min(34, fr.clientWidth / 15.2);
   fr.style.setProperty('--fs', base + 'px');
-  try { await document.fonts.load(`${base}px qcf${p}`); } catch (e) {}
-  if (p !== page || !fr.isConnected) return;
   let k = 1;
   fr.querySelectorAll('.ml:not(.mh):not(.mb)').forEach(l => { if (l.scrollWidth > l.clientWidth) k = Math.min(k, l.clientWidth / l.scrollWidth); });
   if (k < 1) fr.style.setProperty('--fs', (base * k * 0.985) + 'px');
 }
-function go(p) { p = Math.max(1, Math.min(604, p)); if (location.hash !== '#mushaf-' + p) location.hash = 'mushaf-' + p; }
+const feed = () => $('#mPage');
+function setCur(p) {
+  if (!p) return;
+  const s = surahOfPage(p);
+  $('#mTitle').innerHTML = `<b>${esc(s.sq)}</b><small>Faqja ${p} · Xhuzi ${QM.j[p - 1]}</small>`;
+  if (p === page) return;
+  page = p; store.set('mPage', p);
+  if (location.hash !== '#mushaf-' + p) history.replaceState(null, '', '#mushaf-' + p);
+}
+// which page is under the reading bar
+function track() {
+  const y = $('#v-mushaf .mbar').getBoundingClientRect().bottom + 60;
+  for (const b of feed().children) { const r = b.getBoundingClientRect(); if (r.bottom > y) { setCur(+b.dataset.p); break; } }
+}
+async function addBottom() {
+  if (busyBot || !last || last >= 604) return;
+  busyBot = true; const g = gen, q = last + 1;
+  try { const sec = await makeBlock(q); if (g !== gen) return; feed().append(sec); fitBlock(sec); last = q; }
+  catch (e) { if (g === gen) toast('Faqja nuk u hap. Kontrollo internetin.'); }
+  finally { if (g === gen) { busyBot = false; requestAnimationFrame(ensure); } }
+}
+async function addTop() {
+  if (busyTop || !first || first <= 1) return;
+  busyTop = true; const g = gen, q = first - 1;
+  try {
+    const sec = await makeBlock(q); if (g !== gen) return;
+    const anchor = feed().firstElementChild, before = anchor.getBoundingClientRect().top;
+    feed().prepend(sec); fitBlock(sec);
+    scrollBy({ top: anchor.getBoundingClientRect().top - before, behavior: 'instant' });   // keep what the reader is looking at in place (no smooth scroll)
+    first = q;
+  } catch (e) {}
+  finally { if (g === gen) { busyTop = false; requestAnimationFrame(ensure); } }
+}
+function ensure() {
+  if ($('#mRead').hidden || !feed().firstElementChild || !first) return;
+  const r = feed().getBoundingClientRect();
+  if (r.bottom < innerHeight * 3) addBottom();
+  if (r.top > -innerHeight * 0.8) addTop();
+  track();
+}
+async function openAt(p) {
+  const g = ++gen; busyTop = busyBot = false; first = last = 0;
+  const el = feed(); el.className = 'mfeed'; el.innerHTML = '<p class="mmsg">Duke u hapur…</p>';
+  document.querySelectorAll('[data-mm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mm === mode));
+  page = 0; setCur(p);
+  let sec;
+  try { sec = await makeBlock(p); } catch (e) { if (g === gen) el.innerHTML = '<p class="mmsg">Faqja nuk u hap. Kontrollo internetin dhe provo përsëri.</p>'; return; }
+  if (g !== gen) return;
+  el.innerHTML = ''; el.append(sec); fitBlock(sec); first = last = p;
+  ensure();
+}
+let tick = false;
+addEventListener('scroll', () => { if (tick) return; tick = true; requestAnimationFrame(() => { tick = false; if ($('#v-mushaf').classList.contains('on')) ensure(); }); }, { passive: true });
 
 function build() {
   built = true;
   buildIndex();
-  $('#mPrev').onclick = () => go(page + 1);   // Arabic order: the next page is on the left
-  $('#mNext').onclick = () => go(page - 1);
-  document.querySelectorAll('[data-mm]').forEach(b => b.onclick = () => { mode = b.dataset.mm; store.set('mMode', mode); render(); });
-  $('#mGo').onchange = e => { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 604) go(v); else toast('Shkruaj një faqe nga 1 deri në 604'); e.target.value = ''; };
-  let x0 = null, y0 = 0;
-  $('#mPage').addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-  $('#mPage').addEventListener('touchend', e => {
-    if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx > 0 ? page + 1 : page - 1);
-  }, { passive: true });
-  addEventListener('keydown', e => {
-    if (!$('#v-mushaf').classList.contains('on') || $('#mRead').hidden || /input|select|textarea/i.test(e.target.tagName)) return;
-    if (e.key === 'ArrowLeft') go(page + 1); if (e.key === 'ArrowRight') go(page - 1);
-  });
-  addEventListener('resize', () => { if (mode === 'mushaf') fit(); });
+  document.querySelectorAll('[data-mm]').forEach(b => b.onclick = () => { if (mode === b.dataset.mm) return; mode = b.dataset.mm; store.set('mMode', mode); const p = page; scrollTo(0, 0); openAt(p); });
+  $('#mGo').onchange = e => { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 604) location.hash = 'mushaf-' + v; else toast('Shkruaj një faqe nga 1 deri në 604'); e.target.value = ''; };
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (mode === 'mushaf') feed().querySelectorAll('.mblk').forEach(fitBlock); }, 150); });
 }
 
 window.HX.mushafOpen = sub => {
@@ -117,9 +151,7 @@ window.HX.mushafOpen = sub => {
   const p = parseInt(sub, 10);
   const reading = p >= 1 && p <= 604;
   $('#mIndex').hidden = reading; $('#mRead').hidden = !reading;
-  if (reading) { page = p; render(); } else resume();
-  // preload the neighbours for fast page turns
-  if (reading) [p + 1, p - 1].forEach(q => { if (q >= 1 && q <= 604) { loadPage(q).catch(() => {}); face(q); } });
+  if (reading) openAt(p); else { gen++; resume(); }
 };
 // app.js routed before this file loaded: open the reader now if the page started on it
 const h0 = location.hash.replace('#', '');
