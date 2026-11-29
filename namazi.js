@@ -1,0 +1,109 @@
+/* Kohët e namazit për Maqedoninë e Veriut: tabelat e ezani.app 2026–2027 (të njëjtat si te aplikacioni "Kohët" që përdor përdoruesi).
+   Asgjë nuk llogaritet, përveç Sabahut = 30 minuta para lindjes së diellit (si te ai aplikacion). Ditët që mungojnë shfaqen "Mungon". */
+(() => {
+const { $, esc, store } = window.HX;
+const IDX = window.TKI || {};
+const NAMES = [['imsak', 'Imsaku'], ['sabah', 'Sabahu'], ['lindja', 'Lindja e diellit'], ['dreka', 'Dreka'], ['ikindia', 'Ikindia'], ['akshami', 'Akshami'], ['jacia', 'Jacia']];
+const PRAY = ['sabah', 'dreka', 'ikindia', 'akshami', 'jacia'];
+const IC = {
+  imsak: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>',
+  sabah: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor" stroke="none"/>',
+  lindja: '<path d="M5 16a7 7 0 0 1 14 0"/><path d="M3 19h18M7 21.5h10M12 4v2M4.9 8.9l1.4 1.4M19.1 8.9l-1.4 1.4"/>',
+  dreka: '<circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  ikindia: '<circle cx="15.5" cy="8" r="3" fill="currentColor" stroke="none"/><path d="M6.5 19a4.5 4.5 0 1 1 1-8.9A5.5 5.5 0 0 1 18 12.5a3.3 3.3 0 0 1-.5 6.5z"/>',
+  akshami: '<path d="M5 16a7 7 0 0 1 14 0"/><path d="M3 19h18M7 21.5h10" /><path d="M12 9V4m0 0-2 2m2-2 2 2"/>',
+  jacia: '<path d="M18 14.5A7 7 0 0 1 9.5 5a7 7 0 1 0 8.5 9.5Z" fill="currentColor" stroke="none"/><path d="M18.5 3.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor"/>',
+};
+const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const MO = ['Janar', 'Shkurt', 'Mars', 'Prill', 'Maj', 'Qershor', 'Korrik', 'Gusht', 'Shtator', 'Tetor', 'Nëntor', 'Dhjetor'];
+const DY = ['E diel', 'E hënë', 'E martë', 'E mërkurë', 'E enjte', 'E premte', 'E shtunë'];
+const loaded = {};
+let city = store.get('tkCity', null), day = new Date(), built = false, timer = null;
+
+const pad = n => String(n).padStart(2, '0');
+const ym = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const fromMin = m => `${pad(Math.floor(((m % 1440) + 1440) % 1440 / 60))}:${pad(((m % 60) + 60) % 60)}`;
+const km = (a, b, c, d) => { const r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r; return Math.sqrt(x * x + y * y) * 6371; };
+function nearestCity(lat, lon) { let best = null, bd = 1e9; for (const [k, c] of Object.entries(IDX)) { const d = km(lat, lon, c.lat, c.lon); if (d < bd) { bd = d; best = k; } } return best; }
+function defaultCity() {
+  const l = store.get('loc', null); if (l && l.lat) return nearestCity(l.lat, l.lon);
+  return IDX.struge ? 'struge' : Object.keys(IDX)[0];
+}
+function loadCity(k) {
+  if (window.TK && window.TK[k]) return Promise.resolve(window.TK[k]);
+  if (loaded[k]) return loaded[k];
+  return loaded[k] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = `data/takvim/${k}.js?v=2`; s.onload = () => ok(window.TK[k]); s.onerror = no; document.head.appendChild(s); });
+}
+async function timesFor(k, d) {
+  const tk = await loadCity(k), m = tk && tk[ym(d)], row = m && m[d.getDate() - 1];
+  if (!row) return null;
+  const [imsak, lindja, dreka, ikindia, akshami, jacia] = row.split(' ');
+  return { imsak, sabah: fromMin(toMin(lindja) - 30), lindja, dreka, ikindia, akshami, jacia };
+}
+// next prayer from now (today, else tomorrow's Sabahu)
+async function nextPrayer(k = city || defaultCity()) {
+  const now = new Date(), t = await timesFor(k, now); if (!t) return null;
+  const cur = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+  for (const p of PRAY) { const m = toMin(t[p]); if (m > cur) return { key: p, name: label(p, now), time: t[p], at: m, day: now, place: IDX[k].n }; }
+  const tm = new Date(now); tm.setDate(tm.getDate() + 1); const t2 = await timesFor(k, tm); if (!t2) return null;
+  return { key: 'sabah', name: 'Sabahu', time: t2.sabah, at: toMin(t2.sabah) + 1440, day: tm, place: IDX[k].n };
+}
+const label = (p, d) => p === 'dreka' && d.getDay() === 5 ? 'Xhumaja' : (NAMES.find(n => n[0] === p) || [, p])[1];
+const deriNe = { sabah: 'deri në Sabah', dreka: 'deri në Drekë', ikindia: 'deri në Ikindi', akshami: 'deri në Aksham', jacia: 'deri në Jaci' };
+
+function arc(t, isToday) {
+  // the day as the sun's path: Imsaku on the left, Jacia on the right
+  const a = toMin(t.imsak), b = toMin(t.jacia), W = 320, H = 170, cx = 160, cy = 160, r = 140;
+  const pos = m => { const f = Math.min(1, Math.max(0, (m - a) / (b - a))), ang = Math.PI * (1 - f); return [cx + r * Math.cos(ang), cy - r * Math.sin(ang)]; };
+  const now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
+  const dots = NAMES.map(([k]) => { const [x, y] = pos(toMin(t[k])); return `<circle class="ad ${PRAY.includes(k) ? '' : 'mi'}" data-k="${k}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${PRAY.includes(k) ? 6.5 : 4}"/>`; }).join('');
+  let sun = '';
+  if (isToday && nm >= a && nm <= b) { const [x, y] = pos(nm); sun = `<circle class="asun" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11"/>`; }
+  const done = isToday ? Math.min(1, Math.max(0, (nm - a) / (b - a))) : 0;
+  return `<svg viewBox="0 0 ${W} ${H}" class="tkarc" aria-hidden="true">
+    <path class="atrack" d="M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}"/>
+    <path class="adone" pathLength="1" style="stroke-dasharray:${done} 1" d="M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}"/>
+    <line x1="8" y1="${cy}" x2="${W - 8}" y2="${cy}" class="ahor"/>${dots}${sun}</svg>`;
+}
+async function render() {
+  if (!city) city = defaultCity();
+  $('#tkCity').value = city;
+  const t = await timesFor(city, day), today = new Date(), isToday = day.toDateString() === today.toDateString();
+  $('#tkDate').textContent = isToday ? `Sot · ${day.getDate()} ${MO[day.getMonth()]} ${day.getFullYear()}` : `${DY[day.getDay()]}, ${day.getDate()} ${MO[day.getMonth()]} ${day.getFullYear()}`;
+  $('#tkToday').hidden = isToday;
+  if (!t) { $('#tkArc').innerHTML = ''; $('#tkList').innerHTML = '<p class="tkmiss">Mungon takvimi për këtë ditë.</p>'; return; }
+  $('#tkArc').innerHTML = arc(t, isToday);
+  const n = isToday ? await nextPrayer(city) : null, nk = n && n.day.toDateString() === day.toDateString() ? n.key : '';
+  document.querySelectorAll('#tkArc .ad').forEach(c => c.classList.toggle('on', c.dataset.k === nk));
+  $('#tkCount').hidden = !isToday;
+  $('#tkList').innerHTML = NAMES.map(([k]) => `<div class="tktile${k === nk ? ' next' : ''}${PRAY.includes(k) ? '' : ' minor'}">
+      <span class="tki">${icon(k)}</span><span class="tkn">${esc(label(k, day))}</span><b class="tkt">${t[k]}</b></div>`).join('');
+}
+function tick() {
+  nextPrayer(city).then(n => {
+    const el = $('#tkCount'); if (!el) return;
+    if (!n) { el.innerHTML = '<b>—</b><span>Mungon takvimi</span>'; return; }
+    const now = new Date(), cur = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    let s = Math.max(0, n.at * 60 - cur); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); s = s % 60;
+    el.innerHTML = `<b>${pad(h)}:${pad(m)}<sup>${pad(s)}</sup></b><span>${deriNe[n.key] || ''} · ${esc(n.place)}</span>`;
+    el.dataset.k = n.key; $('#tkCountIc').innerHTML = icon(n.key);
+  });
+}
+function build() {
+  built = true;
+  $('#tkCity').innerHTML = Object.entries(IDX).sort((a, b) => a[1].n.localeCompare(b[1].n, 'sq')).map(([k, c]) => `<option value="${k}">${esc(c.n)}</option>`).join('');
+  $('#tkCity').onchange = e => { city = e.target.value; store.set('tkCity', city); render(); tick(); };
+  $('#tkPrev').onclick = () => { day.setDate(day.getDate() - 1); render(); };
+  $('#tkNext').onclick = () => { day.setDate(day.getDate() + 1); render(); };
+  $('#tkToday').onclick = () => { day = new Date(); render(); };
+  $('#tkGps').onclick = () => {
+    if (!navigator.geolocation) return window.HX.toast('Telefoni nuk e lejon lokacionin');
+    navigator.geolocation.getCurrentPosition(p => { city = nearestCity(p.coords.latitude, p.coords.longitude); store.set('tkCity', city); render(); tick(); window.HX.toast('Qyteti më i afërt: ' + IDX[city].n); },
+      () => window.HX.toast('Lokacioni nuk u lejua. Zgjidhe qytetin nga lista.'), { timeout: 15000, maximumAge: 6e5 });
+  };
+}
+window.HX.nextPrayer = nextPrayer;
+window.HX.namaziOpen = () => { if (!built) build(); day = new Date(); render(); tick(); clearInterval(timer); timer = setInterval(() => { if ($('#v-namazi').classList.contains('on')) tick(); }, 1000); };
+if (location.hash === '#namazi') window.HX.namaziOpen();
+})();

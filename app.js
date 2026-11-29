@@ -192,7 +192,7 @@ function home() {
   $('#tAyah').innerHTML = `<span class="eyebrow">${ICON.book}Ajeti i ditës · Surja ${esc(a.s)} ${esc(a.v)}</span>
     <div class="qcf" style="font-size:clamp(24px,2.6vw,30px)">${qcfHTML(a.q)}</div><p class="ayah-sq">${a.t}</p>
     <div class="row-actions"><a class="act" href="#studio" data-poster="a${ai}">${ICON.img}Bëje foto</a><a class="act" href="#kuran">Më shumë ajete →</a></div>`;
-  homeDhikrTile(); homeCountTile(); heroFilm();
+  homeDhikrTile(); homeCountTile(); heroFilm(); heroNext();
   $('#homeTopics').innerHTML = V.topics.filter(t => t.c).map(t => `<a class="tp" href="#video-${t.k}">${ticon(t.k)}<b>${esc(t.n)}</b><small>${t.c} video</small></a>`).join('');
   $('#homeHox').innerHTML = hoxList();
 }
@@ -375,19 +375,25 @@ $('#btnSearch').onclick = () => {
   $('#gsr').onclick = e => { const a = e.target.closest('a.sitem'); if (a) { closeModal(); if (a.dataset.gs === 'h') $('#hq').value = inp.value; else $('#aq').value = inp.value; setTimeout(() => { ($('#hq').value ? $('#hq') : $('#aq')).dispatchEvent(new Event('input')); }, 30); } };
 };
 
+
+/* next prayer pill on the Kreu paper (data from namazi.js) */
+function heroNext() {
+  setTimeout(async () => { try { const n = window.HX.nextPrayer && await window.HX.nextPrayer(); const el = $('#heroNext'); if (!n || !el) return;
+    el.innerHTML = `<span>${esc(n.name)} · ${esc(n.place)}</span><b>${esc(n.time)}</b>`; el.hidden = false; } catch (e) {} }, 80);
+}
+
 /* ---------- router ---------- */
-const VIEWS = ['kreu', 'kibla', 'hadithe', 'kuran', 'mushaf', 'duate', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio'];
+const VIEWS = ['kreu', 'namazi', 'kibla', 'hadithe', 'kuran', 'mushaf', 'duate', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio'];
 const built = {};
 let cur = '';
 function route() {
   let h = location.hash.replace('#', '') || 'kreu', sub = '';
-  if (h === 'namazi') h = 'kibla';
   if (h.startsWith('video-')) { sub = h.slice(6); h = 'video'; }
   if (h.startsWith('mushaf-')) { sub = h.slice(7); h = 'mushaf'; }
   if (!VIEWS.includes(h)) h = 'kreu';
   cur = h;
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + h));
-  const navH = h === 'mushaf' ? 'kuran' : h === 'duate' ? 'dhikri' : h;
+  const navH = h === 'mushaf' ? 'kuran' : h === 'duate' ? 'dhikri' : h === 'kibla' ? 'namazi' : h;
   $$('.nav a, .tabs a').forEach(a => a.getAttribute('href') === '#' + navH ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (!built[h]) {
     built[h] = 1;
@@ -400,11 +406,12 @@ function route() {
     if (h === 'numeruesi') counter();
     if (h === 'video') videos();
     if (h === 'thenie') quotes($('#ql'));
-  } else if (h === 'kreu') { homeDhikrTile(); homeCountTile(); }
+  } else if (h === 'kreu') { homeDhikrTile(); homeCountTile(); heroNext(); }
   else if (h === 'numeruesi') paintDial();
   if (h === 'video' && sub) { vTp = V.topics.some(t => t.k === sub) ? sub : ''; vShown = 36; videos(); }
   if (h === 'studio' && window.HX.studioOpen) window.HX.studioOpen();
   if (h === 'kibla' && window.HX.kiblaOpen) window.HX.kiblaOpen();
+  if (h === 'namazi' && window.HX.namaziOpen) window.HX.namaziOpen();
   if (h === 'mushaf' && window.HX.mushafOpen) window.HX.mushafOpen(sub);
   if (h === 'duate' && window.HX.duateOpen) window.HX.duateOpen();
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
