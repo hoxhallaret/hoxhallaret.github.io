@@ -1,0 +1,54 @@
+/* First start (app / installed): 1 Mirë se vini · 2 Shteti · 3 Qyteti · 4 Njoftimet · 5 Gati. Shown once. */
+(() => {
+const { esc, store } = window.HX;
+const standalone = window.HX_APP || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const test = location.search.includes('onbtest');   // preview the steps in a normal browser
+if (!test && (store.get('onb', false) || !standalone || location.search.includes('noonb'))) return;
+const P = window.HX.prayer; if (!P) return;
+let step = 1, country = null, chosen = null, notif = 'silent';   // default: silent notification
+const FLAG = { northmacedonia: 'MK', albania: 'AL', kosovo: 'XK' };
+const ov = document.createElement('div'); ov.className = 'onb'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+document.body.appendChild(ov); document.documentElement.classList.add('onb-on');
+const dots = () => `<div class="onb-dots">${[1, 2, 3, 4, 5].map(i => `<i class="${i === step ? 'on' : i < step ? 'done' : ''}"></i>`).join('')}</div>`;
+function citiesOf(c) { return Object.entries(P.cities()).filter(([, x]) => (x.c || 'northmacedonia') === c).sort((a, b) => a[1].n.localeCompare(b[1].n, 'sq')); }
+function view() {
+  let h = '';
+  if (step === 1) h = `<img class="onb-logo" src="logo.png" alt="Hoxhallarët Tanë"><h2>Mirë se vini!</h2>
+    <p>Hadithe, Kur’ani i plotë, dhikri, lutjet dhe kohët e namazit. Falas dhe pa reklama.</p>
+    <p class="onb-small">Në 4 hapa të shkurtër e rregullojmë për ju.</p><button class="btn btn-sun onb-next" data-go="2">Vazhdo</button>`;
+  if (step === 2) h = `<span class="onb-step">Hapi 1 nga 4</span><h2>Ku jetoni?</h2><p>Zgjidhni shtetin për kohët e namazit.</p>
+    <div class="onb-list">${Object.entries(P.countries()).map(([k, n]) => `<button class="onb-opt${country === k ? ' on' : ''}" data-country="${k}"><b>${FLAG[k] || ''}</b>${esc(n)}</button>`).join('')}</div>
+    <button class="btn btn-line onb-gps" id="onbGps">Gjej lokacionin tim</button>`;
+  if (step === 3) h = `<span class="onb-step">Hapi 2 nga 4</span><h2>Zgjidhni qytetin</h2><p>${esc(P.countries()[country] || '')}</p>
+    <div class="onb-grid">${citiesOf(country).map(([k, c]) => `<button class="onb-city${chosen === k ? ' on' : ''}" data-city="${k}">${esc(c.n)}</button>`).join('')}</div>
+    <button class="btn btn-sun onb-next" data-go="4" ${chosen ? '' : 'disabled'}>Vazhdo</button><button class="onb-back" data-go="2">‹ Kthehu</button>`;
+  if (step === 4) h = `<span class="onb-step">Hapi 3 nga 4</span><h2>Njoftimet e namazit</h2><p>T’ju njoftojmë kur hyn koha e çdo namazi?</p>
+    <div class="onb-list">${[['silent', 'Po, pa zë dhe pa vibrim'], ['vib', 'Po, me zë dhe vibrim'], ['off', 'Jo, pa njoftime']].map(([k, n]) => `<button class="onb-opt${notif === k ? ' on' : ''}" data-notif="${k}">${n}</button>`).join('')}</div>
+    ${window.HX_APP ? '' : '<p class="onb-small">Njoftimet punojnë në aplikacionin për iPhone.</p>'}
+    <button class="btn btn-sun onb-next" data-go="5">Vazhdo</button><button class="onb-back" data-go="3">‹ Kthehu</button>`;
+  if (step === 5) h = `<span class="onb-step">Hapi 4 nga 4</span><h2>Gati!</h2>
+    <p>Kohët e namazit për <b>${esc((P.cities()[chosen] || {}).n || '')}</b>${notif === 'off' ? '.' : ', me njoftim ' + (notif === 'vib' ? 'me zë dhe vibrim.' : 'pa zë dhe pa vibrim.')}</p>
+    <p class="onb-small">Qytetin dhe njoftimet mund t’i ndryshoni kurdo te faqja Namazi.</p><button class="btn btn-sun onb-next" id="onbDone">Fillo</button>`;
+  ov.innerHTML = `<div class="onb-card">${step > 1 ? dots() : ''}${h}</div>`;
+}
+ov.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.country) { country = b.dataset.country; chosen = null; step = 3; return view(); }
+  if (b.dataset.city) { chosen = b.dataset.city; return view(); }
+  if (b.dataset.notif) { notif = b.dataset.notif; return view(); }
+  if (b.id === 'onbGps') {
+    if (!navigator.geolocation) return window.HX.toast('Telefoni nuk e lejon lokacionin');
+    b.textContent = 'Duke kërkuar…';
+    return navigator.geolocation.getCurrentPosition(p => { chosen = P.nearest(p.coords.latitude, p.coords.longitude); country = P.cities()[chosen].c || 'northmacedonia'; step = 3; view(); },
+      () => { b.textContent = 'Gjej lokacionin tim'; window.HX.toast('Lokacioni nuk u lejua. Zgjidhni shtetin.'); }, { timeout: 15000, maximumAge: 6e5 });
+  }
+  if (b.id === 'onbDone') {
+    P.setCity(chosen); P.setNotif(notif !== 'off', notif === 'vib'); store.set('onb', true);
+    ov.classList.add('out'); document.documentElement.classList.remove('onb-on'); setTimeout(() => ov.remove(), 350);
+    if (window.HX.homeTimes) window.HX.homeTimes();
+    location.hash = 'kreu'; return;
+  }
+  if (b.dataset.go) { step = +b.dataset.go; view(); }
+});
+view();
+})();

@@ -40,15 +40,19 @@ async function timesFor(k, d) {
   const tk = await loadCity(k), m = tk && tk[ym(d)], row = m && m[d.getDate() - 1];
   if (!row) return null;
   const [imsak, lindja, dreka, ikindia, akshami, jacia] = row.split(' ');
-  return { imsak, sabah: fromMin(toMin(lindja) - 30), lindja, dreka, ikindia, akshami, jacia };
+  // Sabahu as in the user's app (screenshots 29 Nov): Maqedonia = 30 min before sunrise, Shqipëria = 30 min after Imsak.
+  // Kosova: not confirmed yet -> not shown (never guess a prayer time).
+  const c = (IDX[k] && IDX[k].c) || 'northmacedonia';
+  const sabah = c === 'albania' ? fromMin(toMin(imsak) + 30) : c === 'northmacedonia' ? fromMin(toMin(lindja) - 30) : null;
+  return { imsak, sabah, lindja, dreka, ikindia, akshami, jacia };
 }
 // next prayer from now (today, else tomorrow's Sabahu)
 async function nextPrayer(k = city || defaultCity()) {
   const now = new Date(), t = await timesFor(k, now); if (!t) return null;
   const cur = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-  for (const p of PRAY) { const m = toMin(t[p]); if (m > cur) return { key: p, name: label(p, now), time: t[p], at: m, day: now, place: IDX[k].n }; }
+  for (const p of PRAY) { if (!t[p]) continue; const m = toMin(t[p]); if (m > cur) return { key: p, name: label(p, now), time: t[p], at: m, day: now, place: IDX[k].n }; }
   const tm = new Date(now); tm.setDate(tm.getDate() + 1); const t2 = await timesFor(k, tm); if (!t2) return null;
-  return { key: 'sabah', name: 'Sabahu', time: t2.sabah, at: toMin(t2.sabah) + 1440, day: tm, place: IDX[k].n };
+  const first = PRAY.find(p => t2[p]); return { key: first, name: label(first, tm), time: t2[first], at: toMin(t2[first]) + 1440, day: tm, place: IDX[k].n };
 }
 const label = (p, d) => p === 'dreka' && d.getDay() === 5 ? 'Xhumaja' : (NAMES.find(n => n[0] === p) || [, p])[1];
 const deriNe = { sabah: 'deri në Sabah', dreka: 'deri në Drekë', ikindia: 'deri në Ikindi', akshami: 'deri në Aksham', jacia: 'deri në Jaci' };
@@ -58,7 +62,7 @@ function arc(t, isToday) {
   const a = toMin(t.imsak), b = toMin(t.jacia), W = 320, H = 170, cx = 160, cy = 160, r = 140;
   const pos = m => { const f = Math.min(1, Math.max(0, (m - a) / (b - a))), ang = Math.PI * (1 - f); return [cx + r * Math.cos(ang), cy - r * Math.sin(ang)]; };
   const now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
-  const dots = NAMES.map(([k]) => { const [x, y] = pos(toMin(t[k])); return `<circle class="ad ${PRAY.includes(k) ? '' : 'mi'}" data-k="${k}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${PRAY.includes(k) ? 6.5 : 4}"/>`; }).join('');
+  const dots = NAMES.filter(([k]) => t[k]).map(([k]) => { const [x, y] = pos(toMin(t[k])); return `<circle class="ad ${PRAY.includes(k) ? '' : 'mi'}" data-k="${k}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${PRAY.includes(k) ? 6.5 : 4}"/>`; }).join('');
   let sun = '';
   if (isToday && nm >= a && nm <= b) { const [x, y] = pos(nm); sun = `<circle class="asun" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11"/>`; }
   const done = isToday ? Math.min(1, Math.max(0, (nm - a) / (b - a))) : 0;
@@ -79,7 +83,7 @@ async function render() {
   document.querySelectorAll('#tkArc .ad').forEach(c => c.classList.toggle('on', c.dataset.k === nk));
   $('#tkCount').hidden = !isToday;
   $('#tkList').innerHTML = NAMES.map(([k]) => `<div class="tktile${k === nk ? ' next' : ''}${PRAY.includes(k) ? '' : ' minor'}">
-      <span class="tki">${icon(k)}</span><span class="tkn">${esc(label(k, day))}</span><b class="tkt">${t[k]}</b></div>`).join('');
+      <span class="tki">${icon(k)}</span><span class="tkn">${esc(label(k, day))}</span><b class="tkt">${t[k] || '—'}</b></div>`).join('');
 }
 function tick() {
   nextPrayer(city).then(n => {
@@ -93,7 +97,9 @@ function tick() {
 }
 function build() {
   built = true;
-  $('#tkCity').innerHTML = Object.entries(IDX).sort((a, b) => a[1].n.localeCompare(b[1].n, 'sq')).map(([k, c]) => `<option value="${k}">${esc(c.n)}</option>`).join('');
+  const TKC = window.TKC || { northmacedonia: 'Maqedonia e Veriut' };
+  $('#tkCity').innerHTML = Object.keys(TKC).map(ck => `<optgroup label="${esc(TKC[ck])}">` + Object.entries(IDX).filter(([, c]) => (c.c || 'northmacedonia') === ck)
+    .sort((a, b) => a[1].n.localeCompare(b[1].n, 'sq')).map(([k, c]) => `<option value="${k}">${esc(c.n)}</option>`).join('') + '</optgroup>').join('');
   $('#tkCity').onchange = e => { city = e.target.value; store.set('tkCity', city); render(); tick(); ntfUI(); scheduleNotifs(); };
   $('#tkPrev').onclick = () => { day.setDate(day.getDate() - 1); render(); };
   $('#tkNext').onclick = () => { day.setDate(day.getDate() + 1); render(); };
@@ -106,7 +112,7 @@ function build() {
 }
 window.HX.nextPrayer = nextPrayer;
 /* ---------- prayer-time notifications (iPhone app only): scheduled on the phone, works offline ---------- */
-const ntf = () => store.get('ntf', { on: false, vib: true });
+const ntf = () => store.get('ntf', { on: true, vib: false });   // ON by default, SILENT (no sound, no vibration) — user 29 Nov
 async function scheduleNotifs() {
   if (!window.HX_APP || !window.webkit || !window.webkit.messageHandlers || !window.webkit.messageHandlers.hx) return;
   const st = ntf(), k = city || defaultCity();
@@ -116,6 +122,7 @@ async function scheduleNotifs() {
     const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i);
     const t = await timesFor(k, d); if (!t) continue;
     for (const p of PRAY) {
+      if (!t[p]) continue;
       const [h, m] = t[p].split(':').map(Number), at = new Date(d); at.setHours(h, m, 0, 0);
       if (at.getTime() > now + 30000) items.push({ at: Math.floor(at.getTime() / 1000), title: `Koha e ${({ sabah: 'Sabahut', dreka: d.getDay() === 5 ? 'Xhumasë' : 'Drekës', ikindia: 'Ikindisë', akshami: 'Akshamit', jacia: 'Jacisë' })[p]}`, body: `${t[p]} · ${IDX[k].n}` });
     }
@@ -127,13 +134,20 @@ function ntfUI() {
   if (!window.HX_APP) { box.innerHTML = '<p class="tknote">Njoftimet për kohën e namazit punojnë në aplikacionin për iPhone.</p>'; return; }
   const st = ntf();
   box.innerHTML = `<label class="ntfrow"><span><b>Më njofto kur hyn koha e namazit</b><small>${esc(IDX[city || defaultCity()].n)} · Sabahu, Dreka, Ikindia, Akshami, Jacia</small></span><input type="checkbox" id="ntfOn" ${st.on ? 'checked' : ''}><i></i></label>
-    <div class="seg ntfseg" ${st.on ? '' : 'hidden'}><button data-vib="1" aria-pressed="${st.vib}">Me zë dhe vibrim</button><button data-vib="0" aria-pressed="${!st.vib}">Pa vibrim</button></div>`;
+    <div class="seg ntfseg" ${st.on ? '' : 'hidden'}><button data-vib="0" aria-pressed="${!st.vib}">Pa zë, pa vibrim</button><button data-vib="1" aria-pressed="${st.vib}">Me zë dhe vibrim</button></div>`;
   box.querySelector('#ntfOn').onchange = e => { const s2 = ntf(); s2.on = e.target.checked; store.set('ntf', s2); ntfUI(); scheduleNotifs(); window.HX.toast(s2.on ? 'Njoftimet u ndezën' : 'Njoftimet u fikën'); };
   box.querySelectorAll('[data-vib]').forEach(b => b.onclick = () => { const s2 = ntf(); s2.vib = b.dataset.vib === '1'; store.set('ntf', s2); ntfUI(); scheduleNotifs(); });
 }
 window.HX.scheduleNotifs = scheduleNotifs;
+window.HX.prayer = {
+  cities: () => IDX, countries: () => window.TKC || {},
+  city: () => city || defaultCity(),
+  setCity: k => { if (!IDX[k]) return; city = k; store.set('tkCity', k); if (built) { render(); tick(); ntfUI(); } },
+  nearest: (lat, lon) => nearestCity(lat, lon),
+  setNotif: (on, vib) => { store.set('ntf', { on, vib }); if (built) ntfUI(); return scheduleNotifs(); },
+};
 // refresh the schedule every time the app opens
-setTimeout(() => { if (ntf().on) scheduleNotifs(); }, 1500);
+setTimeout(() => { if (ntf().on && store.get('onb', false)) scheduleNotifs(); }, 1500);   // after the first-run steps
 
 // today's times as sky-coloured cards on the Kreu (29 Nov)
 async function homeTimes() {
@@ -141,7 +155,7 @@ async function homeTimes() {
   const k = city || defaultCity(), now = new Date(), t = await timesFor(k, now); if (!t) { el.hidden = true; return; }
   const n = await nextPrayer(k), nk = n && n.day.toDateString() === now.toDateString() ? n.key : '';
   el.innerHTML = `<div class="htitle"><span>Kohët e namazit · ${esc(IDX[k].n)}</span><a href="#namazi">Të gjitha →</a></div><div class="hgrid">` +
-    NAMES.map(([key]) => `<a href="#namazi" class="hcard s-${key}${key === nk ? ' next' : ''}"><span class="hc-i">${icon(key)}</span><span class="hc-n">${esc(key === "lindja" ? "Lindja" : label(key, now))}</span><b class="hc-t">${t[key]}</b></a>`).join('') + '</div>';
+    NAMES.map(([key]) => `<a href="#namazi" class="hcard s-${key}${key === nk ? ' next' : ''}"><span class="hc-i">${icon(key)}</span><span class="hc-n">${esc(key === "lindja" ? "Lindja" : label(key, now))}</span><b class="hc-t">${t[key] || '—'}</b></a>`).join('') + '</div>';
   el.hidden = false;
 }
 window.HX.homeTimes = homeTimes;
