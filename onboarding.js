@@ -1,4 +1,4 @@
-/* First start (app / installed): 1 Mirë se vini · 2 Shteti · 3 Qyteti · 4 Njoftimet · 5 Gati. Shown once. */
+/* First start (app / installed): 1 Mirësevini · 2 Shteti · 3 Qyteti · 4 Njoftimet · 5 Gati. Shown once. */
 (() => {
 const { esc, store } = window.HX;
 const standalone = window.HX_APP || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
@@ -6,14 +6,14 @@ const test = location.search.includes('onbtest');   // preview the steps in a no
 if (!test && (store.get('onb', false) || !standalone || location.search.includes('noonb'))) return;
 const P = window.HX.prayer; if (!P) return;
 let step = 1, country = null, chosen = null, notif = 'silent';   // default: silent notification
-const FLAG = { northmacedonia: 'MK', albania: 'AL', kosovo: 'XK' };
+const FLAG = { northmacedonia: 'MK', albania: 'AL', kosovo: 'KS' };
 const ov = document.createElement('div'); ov.className = 'onb'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
 document.body.appendChild(ov); document.documentElement.classList.add('onb-on');
 const dots = () => `<div class="onb-dots">${[1, 2, 3, 4, 5].map(i => `<i class="${i === step ? 'on' : i < step ? 'done' : ''}"></i>`).join('')}</div>`;
 function citiesOf(c) { return Object.entries(P.cities()).filter(([, x]) => (x.c || 'northmacedonia') === c).sort((a, b) => a[1].n.localeCompare(b[1].n, 'sq')); }
 function view() {
   let h = '';
-  if (step === 1) h = `<img class="onb-logo" src="logo.png" alt="Hoxhallarët Tanë"><h2>Mirë se vini!</h2>
+  if (step === 1) h = `<img class="onb-logo" src="logo.png" alt="Hoxhallarët Tanë"><h2>Mirësevini!</h2>
     <p>Hadithe, Kur’ani i plotë, dhikri, lutjet dhe kohët e namazit. Falas dhe pa reklama.</p>
     <p class="onb-small">Në 4 hapa të shkurtër e rregullojmë për ju.</p><button class="btn btn-sun onb-next" data-go="2">Vazhdo</button>`;
   if (step === 2) h = `<span class="onb-step">Hapi 1 nga 4</span><h2>Ku jetoni?</h2><p>Zgjidhni shtetin për kohët e namazit.</p>
