@@ -110,7 +110,7 @@ async function homeTimes() {
   const k = city || defaultCity(), now = new Date(), t = await timesFor(k, now); if (!t) { el.hidden = true; return; }
   const n = await nextPrayer(k), nk = n && n.day.toDateString() === now.toDateString() ? n.key : '';
   el.innerHTML = `<div class="htitle"><span>Kohët e namazit · ${esc(IDX[k].n)}</span><a href="#namazi">Të gjitha →</a></div><div class="hgrid">` +
-    NAMES.map(([key]) => `<a href="#namazi" class="hcard s-${key}${key === nk ? ' next' : ''}"><span class="hc-i">${icon(key)}</span><span class="hc-n">${esc(label(key, now))}</span><b class="hc-t">${t[key]}</b></a>`).join('') + '</div>';
+    NAMES.map(([key]) => `<a href="#namazi" class="hcard s-${key}${key === nk ? ' next' : ''}"><span class="hc-i">${icon(key)}</span><span class="hc-n">${esc(key === "lindja" ? "Lindja" : label(key, now))}</span><b class="hc-t">${t[key]}</b></a>`).join('') + '</div>';
   el.hidden = false;
 }
 window.HX.homeTimes = homeTimes;

@@ -632,3 +632,16 @@ footer .soc{width:46px;height:46px;border-radius:14px}footer .soc svg{width:24px
 @media (max-width:380px){.hcard .hc-t{font-size:17px}}
 .hcard .hc-n{position:static !important;display:block !important;inset:auto !important;margin:0}
 .hcard .hc-t{position:static !important}
+/* 29 Nov: one colour, small, one row of 7 — clear */
+.htimes{margin-top:22px}
+.hgrid{grid-template-columns:repeat(7,1fr);gap:4px;padding:6px;border-radius:20px;background:linear-gradient(180deg,#3a2a20,#21160f);box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}
+.hcard,.hcard.s-imsak,.hcard.s-sabah,.hcard.s-lindja,.hcard.s-dreka,.hcard.s-ikindia,.hcard.s-akshami,.hcard.s-jacia{background:transparent;box-shadow:none;padding:9px 0 8px;gap:3px;border-radius:14px}
+.hcard::after{display:none}
+.hcard .hc-i{width:20px;height:20px;color:#f3a35c}
+.hcard .hc-i svg{width:18px;height:18px;filter:none}
+.hcard .hc-n{font:700 9px/1.1 var(--body) !important;letter-spacing:.02em;color:rgba(255,255,255,.7);text-transform:none}
+.hcard .hc-t{font:800 13.5px/1 var(--display);color:#fff}
+.hcard.next{outline:0;transform:none;background:linear-gradient(160deg,#ffa04a,#f07d1f) !important;box-shadow:0 6px 14px -6px rgba(240,125,31,.8)}
+.hcard.next .hc-i,.hcard.next .hc-n{color:#fff}
+@media (min-width:700px){.hcard .hc-n{font-size:11px !important}.hcard .hc-t{font-size:16px}.hcard .hc-i svg{width:22px;height:22px}}
+.hero .wrap{padding-bottom:30px !important}
