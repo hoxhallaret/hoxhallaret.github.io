@@ -94,7 +94,7 @@ function tick() {
 function build() {
   built = true;
   $('#tkCity').innerHTML = Object.entries(IDX).sort((a, b) => a[1].n.localeCompare(b[1].n, 'sq')).map(([k, c]) => `<option value="${k}">${esc(c.n)}</option>`).join('');
-  $('#tkCity').onchange = e => { city = e.target.value; store.set('tkCity', city); render(); tick(); };
+  $('#tkCity').onchange = e => { city = e.target.value; store.set('tkCity', city); render(); tick(); ntfUI(); scheduleNotifs(); };
   $('#tkPrev').onclick = () => { day.setDate(day.getDate() - 1); render(); };
   $('#tkNext').onclick = () => { day.setDate(day.getDate() + 1); render(); };
   $('#tkToday').onclick = () => { day = new Date(); render(); };
@@ -105,6 +105,36 @@ function build() {
   };
 }
 window.HX.nextPrayer = nextPrayer;
+/* ---------- prayer-time notifications (iPhone app only): scheduled on the phone, works offline ---------- */
+const ntf = () => store.get('ntf', { on: false, vib: true });
+async function scheduleNotifs() {
+  if (!window.HX_APP || !window.webkit || !window.webkit.messageHandlers || !window.webkit.messageHandlers.hx) return;
+  const st = ntf(), k = city || defaultCity();
+  if (!st.on) { window.webkit.messageHandlers.hx.postMessage({ t: 'notif', on: false }); return; }
+  const items = [], now = Date.now();
+  for (let i = 0; i < 13 && items.length < 60; i++) {
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i);
+    const t = await timesFor(k, d); if (!t) continue;
+    for (const p of PRAY) {
+      const [h, m] = t[p].split(':').map(Number), at = new Date(d); at.setHours(h, m, 0, 0);
+      if (at.getTime() > now + 30000) items.push({ at: Math.floor(at.getTime() / 1000), title: `Koha e ${({ sabah: 'Sabahut', dreka: d.getDay() === 5 ? 'Xhumasë' : 'Drekës', ikindia: 'Ikindisë', akshami: 'Akshamit', jacia: 'Jacisë' })[p]}`, body: `${t[p]} · ${IDX[k].n}` });
+    }
+  }
+  window.webkit.messageHandlers.hx.postMessage({ t: 'notif', on: true, vib: st.vib, items: items.slice(0, 60) });
+}
+function ntfUI() {
+  const box = document.getElementById('tkNtf'); if (!box) return;
+  if (!window.HX_APP) { box.innerHTML = '<p class="tknote">Njoftimet për kohën e namazit punojnë në aplikacionin për iPhone.</p>'; return; }
+  const st = ntf();
+  box.innerHTML = `<label class="ntfrow"><span><b>Më njofto kur hyn koha e namazit</b><small>${esc(IDX[city || defaultCity()].n)} · Sabahu, Dreka, Ikindia, Akshami, Jacia</small></span><input type="checkbox" id="ntfOn" ${st.on ? 'checked' : ''}><i></i></label>
+    <div class="seg ntfseg" ${st.on ? '' : 'hidden'}><button data-vib="1" aria-pressed="${st.vib}">Me zë dhe vibrim</button><button data-vib="0" aria-pressed="${!st.vib}">Pa vibrim</button></div>`;
+  box.querySelector('#ntfOn').onchange = e => { const s2 = ntf(); s2.on = e.target.checked; store.set('ntf', s2); ntfUI(); scheduleNotifs(); window.HX.toast(s2.on ? 'Njoftimet u ndezën' : 'Njoftimet u fikën'); };
+  box.querySelectorAll('[data-vib]').forEach(b => b.onclick = () => { const s2 = ntf(); s2.vib = b.dataset.vib === '1'; store.set('ntf', s2); ntfUI(); scheduleNotifs(); });
+}
+window.HX.scheduleNotifs = scheduleNotifs;
+// refresh the schedule every time the app opens
+setTimeout(() => { if (ntf().on) scheduleNotifs(); }, 1500);
+
 // today's times as sky-coloured cards on the Kreu (29 Nov)
 async function homeTimes() {
   const el = document.getElementById('heroTimes'); if (!el) return;
@@ -116,6 +146,6 @@ async function homeTimes() {
 }
 window.HX.homeTimes = homeTimes;
 
-window.HX.namaziOpen = () => { if (!built) build(); day = new Date(); render(); tick(); clearInterval(timer); timer = setInterval(() => { if ($('#v-namazi').classList.contains('on')) tick(); }, 1000); };
+window.HX.namaziOpen = () => { if (!built) build(); day = new Date(); render(); tick(); ntfUI(); clearInterval(timer); timer = setInterval(() => { if ($('#v-namazi').classList.contains('on')) tick(); }, 1000); };
 if (location.hash === '#namazi') window.HX.namaziOpen();
 })();
