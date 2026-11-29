@@ -41,9 +41,8 @@ async function timesFor(k, d) {
   if (!row) return null;
   const [imsak, lindja, dreka, ikindia, akshami, jacia] = row.split(' ');
   // Sabahu as in the user's app (screenshots 29 Nov): Maqedonia = 30 min before sunrise, Shqipëria = 30 min after Imsak.
-  // Kosova: not confirmed yet -> not shown (never guess a prayer time).
   const c = (IDX[k] && IDX[k].c) || 'northmacedonia';
-  const sabah = c === 'albania' ? fromMin(toMin(imsak) + 30) : c === 'northmacedonia' ? fromMin(toMin(lindja) - 30) : null;
+  const sabah = c === 'northmacedonia' ? fromMin(toMin(lindja) - 30) : fromMin(toMin(imsak) + 30);   // Shqipëria + Kosova: Imsak + 30 (Prishtina checked 29 Nov)
   return { imsak, sabah, lindja, dreka, ikindia, akshami, jacia };
 }
 // next prayer from now (today, else tomorrow's Sabahu)
