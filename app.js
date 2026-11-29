@@ -374,7 +374,7 @@ $('#btnSearch').onclick = () => {
 };
 
 /* ---------- router ---------- */
-const VIEWS = ['kreu', 'kibla', 'hadithe', 'kuran', 'mushaf', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio'];
+const VIEWS = ['kreu', 'kibla', 'hadithe', 'kuran', 'mushaf', 'duate', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio'];
 const built = {};
 let cur = '';
 function route() {
@@ -385,7 +385,7 @@ function route() {
   if (!VIEWS.includes(h)) h = 'kreu';
   cur = h;
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + h));
-  const navH = h === 'mushaf' ? 'kuran' : h;
+  const navH = h === 'mushaf' ? 'kuran' : h === 'duate' ? 'dhikri' : h;
   $$('.nav a, .tabs a').forEach(a => a.getAttribute('href') === '#' + navH ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (!built[h]) {
     built[h] = 1;
@@ -404,6 +404,7 @@ function route() {
   if (h === 'studio' && window.HX.studioOpen) window.HX.studioOpen();
   if (h === 'kibla' && window.HX.kiblaOpen) window.HX.kiblaOpen();
   if (h === 'mushaf' && window.HX.mushafOpen) window.HX.mushafOpen(sub);
+  if (h === 'duate' && window.HX.duateOpen) window.HX.duateOpen();
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
 }
 addEventListener('hashchange', route);

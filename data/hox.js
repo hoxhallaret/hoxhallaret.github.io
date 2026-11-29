@@ -1,1 +1,1 @@
-window.HOXIMG=["ahmed", "arif", "bedri", "bekir", "bexhet", "ekrem", "enis", "erald", "ernes", "fatijon", "ferid", "fitim", "hasan", "ismail", "jusuf", "kujtim", "lukman", "metush", "mirel", "muharem", "omer", "ramadan", "remzi", "sabahudin", "sadullah", "selman", "uvejs", "vedat", "zekerija"];
+window.HOXIMG=["ahmed", "arif", "bedri", "bekir", "bexhet", "ekrem", "enis", "erald", "ernes", "ferid", "fitim", "hasan", "ismail", "jusuf", "kujtim", "lukman", "metush", "mirel", "muharem", "omer", "ramadan", "remzi", "sabahudin", "sadullah", "selman", "uvejs", "vedat", "zekerija"];

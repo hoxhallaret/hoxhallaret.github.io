@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/brico-800.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=29">
 </head>
 <body>
 <header class="top">
@@ -143,6 +143,16 @@
     </div>
   </section>
 
+  <!-- DUATË -->
+  <section class="view" id="v-duate">
+    <div class="wrap">
+      <div class="page-head"><span class="eyebrow">Nga Kur'ani dhe Suneti</span><h1>Duatë e përditshme</h1><p>Para gjumit, kur del nga shtëpia, kur ha, kur udhëton, kur ke frikë dhe të tjera. Çdo dua ka burimin dhe gradën.</p></div>
+      <label class="tlswitch"><input type="checkbox" id="duTl" checked> Shfaq leximin me shkronja shqipe</label>
+      <div class="filters" id="duCats"></div>
+      <div class="cards" id="duList"></div>
+    </div>
+  </section>
+
   <!-- DHIKRI -->
   <section class="view" id="v-dhikri">
     <div class="wrap">
@@ -151,6 +161,7 @@
         <button id="segM" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Mëngjes</button>
         <button id="segE" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>Mbrëmje</button>
       </div>
+      <a class="mcta mcta-du" href="#duate"><span class="mcta-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5V4a1.5 1.5 0 0 1 3 0v7.5M14 11.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-.5A5.5 5.5 0 0 1 5 14.5V10a1.5 1.5 0 0 1 3 0v3"/></svg></span><span><b>Duatë e përditshme</b><small>Gjumi · shtëpia · ushqimi · udhëtimi · frika</small></span><span class="mcta-go" aria-hidden="true">→</span></a>
       <div class="dh-progress"><span id="dhCount">0 / 0</span><div class="bar"><i id="dhBar"></i></div><button class="act" id="dhReset">Fillo nga e para</button></div>
       <label class="act" style="margin-bottom:14px;width:max-content"><input type="checkbox" id="dhTl" checked> Shfaq leximin me shkronja shqipe</label>
       <div class="dh" id="dl"></div>
@@ -224,24 +235,26 @@
 </footer>
 
 <nav class="tabs" aria-label="Menyja">
-  <a href="#kreu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Kreu</a>
-  <a href="#kibla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Kibla</a>
-  <a href="#hadithe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Hadithe</a>
-  <a href="#kuran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.6-5-2-9-2v15c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v15"/></svg>Kur'an</a>
-  <a href="#dhikri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Dhikri</a>
-  <a href="#video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10 9.5 5 2.5-5 2.5z" fill="currentColor"/></svg>Video</a>
+  <a href="#kreu"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" opacity=".22" d="M4 10.6 12 4l8 6.6V19a2 2 0 0 1-2 2h-3.5v-4.5a2.5 2.5 0 0 0-5 0V21H6a2 2 0 0 1-2-2z"/><path d="M4 10.6 12 4l8 6.6V19a2 2 0 0 1-2 2h-3.5v-4.5a2.5 2.5 0 0 0-5 0V21H6a2 2 0 0 1-2-2z"/></svg></span>Kreu</a>
+  <a href="#kibla"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" opacity=".22" d="M12 3 20.5 7v9.5L12 21l-8.5-4.5V7z"/><path d="M12 3 20.5 7 12 11 3.5 7z"/><path d="M3.5 7v9.5L12 21l8.5-4.5V7M12 11v10"/><path d="m3.5 10.4 8.5 4.2 8.5-4.2" stroke-width="2.6"/></svg></span>Kibla</a>
+  <a href="#hadithe"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" opacity=".22" d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4.5 3.5V17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4.5 3.5V17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9.6 8.4a1.5 1.5 0 1 0 0 3c0 1.1-.6 1.8-1.6 2.1M15.4 8.4a1.5 1.5 0 1 0 0 3c0 1.1-.6 1.8-1.6 2.1"/></svg></span>Hadithe</a>
+  <a href="#kuran"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" opacity=".22" d="M12 7.6C10 6 7.5 5.5 4.3 5.8v8.6c3.2-.3 5.7.2 7.7 1.8 2-1.6 4.5-2.1 7.7-1.8V5.8c-3.2-.3-5.7.2-7.7 1.8z"/><path d="M12 7.6C10 6 7.5 5.5 4.3 5.8v8.6c3.2-.3 5.7.2 7.7 1.8 2-1.6 4.5-2.1 7.7-1.8V5.8c-3.2-.3-5.7.2-7.7 1.8zM12 7.6v8.6"/><path d="m7.2 16.8 9.6 4.4M16.8 16.8l-9.6 4.4"/></svg></span>Kur'an</a>
+  <a href="#dhikri"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle fill="currentColor" opacity=".22" cx="9" cy="10.5" r="3.8"/><circle cx="9" cy="10.5" r="3.8"/><path d="M9 3.2v1.4M2.6 10.5H4M4.4 5.9l1 1M13.6 5.9l-1 1"/><path fill="currentColor" opacity=".22" d="M21 15.4A5.6 5.6 0 1 1 14.6 9a4.4 4.4 0 0 0 6.4 6.4z"/><path d="M21 15.4A5.6 5.6 0 1 1 14.6 9a4.4 4.4 0 0 0 6.4 6.4z"/></svg></span>Dhikri</a>
+  <a href="#video"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect fill="currentColor" opacity=".22" x="2.8" y="5" width="18.4" height="14" rx="4.5"/><rect x="2.8" y="5" width="18.4" height="14" rx="4.5"/><path d="m10.2 9.3 4.8 2.7-4.8 2.7z" fill="currentColor"/></svg></span>Video</a>
 </nav>
 
 <div class="modal" id="modal" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="data/content.js?v=20"></script>
-<script src="data/videos.js?v=20"></script>
-<script src="data/hox.js?v=20"></script>
+<script src="data/videos.js?v=21"></script>
+<script src="data/hox.js?v=21"></script>
 <script src="data/quotes.js?v=20" onerror="window.QUOTES=[]"></script>
 <script src="data/quran/meta.js?v=22"></script>
 <script src="app.js?v=24"></script>
 <script src="mushaf.js?v=22"></script>
+<script src="data/duas.js?v=1"></script>
+<script src="duate.js?v=1"></script>
 <script src="studio.js?v=20"></script>
 <script src="data/places.js?v=20"></script>
 <script src="kibla.js?v=20"></script>
