@@ -10,6 +10,8 @@ function open() {
     .sort((a, b) => a[1].n.localeCompare(b[1].n, 'sq')).map(([k, c]) => `<option value="${k}" ${k === city ? 'selected' : ''}>${esc(c.n)}</option>`).join('') + '</optgroup>').join('');
   m.innerHTML = `<div class="sbox setbox" role="dialog" aria-modal="true" aria-label="Cilësimet">
     <div class="sethead"><h3>Cilësimet</h3><button class="setx" id="mClose" aria-label="Mbyll">✕</button></div>
+    <section class="setsec"><h4 class="hx-keep">Gjuha · Јазик</h4>
+      <div class="setseg" role="group">${[['sq', 'Shqip'], ['mk', 'Македонски']].map(([k, n]) => `<button class="hx-keep" data-lang="${k}" aria-pressed="${(window.HX.lang || 'sq') === k}">${n}</button>`).join('')}</div></section>
     <section class="setsec"><h4>Vendi</h4><p>Për kohët e namazit.</p>
       <label class="tksel"><select id="setCity" aria-label="Qyteti">${cities}</select></label>
       <button class="btn btn-line setbtn" id="setGps">Gjej lokacionin tim</button></section>
@@ -40,6 +42,7 @@ function open() {
     m.querySelectorAll('[data-n]').forEach(x => x.setAttribute('aria-pressed', x === b));
     toast(v === 'off' ? 'Njoftimet u fikën' : v === 'vib' ? 'Njoftime me zë dhe vibrim' : 'Njoftime pa zë dhe pa vibrim');
   });
+  m.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { if (b.dataset.lang !== (window.HX.lang || 'sq')) window.HX.setLang(b.dataset.lang); });
   m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
     const v = b.dataset.t;
     if (v === 'auto') { delete root.dataset.theme; store.set('theme', null); } else { root.dataset.theme = v; store.set('theme', v); }

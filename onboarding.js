@@ -15,6 +15,7 @@ function view() {
   let h = '';
   if (step === 1) h = `<img class="onb-logo" src="logo.png" alt="Hoxhallarët Tanë"><h2>Mirësevini!</h2>
     <p>Hadithe, Kur’ani i plotë, dhikri, lutjet dhe kohët e namazit. Falas dhe pa reklama.</p>
+    <div class="onb-lang" role="group" aria-label="Gjuha · Јазик">${[['sq', 'Shqip'], ['mk', 'Македонски']].map(([k, n]) => `<button class="onb-opt${(window.HX.lang || 'sq') === k ? ' on' : ''}" data-lang="${k}">${n}</button>`).join('')}</div>
     <p class="onb-small">Në 4 hapa të shkurtër e rregullojmë për ju.</p><button class="btn btn-sun onb-next" data-go="2">Vazhdo</button>`;
   if (step === 2) h = `<span class="onb-step">Hapi 1 nga 4</span><h2>Ku jetoni?</h2><p>Zgjidhni shtetin për kohët e namazit.</p>
     <div class="onb-list">${Object.entries(P.countries()).map(([k, n]) => `<button class="onb-opt${country === k ? ' on' : ''}" data-country="${k}"><b>${FLAG[k] || ''}</b>${esc(n)}</button>`).join('')}</div>
@@ -33,6 +34,7 @@ function view() {
 }
 ov.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.lang) { if (b.dataset.lang !== (window.HX.lang || 'sq')) { store.set('lang', b.dataset.lang); location.reload(); } return; }
   if (b.dataset.country) { country = b.dataset.country; chosen = null; step = 3; return view(); }
   if (b.dataset.city) { chosen = b.dataset.city; return view(); }
   if (b.dataset.notif) { notif = b.dataset.notif; return view(); }

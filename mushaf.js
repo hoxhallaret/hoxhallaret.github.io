@@ -11,22 +11,26 @@ const face = p => window.HX.qcfFace(p);
 const BSML_U = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
 const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
 const loadPage = p => pageCache[p] || (pageCache[p] = getJSON(`data/quran/p/${p}.json`));
-const loadSq = n => sqCache[n] || (sqCache[n] = getJSON(`data/quran/sq/${n}.json`));
+// translation: Albanian (Hasan Efendi Nahi) or Macedonian (kuran-na-makedonski.net) by the chosen language
+const MK = store.get('lang', 'sq') === 'mk';
+const loadSq = n => sqCache[n] || (sqCache[n] = getJSON(`data/quran/${MK ? 'mk' : 'sq'}/${n}.json`));
+const sName = s => (MK && window.QMK ? window.QMK[s.n - 1] : s.sq);
+const W_SURJA = MK ? 'Сура' : 'Surja', W_AJETE = MK ? 'ајети' : 'ajete', W_FAQJA = MK ? 'страница' : 'faqja';
 const surahOfPage = p => { let s = QM.s[0]; for (const x of QM.s) if (x.p <= p) s = x; return s; };
 const glyph = s => `<span class="sname" aria-hidden="true" style="transform:translate(${s.ox || 0}em,${s.oy || 0}em)">&#x${s.cp};</span>`;
-const plc = s => s.pl === 'mk' ? 'Mekë' : 'Medinë';
+const plc = s => s.pl === 'mk' ? (MK ? 'Мека' : 'Mekë') : (MK ? 'Медина' : 'Medinë');
 
 /* ---------- index ---------- */
 function buildIndex() {
   $('#mList').innerHTML = QM.s.map(s => `<a class="sura" href="#mushaf-${s.p}" data-n="${s.n}">
     <span class="no">${s.n}</span>
-    <span class="nm"><b>${esc(s.sq)}</b><small>${s.a} ajete · ${plc(s)} · faqja ${s.p}</small></span>
+    <span class="nm"><b>${esc(sName(s))}</b><small>${s.a} ${W_AJETE} · ${plc(s)} · ${W_FAQJA} ${s.p}</small></span>
     ${glyph(s)}</a>`).join('');
   $('#mq').oninput = e => {
     const q = e.target.value.trim().toLowerCase().replace(/[-‘'’\s]/g, '');
     $('#mList').querySelectorAll('.sura').forEach(a => {
       const s = QM.s[+a.dataset.n - 1];
-      a.hidden = !!q && !(String(s.n) === q || s.sq.toLowerCase().replace(/[-‘'’\s]/g, '').includes(q));
+      a.hidden = !!q && !(String(s.n) === q || [s.sq, sName(s)].some(x => x.toLowerCase().replace(/[-‘'’\s]/g, '').includes(q)));
     });
   };
   const jz = [...Array(30)].map((_, i) => QM.j.indexOf(i + 1) + 1);
@@ -34,13 +38,13 @@ function buildIndex() {
 }
 function resume() {
   const p = store.get('mPage', 0);
-  $('#mResume').innerHTML = p ? `<a class="btn btn-sun" href="#mushaf-${p}">Vazhdo leximin · ${esc(surahOfPage(p).sq)}, faqja ${p}</a>` : '';
+  $('#mResume').innerHTML = p ? `<a class="btn btn-sun" href="#mushaf-${p}">${MK ? 'Продолжи со читање' : 'Vazhdo leximin'} · ${esc(sName(surahOfPage(p)))}, ${W_FAQJA} ${p}</a>` : '';
 }
 
 /* ---------- reader: one continuous scroll, Fatiha → Nas; pages load by themselves ---------- */
 let gen = 0, first = 0, last = 0, busyTop = false, busyBot = false;
 function lineHTML(l, p) {
-  if (l[0] === 'h') { const s = QM.s[l[1] - 1]; return `<div class="ml mh"><span class="mhbox">${glyph(s)}<small>Surja ${s.n} · ${esc(s.sq)}</small></span></div>`; }
+  if (l[0] === 'h') { const s = QM.s[l[1] - 1]; return `<div class="ml mh"><span class="mhbox">${glyph(s)}<small>${W_SURJA} ${s.n} · ${esc(sName(s))}</small></span></div>`; }
   if (l[0] === 'b') return `<div class="ml mb"><span class="bsml">&#xF3;</span></div>`;
   return `<div class="ml" style="font-family:qcf${p}">${l[1].map(([c, k, e]) => `<span${e ? ' class="ae"' : ''} data-k="${k}">${c}</span>`).join('')}</div>`;
 }
@@ -52,7 +56,7 @@ async function makeBlock(p) {
   if (!ok) { try { U = await window.HX.uthmani(); } catch (e) {} }
   try { await document.fonts.ready; } catch (e) {}
   const uni = k => `${esc(U[k] || '')}&nbsp;<span class="qn">﴿${window.HX.arDigits(k.split(':')[1])}﴾</span>`;
-  const head = (s, more) => U ? `<small>Surja ${s.n} · ${esc(s.sq)}${more || ''}</small>` : `${glyph(s)}<small>Surja ${s.n} · ${esc(s.sq)}${more || ''}</small>`;
+  const head = (s, more) => U ? `<small>${W_SURJA} ${s.n} · ${esc(sName(s))}${more || ''}</small>` : `${glyph(s)}<small>${W_SURJA} ${s.n} · ${esc(sName(s))}${more || ''}</small>`;
   const sec = document.createElement('section');
   sec.dataset.p = p;
   if (mode === 'mushaf') {
@@ -77,10 +81,10 @@ async function makeBlock(p) {
     try { (await Promise.all(ns.map(loadSq))).forEach((t, i) => tr[ns[i]] = t); } catch (e) {}
     sec.className = 'mblk mtr';
     sec.innerHTML = ay.map(a => {
-      if (a.h) { const s = QM.s[a.h - 1], b = a.h !== 1 && a.h !== 9; return `<div class="mh tr">${head(s, ` · ${s.a} ajete · ${plc(s)}`)}${b ? (U ? `<span class="qu-b">${BSML_U}</span>` : '<span class="bsml">&#xF3;</span>') : ''}</div>`; }
+      if (a.h) { const s = QM.s[a.h - 1], b = a.h !== 1 && a.h !== 9; return `<div class="mh tr">${head(s, ` · ${s.a} ${W_AJETE} · ${plc(s)}`)}${b ? (U ? `<span class="qu-b">${BSML_U}</span>` : '<span class="bsml">&#xF3;</span>') : ''}</div>`; }
       const [n, v] = a.k.split(':').map(Number), t = tr[n] && tr[n][v - 1];
       const ar = U ? `<div class="ar qu">${uni(a.k)}</div>` : `<div class="ar" style="font-family:qcf${p}">${a.w.join(' ')}</div>`;
-      return `<article class="tra"><div class="trh"><span class="vn">${esc(QM.s[n - 1].sq)} ${n}:${v}</span></div>
+      return `<article class="tra"><div class="trh"><span class="vn">${esc(sName(QM.s[n - 1]))} ${n}:${v}</span></div>
         ${ar}<p>${t ? esc(t) : ''}</p></article>`;
     }).join('') + `<div class="mno">${p}</div>`;
   }
@@ -99,7 +103,7 @@ const feed = () => $('#mPage');
 function setCur(p) {
   if (!p) return;
   const s = surahOfPage(p);
-  $('#mTitle').innerHTML = `<b>${esc(s.sq)}</b><small>Faqja ${p} · Xhuzi ${QM.j[p - 1]}</small>`;
+  $('#mTitle').innerHTML = `<b>${esc(sName(s))}</b><small>${MK ? 'Страница' : 'Faqja'} ${p} · ${MK ? 'Џуз' : 'Xhuzi'} ${QM.j[p - 1]}</small>`;
   if (p === page) return;
   page = p; store.set('mPage', p);
   if (location.hash !== '#mushaf-' + p) history.replaceState(null, '', '#mushaf-' + p);

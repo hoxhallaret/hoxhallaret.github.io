@@ -1,0 +1,155 @@
+/* Gjuha / Јазик: shqip (sq) ose maqedonisht (mk).
+   Në maqedonisht përkthehen menytë, kohët e namazit, kibla dhe Kur'ani (përkthimi nga kuran-na-makedonski.net).
+   Hadithet, lutjet dhe dhikri mbeten në shqip derisa të kemi burim të saktë në maqedonisht (vendim i pronarit, 29 Nëntor 2026). */
+(() => {
+const { store } = window.HX;
+const LANG = store.get('lang', 'sq') === 'mk' ? 'mk' : 'sq';
+document.documentElement.lang = LANG;
+window.HX.lang = LANG;
+window.HX.setLang = l => { store.set('lang', l); location.reload(); };
+
+const D = {
+  // menyja
+  'Kreu': 'Почетна', 'Kreu.': 'Почетна.', 'Namazi': 'Намаз', 'Hadithe': 'Хадиси', "Kur'an": 'Куран', 'Kur’an': 'Куран', 'Dhikri': 'Зикр', 'Video': 'Видео',
+  'Kibla': 'Кибла', 'Thënie': 'Изреки', 'Numëruesi': 'Бројач', 'Foto': 'Слика', 'Ligjërata': 'Предавања', 'Ligjëratat': 'Предавања', 'Lutjet': 'Дови',
+  'Cilësimet': 'Поставки', 'Kërko': 'Барај', 'Menyja': 'Мени', 'Mbyll': 'Затвори', 'Kryesore': 'Главно', 'Pamja': 'Изглед', 'Hoxhallarët Tanë, kreu': 'Хоџалар Тане, почетна',
+  'Dhikri i mëngjesit': 'Утрински зикр', 'Dhikri i mbrëmjes': 'Вечерен зикр', 'Mëngjes': 'Утро', 'Mbrëmje': 'Вечер', 'Natë': 'Ноќ', 'Agim': 'Зора', 'Mesditë': 'Пладне', 'Pasdite': 'Попладне',
+  'hadithe': 'хадиси', 'lutje': 'дови', 'video': 'видеа', 'hoxhallarë': 'хоџи',
+  'Falas për të gjithë. Pa reklama, pa muzikë.': 'Бесплатно за сите. Без реклами, без музика.', 'Privatësia': 'Приватност',
+  // namazi
+  'Kohët e namazit': 'Времиња за намаз', 'Imsaku': 'Имсак', 'Sabahu': 'Сабах', 'Lindja': 'Изгрејсонце', 'Lindja e diellit': 'Изгрејсонце', 'Dreka': 'Пладне',
+  'Ikindia': 'Икиндија', 'Akshami': 'Акшам', 'Jacia': 'Јација', 'Xhumaja': 'Џума',
+  'Të gjitha →': 'Сите →', 'Të gjitha': 'Сите', 'Lokacioni im': 'Мојата локација', 'Gjej lokacionin tim': 'Најди ја мојата локација', 'Qyteti': 'Град',
+  'Dita e kaluar': 'Претходен ден', 'Dita tjetër': 'Следен ден', 'Kthehu te sot': 'Назад на денес', 'Tani': 'Сега', 'Koha': 'Време',
+  'Maqedonia e Veriut': 'Северна Македонија', 'Shqipëria': 'Албанија', 'Kosova': 'Косово', 'Maqedonia e Veriut · 2026–2027': 'Северна Македонија · 2026–2027',
+  'Më njofto kur hyn koha e namazit': 'Извести ме кога ќе влезе времето за намаз', 'Pa zë, pa vibrim': 'Без звук, без вибрација', 'Me zë dhe vibrim': 'Со звук и вибрација',
+  'Njoftimet punojnë në aplikacion (iPhone dhe Android).': 'Известувањата работат во апликацијата (iPhone и Android).',
+  'Njoftimet për kohën e namazit punojnë në aplikacion (iPhone dhe Android).': 'Известувањата за намаз работат во апликацијата (iPhone и Android).',
+  'Drejtimi i kiblës': 'Правец на киблата', 'Drejtimi drejt Qabes': 'Правец кон Кабе', 'Busulla dhe çdo qytet e fshat': 'Компас и секој град и село',
+  'Aktivizo busullën e telefonit': 'Вклучи го компасот на телефонот', 'nga veriu, drejt': 'од север, кон', ', kibla është': ', киблата е',
+  '. Mbaje telefonin rrafsh dhe ktheje derisa shigjeta të tregojë lart.': '. Држи го телефонот рамно и сврти го додека стрелката не покаже нагоре.',
+  'Shkruaj fshatin ose qytetin, p.sh. Zajaz, Vrapçisht, Shkup': 'Напиши село или град, на пр. Зајас, Врапчиште, Скопје',
+  'Zgjidh vendin tënd ose shtyp «Gjej lokacionin tim»': 'Избери го твоето место или притисни «Најди ја мојата локација»',
+  'veriut': 'север', 'jugut': 'југ', 'lindjes': 'исток', 'perëndimit': 'запад', 'juglindjes': 'југоисток', 'jugperëndimit': 'југозапад', 'verilindjes': 'североисток', 'veriperëndimit': 'северозапад',
+  // Kur'ani
+  "Kur'ani i plotë": 'Целиот Куран', 'Suret': 'Сури', 'Lista e sureve': 'Листа на сури', 'Përkthim': 'Превод', 'Mushaf': 'Мусхаф',
+  '114 sure · 604 faqe': '114 сури · 604 страници', 'Shko te faqja': 'Оди на страница',
+  'Teksti arabisht si në Mushafin e Medinës, me përkthimin e Hasan Efendi Nahit.': 'Арапскиот текст како во Мединскиот Мусхаф, со превод на македонски јазик.',
+  'Teksti arabisht në shkrimin e Mushafit të Medinës, me përkthimin e Hasan Efendi Nahit.': 'Арапскиот текст како во Мединскиот Мусхаф, со превод на македонски јазик.',
+  '114 sure · 604 faqe si në Mushaf · me përkthim shqip': '114 сури · 604 страници како во Мусхафот · со превод на македонски',
+  'Kërko suren me emër ose numër, p.sh. Jasin, 18': 'Барај сура по име или број, на пр. Јасин, 18', 'Teksti arabisht': 'Арапски текст',
+  'Fshihe tekstin arabisht': 'Скриј го арапскиот текст', 'Shfaqe tekstin arabisht': 'Прикажи го арапскиот текст', 'Duke u hapur…': 'Се отвора…',
+  'Ajete kur\'anore': 'Кур’ански ајети', 'Më shumë ajete →': 'Повеќе ајети →', 'Kërko në ajete': 'Барај во ајетите',
+  'Komplet Kur’ani me titra shqip ↗': 'Целиот Куран со превод ↗', 'Recitime kur’anore ↗': 'Учење Куран ↗', 'Dua me titra shqip ↗': 'Дови со превод ↗',
+  'Nga Kur\'ani': 'Од Куранот',
+  // butona
+  'Kopjo': 'Копирај', 'Shpërndaj': 'Сподели', 'Bëje foto': 'Направи слика', 'Shkarko': 'Преземи', 'Shiko videon': 'Гледај видео', 'Shfaq më shumë': 'Прикажи повеќе',
+  'Vazhdo': 'Продолжи', 'Fillo': 'Почни', 'Fillo tani →': 'Почни сега →', '‹ Kthehu': '‹ Назад', 'Gati!': 'Готово!', 'Lista ↗': 'Листа ↗',
+  'Të gjitha videot →': 'Сите видеа →', 'Të gjitha temat': 'Сите теми', 'Të gjithë hoxhallarët': 'Сите хоџи', 'Kërko një ligjëratë': 'Барај предавање',
+  // cilësimet
+  'Vendi': 'Место', 'Për kohët e namazit.': 'За времињата за намаз.', 'Njoftimet e namazit': 'Известувања за намаз', 'Pa zë': 'Без звук', 'Me zë e vibrim': 'Со звук и вибрација',
+  'Fikur': 'Исклучено', 'E errët': 'Темно', 'E çelët': 'Светло', 'Si telefoni': 'Како телефонот', 'Rreth aplikacionit': 'За апликацијата', 'Shiko hapat e parë': 'Види ги првите чекори',
+  'Gjuha': 'Јазик', 'Gjuha · Јазик': 'Gjuha · Јазик',
+  // hapat e parë
+  'Mirësevini!': 'Добредојдовте!', 'Hadithe, Kur’ani i plotë, dhikri, lutjet dhe kohët e namazit. Falas dhe pa reklama.': 'Целиот Куран, времиња за намаз и кибла. Бесплатно и без реклами.',
+  'Në 4 hapa të shkurtër e rregullojmë për ju.': 'Во 4 кратки чекори ќе ја подесиме за вас.', 'Ku jetoni?': 'Каде живеете?', 'Zgjidhni shtetin për kohët e namazit.': 'Изберете ја државата за времињата за намаз.',
+  'Zgjidhni qytetin': 'Изберете град', 'T’ju njoftojmë kur hyn koha e çdo namazi?': 'Да ве известиме кога ќе влезе времето за секој намаз?',
+  'Po, pa zë dhe pa vibrim': 'Да, без звук и без вибрација', 'Po, me zë dhe vibrim': 'Да, со звук и вибрација', 'Jo, pa njoftime': 'Не, без известувања',
+  'Hapi 1 nga 4': 'Чекор 1 од 4', 'Hapi 2 nga 4': 'Чекор 2 од 4', 'Hapi 3 nga 4': 'Чекор 3 од 4', 'Hapi 4 nga 4': 'Чекор 4 од 4',
+  'Kohët e namazit për': 'Времиња за намаз за', ', me njoftim pa zë dhe pa vibrim.': ', со известување без звук и без вибрација.', ', me njoftim me zë dhe vibrim.': ', со известување со звук и вибрација.',
+  'Qytetin dhe njoftimet mund t’i ndryshoni kurdo te faqja Namazi.': 'Градот и известувањата можете да ги промените секогаш на страницата Намаз.', 'Duke kërkuar…': 'Се бара…',
+  // njoftime të shkurtra
+  'U kopjua': 'Копирано', 'Kopjimi nuk u lejua': 'Копирањето не е дозволено', 'Njoftimet u ndezën': 'Известувањата се вклучени', 'Njoftimet u fikën': 'Известувањата се исклучени',
+  'Njoftime me zë dhe vibrim': 'Известувања со звук и вибрација', 'Njoftime pa zë dhe pa vibrim': 'Известувања без звук и без вибрација',
+  'Telefoni nuk e lejon lokacionin': 'Телефонот не дозволува локација', 'Lokacioni nuk u lejua': 'Локацијата не е дозволена',
+  'Lokacioni nuk u lejua. Zgjidhni shtetin.': 'Локацијата не е дозволена. Изберете држава.', 'Lokacioni nuk u lejua. Zgjidhe qytetin nga lista.': 'Локацијата не е дозволена. Изберете град од листата.',
+  'Faqja nuk u hap. Kontrollo internetin.': 'Страницата не се отвори. Проверете го интернетот.', 'Faqja nuk u hap. Kontrollo internetin dhe provo përsëri.': 'Страницата не се отвори. Проверете го интернетот и обидете се повторно.',
+  'Shkruaj një faqe nga 1 deri në 604': 'Напишете страница од 1 до 604', 'Teksti arabisht u shfaq': 'Арапскиот текст е прикажан',
+  'Teksti arabisht u fsheh, mbeti vetëm shqip': 'Арапскиот текст е скриен, остана само преводот',
+  'Busulla nuk u lejua': 'Компасот не е дозволен', 'Busulla nuk punon në këtë pajisje': 'Компасот не работи на овој уред',
+  'Lejo «Alarmet dhe kujtesat», që njoftimi të vijë saktë kur hyn koha e namazit': 'Дозволете «Аларми и потсетници», за известувањето да дојде точно на време',
+  // muajt dhe ditët
+  'Sot': 'Денес', 'Sot:': 'Денес:',
+  'janar': 'јануари', 'shkurt': 'февруари', 'mars': 'март', 'prill': 'април', 'maj': 'мај', 'qershor': 'јуни', 'korrik': 'јули', 'gusht': 'август', 'shtator': 'септември', 'tetor': 'октомври', 'nëntor': 'ноември', 'dhjetor': 'декември',
+  'Janar': 'Јануари', 'Shkurt': 'Февруари', 'Mars': 'Март', 'Prill': 'Април', 'Maj': 'Мај', 'Qershor': 'Јуни', 'Korrik': 'Јули', 'Gusht': 'Август', 'Shtator': 'Септември', 'Tetor': 'Октомври', 'Nëntor': 'Ноември', 'Dhjetor': 'Декември',
+  'E diel': 'Недела', 'E hënë': 'Понеделник', 'E martë': 'Вторник', 'E mërkurë': 'Среда', 'E enjte': 'Четврток', 'E premte': 'Петок', 'E shtunë': 'Сабота',
+  'deri në': 'до', 'Aksham': 'Акшам', 'Sabah': 'Сабах', 'Drekë': 'Пладне', 'Ikindi': 'Икиндија', 'Jaci': 'Јација', 'Imsak': 'Имсак',
+};
+// qytetet (për MK me emrat zyrtarë maqedonisht)
+Object.assign(D, {
+  'Shkup': 'Скопје', 'Tetovë': 'Тетово', 'Gostivar': 'Гостивар', 'Kërçovë': 'Кичево', 'Dibër': 'Дебар', 'Strugë': 'Струга', 'Ohër': 'Охрид', 'Manastir': 'Битола', 'Prilep': 'Прилеп',
+  'Veles': 'Велес', 'Kumanovë': 'Куманово', 'Shtip': 'Штип', 'Strumicë': 'Струмица', 'Radovish': 'Радовиш', 'Kavadar': 'Кавадарци',
+  'Tiranë': 'Тирана', 'Durrës': 'Драч', 'Shkodër': 'Скадар', 'Elbasan': 'Елбасан', 'Vlorë': 'Валона', 'Korçë': 'Корча', 'Fier': 'Фиер', 'Berat': 'Берат', 'Lushnjë': 'Лушња',
+  'Kavajë': 'Каваја', 'Gjirokastër': 'Ѓирокастра', 'Sarandë': 'Саранда', 'Kukës': 'Кукес', 'Lezhë': 'Љеш', 'Krujë': 'Круја', 'Pogradec': 'Поградец', 'Peshkopi': 'Пешкопија',
+  'Librazhd': 'Либражд', 'Përmet': 'Пермет', 'Tepelenë': 'Тепелена', 'Prishtinë': 'Приштина', 'Prizren': 'Призрен', 'Pejë': 'Пеќ', 'Gjakovë': 'Ѓаковица', 'Ferizaj': 'Урошевац',
+  'Gjilan': 'Гњилане', 'Mitrovicë': 'Митровица', 'Podujevë': 'Подујево', 'Vushtrri': 'Вучитрн', 'Lipjan': 'Липљан', 'Fushë Kosovë': 'Косово Поле', 'Obiliq': 'Обилиќ',
+  'Rahovec': 'Ораховац', 'Malishevë': 'Малишево', 'Skënderaj': 'Србица', 'Kamenicë': 'Каменица', 'Dragash': 'Драгаш', 'Junik': 'Јуник', 'Graçanicë': 'Грачаница', 'Leposaviq': 'Лепосавиќ',
+});
+// temat e ajeteve dhe të videove, faqja kryesore
+Object.assign(D, {
+  'Nga': 'Од', 'Hadithi i ditës': 'Хадис на денот', 'Ligjërata sipas temave': 'Предавања по теми', 'herë dhikër sot me numëruesin': 'пати зикр денес со бројачот',
+  'Lexo me radhë, me numërues për secilin.': 'Читај по ред, со бројач за секој.',
+  'Videot publike të kanalit, sipas temës ose sipas hoxhës.': 'Јавните видеа на каналот, по тема или по хоџа.', 'Hoxhallarë të tjerë': 'Други хоџи',
+  'Ramazani': 'Рамазан', 'Durimi dhe sprovat': 'Трпеливост и искушенија', 'Lutja dhe dhikri': 'Дова и зикр', 'Vdekja dhe ahireti': 'Смртта и ахиретот',
+  'Familja dhe prindërit': 'Семејството и родителите', 'Morali dhe zemra': 'Моралот и срцето', 'Besimi dhe teuhidi': 'Верата и техвидот',
+  'Pejgamberi ﷺ dhe sahabët': 'Пејгамберот ﷺ и асхабите', 'Dija dhe Kur’ani': 'Знаењето и Куранот', 'Rinia dhe koha': 'Младоста и времето',
+  'Zgjidh një temë dhe shiko ligjëratat e shkurtra e të gjata të hoxhallarëve.': 'Избери тема и гледај кратки и долги предавања од хоџите.',
+  'Lista e plotë e ligjëratave për secilin hoxhë.': 'Целосна листа на предавања за секој хоџа.', 'Të gjitha videot →': 'Сите видеа →',
+
+  'Pendimi dhe falja': 'Покајание и простување', 'Mëshira e Allahut': 'Милоста на Аллах', 'Durimi': 'Трпеливост', 'Lutja': 'Дова', 'Shpërblimi': 'Награда',
+  'Mbështetja tek Allahu': 'Потпирање на Аллах', 'Lehtësia': 'Олеснување', 'Xheneti': 'Џенет', 'Vëllazëria': 'Братство', 'Zemra': 'Срцето', 'Shpresa': 'Надеж',
+  'Morali': 'Морал', 'Përmendja e Allahut': 'Спомнување на Аллах', 'Udhëzimi': 'Упатство', 'Kur’ani dhe dija': 'Куранот и знаењето', 'Këshilla': 'Совети',
+  'Hoxhallarët Tanë · falas, pa reklama. Kohët e namazit: ezani.app. Hadithet dhe lutjet: sunnah.com dhe Kur’ani.':
+    'Хоџалар Тане · бесплатно, без реклами. Времиња за намаз: ezani.app. Куранот на македонски: kuran-na-makedonski.net.',
+});
+const P = [
+  [/^(\d+) ajete · (Mekë|Medinë) · faqja (\d+)$/, (m, a, p, f) => `${a} ајети · ${p === 'Mekë' ? 'Мека' : 'Медина'} · страница ${f}`],
+  [/^(\d+) video( ↗)?$/, (m, a, b) => `${a} видеа${b || ''}`],
+  [/^(\d+) ajete$/, (m, a) => `${a} ајети`], [/^(\d+) hadithe$/, (m, a) => `${a} хадиси`],
+  [/^deri në (.+)$/i, (m, a) => `до ${tr(a)}`],
+  [/^Xhuzi (\d+)$/, (m, a) => `Џуз ${a}`],
+  [/^Faqja (\d+) · Xhuzi (\d+)$/, (m, a, b) => `Страница ${a} · Џуз ${b}`],
+  [/^· Ajeti (.+)$/, (m, a) => `· Ајет ${a}`], [/^· Ajetet (.+)$/, (m, a) => `· Ајети ${a}`],
+  [/^Lexova, mbeten (\d+)$/, (m, a) => `Прочитав, остануваат ${a}`],
+  [/^Qyteti më i afërt: (.+)$/, (m, a) => `Најблиску град: ${tr(a)}`], [/^Qyteti: (.+)$/, (m, a) => `Град: ${tr(a)}`],
+  [/^(\d+) (\S+) (\d{4})$/, (m, d, mo, y) => D[mo] ? `${d} ${D[mo]} ${y}` : null],
+  [/^(\d+) (\S+)$/, (m, d, mo) => D[mo] ? `${d} ${D[mo]}` : null],
+];
+// translate one text: exact → pattern → by parts (" · " and ", ")
+function tr(s) {
+  if (LANG !== 'mk' || !s) return s;
+  if (D[s] !== undefined) return D[s];
+  for (const [re, f] of P) { const m = s.match(re); if (m) { const r = f(...m); if (r) return r; } }
+  for (const sep of [' · ', ', ']) if (s.includes(sep)) { const parts = s.split(sep), t = parts.map(tr); if (t.some((x, i) => x !== parts[i])) return t.join(sep); }
+  return s;
+}
+window.HX.t = tr;
+window.HX.cityName = n => tr(n);
+if (LANG !== 'mk') return;
+
+const SKIP = 'script,style,textarea,.qcf,.qx,.ar,.sname,.bsml,.card .t,.big-quote,.hx-keep';
+const ATTR = ['placeholder', 'aria-label', 'title', 'alt'];
+function doText(n) {
+  const v = n.nodeValue, core = v.trim(); if (!core || !/[a-zëç]/i.test(core)) return;
+  const el = n.parentElement; if (!el || el.closest(SKIP)) return;
+  const t = tr(core); if (t !== core) n.nodeValue = v.replace(core, t);
+}
+function doEl(el) {
+  if (el.closest && el.closest('script,style')) return;
+  for (const a of ATTR) { const v = el.getAttribute && el.getAttribute(a); if (v) { const t = tr(v); if (t !== v) el.setAttribute(a, t); } }
+}
+function walk(root) {
+  if (root.nodeType === 3) return doText(root);
+  if (root.nodeType !== 1) return;
+  doEl(root); root.querySelectorAll('*').forEach(doEl);
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) doText(n);
+}
+walk(document.body);
+new MutationObserver(ms => ms.forEach(m => {
+  if (m.type === 'characterData') doText(m.target);
+  else m.addedNodes.forEach(walk);
+})).observe(document.body, { childList: true, subtree: true, characterData: true });
+document.title = 'Хоџалар Тане';
+// hadithet, lutjet dhe dhikri mbeten në shqip (pa burim të saktë maqedonisht ende)
+['#v-hadithe', '#v-duate', '#v-dhikri'].forEach(id => { const h = document.querySelector(id + ' .page-head'); if (h) h.insertAdjacentHTML('beforeend', '<p class="mknote hx-keep">Хадисите, довите и зикрот засега се само на албански јазик. Македонски превод ќе додадеме кога ќе имаме проверен извор.</p>'); });
+})();

@@ -123,7 +123,10 @@ async function scheduleNotifs() {
     for (const p of PRAY) {
       if (!t[p]) continue;
       const [h, m] = t[p].split(':').map(Number), at = new Date(d); at.setHours(h, m, 0, 0);
-      if (at.getTime() > now + 30000) items.push({ at: Math.floor(at.getTime() / 1000), title: `Koha e ${({ sabah: 'Sabahut', dreka: d.getDay() === 5 ? 'Xhumasë' : 'Drekës', ikindia: 'Ikindisë', akshami: 'Akshamit', jacia: 'Jacisë' })[p]}`, body: `${t[p]} · ${IDX[k].n}` });
+      const mk = window.HX.lang === 'mk', T = window.HX.t || (x => x);
+      const title = mk ? `Време за ${({ sabah: 'Сабах', dreka: d.getDay() === 5 ? 'Џума' : 'Пладне', ikindia: 'Икиндија', akshami: 'Акшам', jacia: 'Јација' })[p]}`
+        : `Koha e ${({ sabah: 'Sabahut', dreka: d.getDay() === 5 ? 'Xhumasë' : 'Drekës', ikindia: 'Ikindisë', akshami: 'Akshamit', jacia: 'Jacisë' })[p]}`;
+      if (at.getTime() > now + 30000) items.push({ at: Math.floor(at.getTime() / 1000), title, body: `${t[p]} · ${T(IDX[k].n)}` });
     }
   }
   window.webkit.messageHandlers.hx.postMessage({ t: 'notif', on: true, vib: st.vib, items: items.slice(0, 60) });

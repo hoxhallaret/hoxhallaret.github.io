@@ -153,11 +153,24 @@ function hadithCard(h, i) {
     <div class="row-actions"><button class="act" data-copy="h${i}">${ICON.copy}Kopjo</button><button class="act" data-share="h${i}">${ICON.share}Shpërndaj</button><a class="act" href="#studio" data-poster="h${i}">${ICON.img}Bëje foto</a></div>
   </article>`;
 }
+// Macedonian: surah name + translation of the same ayat from kuran-na-makedonski.net (filled after render)
+const LANG = store.get('lang', 'sq');
+const mkSura = n => (window.QMK || [])[n - 1] || '';
+const ayahText = a => LANG === 'mk' ? `<p class="ayah-sq mkfill hx-keep" data-n="${a.n}" data-v="${esc(a.v)}">…</p>` : `<p class="ayah-sq">${a.t}</p>`;
+const mkC = {};
+let mkScan = 0;
+if (LANG === 'mk') new MutationObserver(() => { if (mkScan) return; mkScan = requestAnimationFrame(() => { mkScan = 0;
+  document.querySelectorAll('.mkfill:not([data-done])').forEach(async el => {
+    el.dataset.done = '1';
+    const n = +el.dataset.n, [a, b] = el.dataset.v.split('-').map(Number);
+    try { const t = await (mkC[n] || (mkC[n] = fetch(`data/quran/mk/${n}.json`).then(r => r.json())));
+      el.textContent = t.slice(a - 1, (b || a)).join(' '); } catch (e) { el.textContent = ''; }
+  }); }); }).observe(document.documentElement, { childList: true, subtree: true });
 function ayahCard(a, i) {
   return `<article class="card">
-    <div class="lead"><span class="sura-tag">Surja ${esc(a.s)}</span> · ${a.v.includes('-') ? 'Ajetet' : 'Ajeti'} ${esc(a.v)}</div>
+    <div class="lead"><span class="sura-tag">${LANG === 'mk' ? 'Сура ' + esc(mkSura(a.n)) : 'Surja ' + esc(a.s)}</span> · ${LANG === 'mk' ? (a.v.includes('-') ? 'Ајети' : 'Ајет') : (a.v.includes('-') ? 'Ajetet' : 'Ajeti')} ${esc(a.v)}</div>
     <div class="qcf">${qcfHTML(a.q, a.n + ':' + a.v)}</div>
-    <p class="ayah-sq">${a.t}</p>
+    ${ayahText(a)}
     <div class="row-actions"><button class="act" data-copy="a${i}">${ICON.copy}Kopjo</button><button class="act" data-share="a${i}">${ICON.share}Shpërndaj</button><a class="act" href="#studio" data-poster="a${i}">${ICON.img}Bëje foto</a></div>
   </article>`;
 }
@@ -236,8 +249,8 @@ function home() {
     <p class="big-quote">${h.t}</p>
     <div class="ref">${h.src.map(s => `<span class="chip">${esc(s)}</span>`).join('')}<span class="chip ok">${ICON.check}${esc(h.gr)}</span></div>
     <div class="row-actions"><button class="act" data-copy="h${hi}">${ICON.copy}Kopjo</button><button class="act" data-share="h${hi}">${ICON.share}Shpërndaj</button><a class="act" href="#studio" data-poster="h${hi}">${ICON.img}Bëje foto</a></div>`;
-  $('#tAyah').innerHTML = `<span class="eyebrow">${ICON.book}Ajeti i ditës · Surja ${esc(a.s)} ${esc(a.v)}</span>
-    <div class="qcf" style="font-size:clamp(24px,2.6vw,30px)">${qcfHTML(a.q, a.n + ':' + a.v)}</div><p class="ayah-sq">${a.t}</p>
+  $('#tAyah').innerHTML = `<span class="eyebrow">${ICON.book}${LANG === 'mk' ? 'Ајет на денот · Сура ' + esc(mkSura(a.n)) : 'Ajeti i ditës · Surja ' + esc(a.s)} ${esc(a.v)}</span>
+    <div class="qcf" style="font-size:clamp(24px,2.6vw,30px)">${qcfHTML(a.q, a.n + ':' + a.v)}</div>${ayahText(a)}
     <div class="row-actions"><a class="act" href="#studio" data-poster="a${ai}">${ICON.img}Bëje foto</a><a class="act" href="#kuran">Më shumë ajete →</a></div>`;
   homeDhikrTile(); homeCountTile(); heroFilm(); heroNext();
   $('#homeTopics').innerHTML = V.topics.filter(t => t.c).map(t => `<a class="tp" href="#video-${t.k}">${ticon(t.k)}<b>${esc(t.n)}</b><small>${t.c} video</small></a>`).join('');

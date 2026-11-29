@@ -781,3 +781,8 @@ html.onb-on,html.onb-on body{overflow:hidden}
 .mframe.qu .qu-p{margin:.2em 0}
 .qu-b,.mframe.qu .qu-b{display:block;text-align:center;font-family:AmiriW,"Geeza Pro","Noto Naskh Arabic",serif;font-size:1.05em;margin:.3em 0;direction:rtl}
 .tra .ar.qu{font-size:clamp(22px,5.6vw,28px);text-align:right}
+
+/* language choice (Shqip / Македонски) */
+.onb-lang{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.onb-lang .onb-opt{justify-content:center;font-weight:800}
+.mknote{margin-top:10px;padding:10px 14px;border-radius:14px;background:rgba(240,125,31,.12);border:1px solid rgba(240,125,31,.35);color:var(--fg);font:600 14px/1.45 var(--body)}
