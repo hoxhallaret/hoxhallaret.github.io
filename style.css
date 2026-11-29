@@ -762,3 +762,12 @@ html.onb-on,html.onb-on body{overflow:hidden}
 #v-mushaf .mtitle small{font-size:12px;white-space:nowrap}
 #v-mushaf .mseg{padding:3px;gap:2px}
 #v-mushaf .mseg button{padding:8px 11px;font-size:13px}
+
+/* Kur'ani: hide the Arabic text in translation mode (reader's choice) */
+.mfeed.no-ar .tra .ar{display:none}
+#v-mushaf .mar{flex:none;width:40px;height:40px;border-radius:999px;border:1px solid var(--line2);background:var(--surface);color:var(--muted);display:grid;place-items:center;position:relative;cursor:pointer}
+#v-mushaf .mar span{font:700 22px/1 AmiriW,serif;transform:translateY(-2px)}
+#v-mushaf .mar[aria-pressed="true"]{background:var(--sun);border-color:transparent;color:var(--sun-ink)}
+#v-mushaf .mar[aria-pressed="false"]::after{content:"";position:absolute;width:26px;height:2px;border-radius:2px;background:currentColor;transform:rotate(-45deg)}
+#v-mushaf .mar[hidden]{display:none}
+@media (max-width:420px){#v-mushaf .mback{padding:9px 10px;gap:0;font-size:0}#v-mushaf .mback svg{margin:0}}

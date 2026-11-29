@@ -4,7 +4,7 @@ const { $, esc, toast, store } = window.HX;
 const QM = window.QM;
 if (!QM) return;
 const pageCache = {}, sqCache = {};
-let page = store.get('mPage', 1), mode = store.get('mMode', 'mushaf'), built = false;
+let page = store.get('mPage', 1), mode = store.get('mMode2', 'tr'), showAr = store.get('mAr', true), built = false;
 
 // QCF page fonts: loaded through the FontFace API, so we know exactly when a page font is ready
 const fontP = {};
@@ -124,10 +124,28 @@ function ensure() {
   if (r.top > -innerHeight * 0.8) addTop();
   track();
 }
+// translation mode: the reader can hide the Arabic text and keep only the Albanian
+function arState() {
+  const b = $('#mAr'); if (!b) return;
+  b.hidden = mode !== 'tr';
+  b.setAttribute('aria-pressed', showAr);
+  b.title = showAr ? 'Fshihe tekstin arabisht' : 'Shfaqe tekstin arabisht';
+  feed().classList.toggle('no-ar', mode === 'tr' && !showAr);
+}
+function toggleAr() {
+  // keep the ayah the reader is looking at in the same place
+  const y = $('#v-mushaf .mbar').getBoundingClientRect().bottom + 10;
+  const a = [...feed().querySelectorAll('.tra')].find(x => x.getBoundingClientRect().bottom > y);
+  const before = a ? a.getBoundingClientRect().top : 0;
+  showAr = !showAr; store.set('mAr', showAr); arState();
+  if (a) scrollBy({ top: a.getBoundingClientRect().top - before, behavior: 'instant' });
+  toast(showAr ? 'Teksti arabisht u shfaq' : 'Teksti arabisht u fsheh, mbeti vetëm shqip');
+}
 async function openAt(p) {
   const g = ++gen; busyTop = busyBot = false; first = last = 0;
   const el = feed(); el.className = 'mfeed'; el.innerHTML = '<p class="mmsg">Duke u hapur…</p>';
   document.querySelectorAll('[data-mm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mm === mode));
+  arState();
   page = 0; setCur(p);
   let sec;
   try { sec = await makeBlock(p); } catch (e) { if (g === gen) el.innerHTML = '<p class="mmsg">Faqja nuk u hap. Kontrollo internetin dhe provo përsëri.</p>'; return; }
@@ -141,7 +159,8 @@ addEventListener('scroll', () => { if (tick) return; tick = true; requestAnimati
 function build() {
   built = true;
   buildIndex();
-  document.querySelectorAll('[data-mm]').forEach(b => b.onclick = () => { if (mode === b.dataset.mm) return; mode = b.dataset.mm; store.set('mMode', mode); const p = page; scrollTo(0, 0); openAt(p); });
+  document.querySelectorAll('[data-mm]').forEach(b => b.onclick = () => { if (mode === b.dataset.mm) return; mode = b.dataset.mm; store.set('mMode2', mode); const p = page; scrollTo(0, 0); openAt(p); });
+  $('#mAr').onclick = toggleAr;
   $('#mGo').onchange = e => { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 604) location.hash = 'mushaf-' + v; else toast('Shkruaj një faqe nga 1 deri në 604'); e.target.value = ''; };
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (mode === 'mushaf') feed().querySelectorAll('.mblk').forEach(fitBlock); }, 150); });
 }
