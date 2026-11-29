@@ -5,7 +5,7 @@ const root = document.documentElement;
 function open() {
   const P = window.HX.prayer, m = $('#modal');
   const IDX = P ? P.cities() : {}, TKC = P ? P.countries() : {}, city = P ? P.city() : '';
-  const ntf = store.get('ntf', { on: true, vib: false }), th = store.get('theme', null) || 'auto';
+  const ntf = Object.assign({ on: true, vib: false, dhikr: true }, store.get('ntf', {})), th = store.get('theme', null) || 'auto';
   const cities = Object.keys(TKC).map(ck => `<optgroup label="${esc(TKC[ck])}">` + Object.entries(IDX).filter(([, c]) => (c.c || 'northmacedonia') === ck)
     .sort((a, b) => a[1].n.localeCompare(b[1].n, 'sq')).map(([k, c]) => `<option value="${k}" ${k === city ? 'selected' : ''}>${esc(c.n)}</option>`).join('') + '</optgroup>').join('');
   m.innerHTML = `<div class="sbox setbox" role="dialog" aria-modal="true" aria-label="Cilësimet">
@@ -20,7 +20,9 @@ function open() {
       <div class="setseg" role="group">
         <button data-n="silent" aria-pressed="${ntf.on && !ntf.vib}">Pa zë</button>
         <button data-n="vib" aria-pressed="${ntf.on && ntf.vib}">Me zë e vibrim</button>
-        <button data-n="off" aria-pressed="${!ntf.on}">Fikur</button></div></section>
+        <button data-n="off" aria-pressed="${!ntf.on}">Fikur</button></div>
+      <p style="margin-top:12px">Kujtesë për dhikrin e mbrëmjes, 30 minuta para Akshamit</p>
+      <div class="setseg" role="group"><button data-dh="1" aria-pressed="${ntf.dhikr !== false}">Po</button><button data-dh="0" aria-pressed="${ntf.dhikr === false}">Jo</button></div></section>
     <section class="setsec"><h4>Pamja</h4>
       <div class="setseg" role="group">
         <button data-t="dark" aria-pressed="${th === 'dark'}">E errët</button>
@@ -43,6 +45,11 @@ function open() {
     toast(v === 'off' ? 'Njoftimet u fikën' : v === 'vib' ? 'Njoftime me zë dhe vibrim' : 'Njoftime pa zë dhe pa vibrim');
   });
   m.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { if (b.dataset.lang !== (window.HX.lang || 'sq')) window.HX.setLang(b.dataset.lang); });
+  m.querySelectorAll('[data-dh]').forEach(b => b.onclick = () => {
+    const v = b.dataset.dh === '1'; P && P.setDhikr && P.setDhikr(v);
+    m.querySelectorAll('[data-dh]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    toast(v ? 'Kujtesa për dhikrin e mbrëmjes u ndez' : 'Kujtesa për dhikrin e mbrëmjes u fik');
+  });
   m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
     const v = b.dataset.t;
     if (v === 'auto') { delete root.dataset.theme; store.set('theme', null); } else { root.dataset.theme = v; store.set('theme', v); }

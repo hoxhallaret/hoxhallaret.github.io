@@ -110,8 +110,8 @@ function build() {
   };
 }
 window.HX.nextPrayer = nextPrayer;
-/* ---------- prayer-time notifications (iPhone app only): scheduled on the phone, works offline ---------- */
-const ntf = () => store.get('ntf', { on: true, vib: false });   // ON by default, SILENT (no sound, no vibration) — user 29 Nov
+/* ---------- prayer-time notifications (iPhone + Android app): scheduled on the phone, works offline ---------- */
+const ntf = () => Object.assign({ on: true, vib: false, dhikr: true }, store.get('ntf', {}));   // ON by default, SILENT (no sound, no vibration) — user 29 Nov
 async function scheduleNotifs() {
   if (!window.HX_APP || !window.webkit || !window.webkit.messageHandlers || !window.webkit.messageHandlers.hx) return;
   const st = ntf(), k = city || defaultCity();
@@ -126,6 +126,13 @@ async function scheduleNotifs() {
       const mk = window.HX.lang === 'mk', T = window.HX.t || (x => x);
       const title = mk ? `Време за ${({ sabah: 'Сабах', dreka: d.getDay() === 5 ? 'Џума' : 'Пладне', ikindia: 'Икиндија', akshami: 'Акшам', jacia: 'Јација' })[p]}`
         : `Koha e ${({ sabah: 'Sabahut', dreka: d.getDay() === 5 ? 'Xhumasë' : 'Drekës', ikindia: 'Ikindisë', akshami: 'Akshamit', jacia: 'Jacisë' })[p]}`;
+      // evening dhikr reminder 30 minutes before Akshami (user 29 Nov); tapping it opens the evening dhikr
+      if (p === 'akshami' && st.dhikr !== false) {
+        const b = new Date(at.getTime() - 30 * 60000);
+        if (b.getTime() > now + 30000) items.push({ at: Math.floor(b.getTime() / 1000), hash: 'dhikri',
+          title: mk ? 'Вечерен зикр' : 'Dhikri i mbrëmjes',
+          body: mk ? `За 30 минути влегува Акшам (${t[p]}). Време е за вечерниот зикр.` : `Pas 30 minutash hyn Akshami (${t[p]}). Koha për dhikrin e mbrëmjes.` });
+      }
       if (at.getTime() > now + 30000) items.push({ at: Math.floor(at.getTime() / 1000), title, body: `${t[p]} · ${T(IDX[k].n)}` });
     }
   }
@@ -146,7 +153,8 @@ window.HX.prayer = {
   city: () => city || defaultCity(),
   setCity: k => { if (!IDX[k]) return; city = k; store.set('tkCity', k); if (built) { render(); tick(); ntfUI(); } },
   nearest: (lat, lon) => nearestCity(lat, lon),
-  setNotif: (on, vib) => { store.set('ntf', { on, vib }); if (built) ntfUI(); return scheduleNotifs(); },
+  setNotif: (on, vib) => { store.set('ntf', Object.assign(ntf(), { on, vib })); if (built) ntfUI(); return scheduleNotifs(); },
+  setDhikr: v => { store.set('ntf', Object.assign(ntf(), { dhikr: v })); return scheduleNotifs(); },
 };
 // refresh the schedule every time the app opens
 setTimeout(() => { if (ntf().on && store.get('onb', false)) scheduleNotifs(); }, 1500);   // after the first-run steps
