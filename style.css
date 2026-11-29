@@ -473,3 +473,16 @@ footer .soc{width:46px;height:46px;border-radius:14px}footer .soc svg{width:24px
 .v .th{background:linear-gradient(135deg,#0e5a44,#06261d)}
 .v .th::before{content:"";position:absolute;inset:0;background:url(logo.png) center/46% no-repeat;opacity:.35}
 .v .th img{position:relative}
+
+/* one word in the middle of the hero */
+.hero h1.hero-word{justify-self:center;text-align:center;max-width:none;font-size:clamp(92px,26vw,230px);line-height:.9;letter-spacing:-.04em;margin:6px 0 4px;background:linear-gradient(115deg,#ffffff 8%,#b6ffe6 30%,#3fe0a6 55%,#13b48a 75%,#0d8fb0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 12px 34px rgba(0,0,0,.5)) drop-shadow(0 0 26px rgba(63,224,166,.25))}
+/* hero: everything centred, small date above the word (user 29 Nov) */
+.hero .wrap{justify-items:center;text-align:center}
+.hero .hero-time{justify-content:center;font-size:11px;letter-spacing:.16em;margin-bottom:-14px}
+.hero .hero-time i{width:7px;height:7px}
+.hero .hero-cta{justify-content:center}
+.hero .hero-stats{justify-content:center}
+.hero .socials{left:50%;right:auto;transform:translateX(-50%)}
+.hero .wrap{padding-bottom:120px}
+@media (max-width:899px){.hero .wrap{padding-bottom:96px}}
+.hero .hero-time{margin-bottom:-6px}

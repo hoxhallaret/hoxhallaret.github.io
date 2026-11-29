@@ -162,10 +162,15 @@ const ticon = k => { const [c1, c2] = TCOL[k] || ['#5ef2c0', '#0f8f6a']; return 
 /* ---------- hero film: hoxhas + posters ---------- */
 function heroFilm() {
   const names = Object.fromEntries(V.groups.map(g => [g.k, g.n.replace(/^Hoxhë\s+/, '')]));
-  const ks = (window.HOXIMG || []).filter(k => names[k]);
+  // the user's order: these hoxhas in the first view, Erald Krifca at the very back
+  // (row 0 shows its frames 1-4 first, row 1 runs backwards and shows its last frame + 0-2, row 2 shows 0-3)
+  const all = (window.HOXIMG || []).filter(k => names[k]);
+  const FRONT = ['bekir', 'jusuf', 'sadullah', 'sabahudin', 'enis', 'kujtim', 'erald'];
+  const rest = all.filter(k => !FRONT.includes(k)), take = n => rest.splice(0, n);
+  const rows = [[...take(1), 'bekir', 'jusuf', ...take(7)], ['sadullah', 'sabahudin', ...take(3), 'erald', ...take(4)], ['enis', 'kujtim', ...take(99)]]
+    .map(r => r.filter(k => all.includes(k)));
   const frame = k => `<span class="hf"><img src="img/hox/${k}.webp?v=20" alt=""><b>${esc(names[k])}</b></span>`;
-  const rows = [[], [], []]; ks.forEach((k, i) => rows[i % 3].push(k));
-  $('#heroWall').innerHTML = rows.map((r, i) => { const rr = i === 1 ? r.slice().reverse() : r; const html = rr.map(frame).join(''); return `<div class="hw-row r${i}"><div class="hw-track">${html}${html}</div></div>`; }).join('');
+  $('#heroWall').innerHTML = rows.map((r, i) => { const html = r.map(frame).join(''); return `<div class="hw-row r${i}"><div class="hw-track">${html}${html}</div></div>`; }).join('');
 }
 
 /* ---------- home ---------- */
