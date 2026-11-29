@@ -694,3 +694,9 @@ footer .soc{width:46px;height:46px;border-radius:14px}footer .soc svg{width:24px
 .ntfrow i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:.2s}
 .ntfrow input:checked+i{background:#f07d1f}.ntfrow input:checked+i::after{left:23px}
 .ntfseg{margin-top:10px;width:100%;display:grid;grid-template-columns:1fr 1fr}
+
+/* four buttons in one row on the paper (29 Nov) */
+.hero .paper .hero-cta{grid-template-columns:repeat(4,1fr);gap:6px;max-width:520px}
+.hero .paper .hero-cta .btn{font-size:12px;padding:8px 3px;border-radius:16px;min-height:56px}
+.hero .paper .hero-cta .btn svg{width:18px;height:18px}
+@media (min-width:700px){.hero .paper .hero-cta .btn{font-size:14px}}
