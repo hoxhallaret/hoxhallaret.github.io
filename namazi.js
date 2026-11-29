@@ -6,13 +6,14 @@ const IDX = window.TKI || {};
 const NAMES = [['imsak', 'Imsaku'], ['sabah', 'Sabahu'], ['lindja', 'Lindja e diellit'], ['dreka', 'Dreka'], ['ikindia', 'Ikindia'], ['akshami', 'Akshami'], ['jacia', 'Jacia']];
 const PRAY = ['sabah', 'dreka', 'ikindia', 'akshami', 'jacia'];
 const IC = {
-  imsak: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>',
-  sabah: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor" stroke="none"/>',
+  // own icons (29 Nov): night with stars, dawn glow, sunrise, noon sun, stick + long shadow (Asr), sunset, dome under stars
+  imsak: '<path d="M15.5 15.8A6.5 6.5 0 0 1 9.2 6.5a6.5 6.5 0 1 0 6.3 9.3Z"/><path d="M17 4.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="currentColor"/><circle cx="20" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="14" cy="3.2" r=".7" fill="currentColor" stroke="none"/>',
+  sabah: '<path d="M2.5 17.5h19"/><path d="M7.5 17.5a4.5 4.5 0 0 1 9 0" stroke-dasharray="1.6 2.2"/><path d="M5 21h14" opacity=".6"/><circle cx="6" cy="6" r=".9" fill="currentColor" stroke="none"/><circle cx="18" cy="5" r=".9" fill="currentColor" stroke="none"/>',
   lindja: '<path d="M5 16a7 7 0 0 1 14 0"/><path d="M3 19h18M7 21.5h10M12 4v2M4.9 8.9l1.4 1.4M19.1 8.9l-1.4 1.4"/>',
   dreka: '<circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  ikindia: '<circle cx="15.5" cy="8" r="3" fill="currentColor" stroke="none"/><path d="M6.5 19a4.5 4.5 0 1 1 1-8.9A5.5 5.5 0 0 1 18 12.5a3.3 3.3 0 0 1-.5 6.5z"/>',
+  ikindia: '<circle cx="5.5" cy="6" r="2.6" fill="currentColor" stroke="none"/><path d="M2.5 20h19"/><path d="M9 20V10.5"/><path d="M9 20l11-2.2" stroke-width="3.2" opacity=".45"/>',
   akshami: '<path d="M5 16a7 7 0 0 1 14 0"/><path d="M3 19h18M7 21.5h10"/><path d="M12 3.5v5m0 0-2-2m2 2 2-2"/>',
-  jacia: '<path d="M18 14.5A7 7 0 0 1 9.5 5a7 7 0 1 0 8.5 9.5Z" fill="currentColor" stroke="none"/><path d="M18.5 3.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor"/>',
+  jacia: '<path d="M4 20.5h16"/><path d="M6.5 20.5v-4.5a5.5 5.5 0 0 1 11 0v4.5"/><path d="M12 10.5V8.5"/><circle cx="12" cy="7.6" r=".9" fill="currentColor" stroke="none"/><path d="M5 4.5l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z" fill="currentColor"/><circle cx="19" cy="4" r=".8" fill="currentColor" stroke="none"/><circle cx="16" cy="2.6" r=".6" fill="currentColor" stroke="none"/>',
 };
 const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 const MO = ['Janar', 'Shkurt', 'Mars', 'Prill', 'Maj', 'Qershor', 'Korrik', 'Gusht', 'Shtator', 'Tetor', 'Nëntor', 'Dhjetor'];
