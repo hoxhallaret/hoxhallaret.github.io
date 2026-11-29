@@ -310,7 +310,7 @@ function vFiltered() {
 }
 function videoCard(v) {
   const g = G[v.g];
-  return `<button class="v" data-vid="${v.id}" data-s="${v.s}"><span class="th"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt=""><span class="dur">${fmt(v.d)}</span><span class="play"><span>${ICON.play}</span></span></span>
+  return `<button class="v" data-vid="${v.id}" data-s="${v.s}"><span class="th"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" onerror="this.remove()"><span class="dur">${fmt(v.d)}</span><span class="play"><span>${ICON.play}</span></span></span>
     <span class="vt">${esc(v.t)}</span><span class="vh">${esc(g ? g.n : '')}</span></button>`;
 }
 function videos() {
@@ -336,7 +336,8 @@ function openVideo(id, short, title) {
 }
 const closeModal = () => { const m = $('#modal'); m.hidden = true; m.innerHTML = ''; };
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-vid]'); if (b) { const v = V.videos.find(x => x.id === b.dataset.vid); openVideo(b.dataset.vid, b.dataset.s === '1', v ? v.t : b.dataset.title); return; }
+  const b = e.target.closest('[data-vid]'); if (b && !navigator.onLine) { toast('Ligjëratat hapen me internet. Kur\'ani, hadithet dhe dhikri punojnë edhe pa internet.'); return; }
+  if (b) { const v = V.videos.find(x => x.id === b.dataset.vid); openVideo(b.dataset.vid, b.dataset.s === '1', v ? v.t : b.dataset.title); return; }
   if (e.target.id === 'mClose' || e.target.id === 'modal') closeModal();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });

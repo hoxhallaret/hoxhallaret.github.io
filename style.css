@@ -469,3 +469,7 @@ footer .soc{width:46px;height:46px;border-radius:14px}footer .soc svg{width:24px
 .tra .vn{display:inline-block;padding:3px 8px;border-radius:999px;background:var(--surface2);border:1px solid var(--line2);color:var(--sun);font:700 12px/1.2 var(--body)}
 
 .copy{display:block;color:var(--muted);font:500 13px/1.4 var(--body)}
+
+.v .th{background:linear-gradient(135deg,#0e5a44,#06261d)}
+.v .th::before{content:"";position:absolute;inset:0;background:url(logo.png) center/46% no-repeat;opacity:.35}
+.v .th img{position:relative}
