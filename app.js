@@ -41,8 +41,8 @@ $('#btnTheme').onclick = () => {
 const PH = [
   { from: 0, k: 'nate', l: 'Natë', s: ['#070b1a', '#141a3a', '#2a2f5c'], sun: '#c9d4ff', ink: '#0b0f22' },
   { from: 4, k: 'agim', l: 'Agim', s: ['#1b1d44', '#5b4a86', '#e59aa6'], sun: '#ffc3b4', ink: '#2a1020' },
-  { from: 6.5, k: 'mengjes', l: 'Mëngjes', s: ['#0f3b4c', '#2f86a0', '#9fd5d8'], sun: '#ffd27a', ink: '#1a1306' },
-  { from: 12, k: 'dite', l: 'Mesditë', s: ['#0e4a63', '#3a9cc0', '#bfe6ec'], sun: '#ffe08a', ink: '#1a1306' },
+  { from: 6.5, k: 'mengjes', l: 'Mëngjes', s: ['#4e2f0d', '#a36a2c', '#cba178'], sun: '#ffd27a', ink: '#1a1306' },
+  { from: 12, k: 'dite', l: 'Mesditë', s: ['#653b0c', '#a86e2f', '#e0b88f'], sun: '#ffe08a', ink: '#1a1306' },
   { from: 15, k: 'ikindi', l: 'Pasdite', s: ['#2e2a3f', '#a0613a', '#f0b37a'], sun: '#ffc285', ink: '#24120a' },
   { from: 18, k: 'aksham', l: 'Mbrëmje', s: ['#1d1230', '#7a2f5c', '#e3787d'], sun: '#ffa8a0', ink: '#2a0d14' },
   { from: 20.5, k: 'nate', l: 'Natë', s: ['#070b1a', '#141a3a', '#2a2f5c'], sun: '#c9d4ff', ink: '#0b0f22' }
@@ -58,12 +58,12 @@ function drawSky() {
   const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
   const x = cv.getContext('2d'), W = cv.width, H = cv.height;
-  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#020605'); g.addColorStop(.55, '#07231b'); g.addColorStop(1, '#0d4a39');
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#060402'); g.addColorStop(.55, '#241406'); g.addColorStop(1, '#4c290b');
   x.fillStyle = g; x.fillRect(0, 0, W, H);
-  const glow = x.createRadialGradient(W * .78, H * .3, 0, W * .78, H * .3, W * .55); glow.addColorStop(0, 'rgba(94,242,192,.34)'); glow.addColorStop(1, 'rgba(94,242,192,0)');
+  const glow = x.createRadialGradient(W * .78, H * .3, 0, W * .78, H * .3, W * .55); glow.addColorStop(0, 'rgba(243,135,46,.34)'); glow.addColorStop(1, 'rgba(243,135,46,0)');
   x.fillStyle = glow; x.fillRect(0, 0, W, H);
   x.save(); x.globalCompositeOperation = 'screen'; x.filter = `blur(${40 * dpr}px)`;
-  x.fillStyle = 'rgba(120,255,210,.10)'; x.beginPath(); x.moveTo(W * .55, 0); x.lineTo(W * .72, 0); x.lineTo(W * .4, H); x.lineTo(W * .25, H); x.fill(); x.restore();
+  x.fillStyle = 'rgba(255,152,68,.10)'; x.beginPath(); x.moveTo(W * .55, 0); x.lineTo(W * .72, 0); x.lineTo(W * .4, H); x.lineTo(W * .25, H); x.fill(); x.restore();
   const big = x.createRadialGradient(-W * .05, -H * .3, 0, -W * .05, -H * .3, H * 1.1); big.addColorStop(0, 'rgba(255,255,255,.07)'); big.addColorStop(.6, 'rgba(255,255,255,.02)'); big.addColorStop(1, 'rgba(255,255,255,0)');
   x.fillStyle = big; x.fillRect(0, 0, W, H);
   const n = x.createImageData(256, 256); for (let i = 0; i < n.data.length; i += 4) { const v = Math.random() * 255; n.data[i] = n.data[i + 1] = n.data[i + 2] = v; n.data[i + 3] = 30; }
@@ -154,22 +154,24 @@ const TICON = {  // simple line icons, white, drawn on a glossy tile (no people,
   dija: '<path d="M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2z"/><path d="M12 6.5v14"/>',
   rinia: '<path d="M7 3h10M7 21h10M8 3v3.5a4 4 0 0 0 8 0V3M8 21v-3.5a4 4 0 0 1 8 0V21"/>'
 };
-const TCOL = { namazi: ['#5ef2c0', '#0f8f6a'], ramazani: ['#ffd27a', '#c7801a'], pendimi: ['#ff9ab0', '#c2335a'], durimi: ['#9cc8ff', '#2f6fc7'],
-  lutja: ['#c7a8ff', '#6b3fc7'], ahireti: ['#7fe3f0', '#167f91'], familja: ['#ffb38a', '#c75a1f'], morali: ['#a6f07a', '#3f9a1a'],
-  besimi: ['#ffe58a', '#b58a0f'], profeti: ['#6fe0a8', '#127a4f'], dija: ['#8fd0ff', '#1f6fa8'], rinia: ['#f0a6ff', '#9a2fb3'] };
-const ticon = k => { const [c1, c2] = TCOL[k] || ['#5ef2c0', '#0f8f6a']; return `<span class="ticon" style="--t1:${c1};--t2:${c2}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${TICON[k] || ''}</svg></span>`; };
+const TCOL = { namazi: ['#f3872e', '#92490c'], ramazani: ['#ffd27a', '#c7801a'], pendimi: ['#ff9ab0', '#c2335a'], durimi: ['#ffba62', '#ae7225'],
+  lutja: ['#c7a8ff', '#6b3fc7'], ahireti: ['#ee9e4d', '#945413'], familja: ['#ffb38a', '#c75a1f'], morali: ['#ef7f48', '#9d4417'],
+  besimi: ['#ffe58a', '#b58a0f'], profeti: ['#db8645', '#7d3f0f'], dija: ['#ffb257', '#ab691c'], rinia: ['#f0a6ff', '#9a2fb3'] };
+const ticon = k => { const [c1, c2] = TCOL[k] || ['#f3872e', '#92490c']; return `<span class="ticon" style="--t1:${c1};--t2:${c2}"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${TICON[k] || ''}</svg></span>`; };
 
 /* ---------- hero film: hoxhas + posters ---------- */
 function heroFilm() {
   const names = Object.fromEntries(V.groups.map(g => [g.k, g.n.replace(/^Hoxhë\s+/, '')]));
   // the user's order: these hoxhas in the first view, Erald Krifca at the very back
   // (row 0 shows its frames 1-4 first, row 1 runs backwards and shows its last frame + 0-2, row 2 shows 0-3)
-  const all = (window.HOXIMG || []).filter(k => names[k]);
-  const FRONT = ['bekir', 'jusuf', 'sadullah', 'sabahudin', 'enis', 'kujtim', 'erald'];
+  const all = (window.HOXIMG || []).filter(k => names[k] && k !== 'arif');   // user 29 Nov: Arif Ramadani not in the Kreu strips
+  // visible first around the paper (29 Nov): row 0 frames 1-2 (top), row 2 frames 0-2 (bottom)
+  const FRONT = ['bekir', 'sadullah', 'jusuf', 'sabahudin', 'kujtim', 'erald'];
   const rest = all.filter(k => !FRONT.includes(k)), take = n => rest.splice(0, n);
-  const rows = [[...take(1), 'bekir', 'jusuf', ...take(7)], ['sadullah', 'sabahudin', ...take(3), 'erald', ...take(4)], ['enis', 'kujtim', ...take(99)]]
+  const rows = [[...take(1), 'bekir', 'sadullah', ...take(7)], [...take(5), 'erald', ...take(4)], ['jusuf', 'sabahudin', 'kujtim', ...take(99)]]
     .map(r => r.filter(k => all.includes(k)));
   const frame = k => `<span class="hf"><img src="img/hox/${k}.webp?v=20" alt=""><b>${esc(names[k])}</b></span>`;
+  const ph = $('#paperHox'); if (ph) ph.innerHTML = ['bekir', 'sadullah', 'jusuf'].filter(k => all.includes(k)).map((k, i) => `<img class="p${i}" src="img/hox/${k}.webp?v=20" alt="">`).join('');
   $('#heroWall').innerHTML = rows.map((r, i) => { const html = r.map(frame).join(''); return `<div class="hw-row r${i}"><div class="hw-track">${html}${html}</div></div>`; }).join('');
 }
 
@@ -195,7 +197,7 @@ function home() {
   $('#homeHox').innerHTML = hoxList();
 }
 function hoxList() {
-  const PAL = [['#0f5a45', '#062a21'], ['#1d3b6e', '#0b1730'], ['#6b3b1d', '#2a160a'], ['#4a2a6b', '#1c0f2e'], ['#0e5566', '#06242c'], ['#6b1d3b', '#2c0a18']];
+  const PAL = [['#5c310d', '#2b1605'], ['#1d3b6e', '#0b1730'], ['#6b3b1d', '#2a160a'], ['#4a2a6b', '#1c0f2e'], ['#683b0c', '#2d1a05'], ['#6b1d3b', '#2c0a18']];
   const imgs = new Set(window.HOXIMG || []);
   const gs = V.groups.filter(g => g.pl && !['quran', 'dua', 'komplet', 'others'].includes(g.k)).sort((a, b) => (imgs.has(b.k) - imgs.has(a.k)) || b.c - a.c);
   const extra = V.groups.filter(g => g.pl && ['quran', 'dua', 'komplet', 'others'].includes(g.k));
@@ -215,7 +217,7 @@ function homeDhikrTile() {
   const pct = items.length ? done / items.length : 0, c = 2 * Math.PI * 26;
   $('#tDhikr').innerHTML = `<span class="eyebrow">${mode === 'm' ? ICON.sun : ICON.moon}Tani</span>
     <h3>${mode === 'm' ? 'Dhikri i mëngjesit' : 'Dhikri i mbrëmjes'}</h3>
-    <div class="ring-mini"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--sun)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" fill="#fff" font-size="15" font-weight="800" font-family="Brico,sans-serif">${done}/${items.length}</text></svg><span>${done === items.length ? 'I ke përfunduar sot.' : 'Lexo me radhë, me numërues për secilin.'}</span></div>
+    <div class="ring-mini"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--sun)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="800" font-family="Brico,sans-serif">${done}/${items.length}</text></svg><span>${done === items.length ? 'I ke përfunduar sot.' : 'Lexo me radhë, me numërues për secilin.'}</span></div>
     <a class="btn btn-sun" href="#dhikri" style="align-self:flex-start;margin-top:auto">${done ? 'Vazhdo' : 'Fillo tani'} →</a>`;
 }
 function homeCountTile() {
@@ -336,7 +338,7 @@ $('#vMore').onclick = () => { vShown += 36; vRender(); };
 function openVideo(id, short, title) {
   const m = $('#modal');
   m.innerHTML = `<div class="modal-box${short ? ' short' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title || 'Video')}"><div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1" title="${esc(title || 'Video')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-    <div class="mb"><b>${esc(title || '')}</b><a class="btn btn-line" style="color:#e8eeed;border-color:rgba(214,236,236,.2)" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${ICON.yt}Hape në YouTube</a><button class="btn btn-sun" id="mClose">Mbylle</button></div></div>`;
+    <div class="mb"><b>${esc(title || '')}</b><a class="btn btn-line" style="color:#eeebe8;border-color:rgba(217,193,170,.2)" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${ICON.yt}Hape në YouTube</a><button class="btn btn-sun" id="mClose">Mbylle</button></div></div>`;
   m.hidden = false; $('#mClose').focus();
 }
 const closeModal = () => { const m = $('#modal'); m.hidden = true; m.innerHTML = ''; };
@@ -359,7 +361,7 @@ function quotes(el, n) {
 /* ---------- global search ---------- */
 $('#btnSearch').onclick = () => {
   const m = $('#modal');
-  m.innerHTML = `<div class="sbox" role="dialog" aria-modal="true" aria-label="Kërko"><input id="gs" type="search" placeholder="Kërko hadith, ajet ose video" autocomplete="off"><div class="sres" id="gsr"></div><button class="btn btn-line" id="mClose" style="color:#e8eeed;justify-self:end">Mbylle</button></div>`;
+  m.innerHTML = `<div class="sbox" role="dialog" aria-modal="true" aria-label="Kërko"><input id="gs" type="search" placeholder="Kërko hadith, ajet ose video" autocomplete="off"><div class="sres" id="gsr"></div><button class="btn btn-line" id="mClose" style="color:#eeebe8;justify-self:end">Mbylle</button></div>`;
   m.hidden = false; const inp = $('#gs'); inp.focus();
   inp.oninput = () => {
     const w = norm(inp.value.trim()).split(/\s+/).filter(Boolean); if (!w.length) { $('#gsr').innerHTML = ''; return; }
@@ -424,10 +426,10 @@ document.addEventListener('click', async e => {
   const m = $('#modal');
   m.innerHTML = `<div class="sbox" role="dialog" aria-modal="true" aria-label="Instalo aplikacionin">
     <h3 style="font:800 26px/1.1 var(--display)">Instalo aplikacionin</h3>
-    <p style="margin:0;color:#b9c6c7">Falas. Ikona del në ekranin e telefonit dhe dhikri, hadithet e ajetet hapen edhe pa internet.</p>
+    <p style="margin:0;color:#c6c0ba">Falas. Ikona del në ekranin e telefonit dhe dhikri, hadithet e ajetet hapen edhe pa internet.</p>
     <div style="display:grid;gap:10px;font:500 15.5px/1.5 var(--body)">
-      <div style="${ios ? 'order:-1;' : ''}padding:14px;border:1px solid rgba(214,236,236,.14);border-radius:14px"><b>iPhone (Safari)</b><br>Shtyp butonin Shpërndaj (katrori me shigjetë lart), pastaj «Shto në ekranin bazë» (Add to Home Screen).</div>
-      <div style="padding:14px;border:1px solid rgba(214,236,236,.14);border-radius:14px"><b>Android (Chrome)</b><br>Shtyp ⋮ lart djathtas, pastaj «Instalo aplikacionin» ose «Shto në ekranin bazë».</div>
+      <div style="${ios ? 'order:-1;' : ''}padding:14px;border:1px solid rgba(217,193,170,.14);border-radius:14px"><b>iPhone (Safari)</b><br>Shtyp butonin Shpërndaj (katrori me shigjetë lart), pastaj «Shto në ekranin bazë» (Add to Home Screen).</div>
+      <div style="padding:14px;border:1px solid rgba(217,193,170,.14);border-radius:14px"><b>Android (Chrome)</b><br>Shtyp ⋮ lart djathtas, pastaj «Instalo aplikacionin» ose «Shto në ekranin bazë».</div>
     </div>
     <button class="btn btn-sun" id="mClose" style="justify-self:end">Në rregull</button></div>`;
   m.hidden = false;
