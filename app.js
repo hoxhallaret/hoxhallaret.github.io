@@ -379,7 +379,8 @@ $('#btnSearch').onclick = () => {
 /* next prayer pill on the Kreu paper (data from namazi.js) */
 function heroNext() {
   setTimeout(async () => { try { const n = window.HX.nextPrayer && await window.HX.nextPrayer(); const el = $('#heroNext'); if (!n || !el) return;
-    el.innerHTML = `<span>${esc(n.name)} · ${esc(n.place)}</span><b>${esc(n.time)}</b>`; el.hidden = false; } catch (e) {} }, 80);
+    el.innerHTML = `<span>${esc(n.name)} · ${esc(n.place)}</span><b>${esc(n.time)}</b>`; el.hidden = false; } catch (e) {}
+    try { window.HX.homeTimes && await window.HX.homeTimes(); } catch (e) {} }, 80);
 }
 
 /* ---------- router ---------- */

@@ -11,7 +11,7 @@ const IC = {
   lindja: '<path d="M5 16a7 7 0 0 1 14 0"/><path d="M3 19h18M7 21.5h10M12 4v2M4.9 8.9l1.4 1.4M19.1 8.9l-1.4 1.4"/>',
   dreka: '<circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   ikindia: '<circle cx="15.5" cy="8" r="3" fill="currentColor" stroke="none"/><path d="M6.5 19a4.5 4.5 0 1 1 1-8.9A5.5 5.5 0 0 1 18 12.5a3.3 3.3 0 0 1-.5 6.5z"/>',
-  akshami: '<path d="M5 16a7 7 0 0 1 14 0"/><path d="M3 19h18M7 21.5h10" /><path d="M12 9V4m0 0-2 2m2-2 2 2"/>',
+  akshami: '<path d="M5 16a7 7 0 0 1 14 0"/><path d="M3 19h18M7 21.5h10"/><path d="M12 3.5v5m0 0-2-2m2 2 2-2"/>',
   jacia: '<path d="M18 14.5A7 7 0 0 1 9.5 5a7 7 0 1 0 8.5 9.5Z" fill="currentColor" stroke="none"/><path d="M18.5 3.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor"/>',
 };
 const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
@@ -104,6 +104,17 @@ function build() {
   };
 }
 window.HX.nextPrayer = nextPrayer;
+// today's times as sky-coloured cards on the Kreu (29 Nov)
+async function homeTimes() {
+  const el = document.getElementById('heroTimes'); if (!el) return;
+  const k = city || defaultCity(), now = new Date(), t = await timesFor(k, now); if (!t) { el.hidden = true; return; }
+  const n = await nextPrayer(k), nk = n && n.day.toDateString() === now.toDateString() ? n.key : '';
+  el.innerHTML = `<div class="htitle"><span>Kohët e namazit · ${esc(IDX[k].n)}</span><a href="#namazi">Të gjitha →</a></div><div class="hgrid">` +
+    NAMES.map(([key]) => `<a href="#namazi" class="hcard s-${key}${key === nk ? ' next' : ''}"><span class="hc-i">${icon(key)}</span><span class="hc-n">${esc(label(key, now))}</span><b class="hc-t">${t[key]}</b></a>`).join('') + '</div>';
+  el.hidden = false;
+}
+window.HX.homeTimes = homeTimes;
+
 window.HX.namaziOpen = () => { if (!built) build(); day = new Date(); render(); tick(); clearInterval(timer); timer = setInterval(() => { if ($('#v-namazi').classList.contains('on')) tick(); }, 1000); };
 if (location.hash === '#namazi') window.HX.namaziOpen();
 })();

@@ -331,7 +331,7 @@ footer .soc{width:46px;height:46px;border-radius:14px}footer .soc svg{width:24px
 .hcard img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:88%;width:auto;max-width:none;z-index:-1;transition:transform .35s}
 .hcard:hover img{transform:translateX(-50%) scale(1.04)}
 .hcard::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,rgba(0,0,0,.78));z-index:-1}
-.hcard .hn{position:absolute;left:14px;right:14px;bottom:12px;display:grid;gap:3px}
+.hcard .hc-n{position:absolute;left:14px;right:14px;bottom:12px;display:grid;gap:3px}
 .hcard .hn small{font:700 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;opacity:.75}
 .hcard .hn b{font:800 18px/1.05 var(--display)}
 .hcard.big .hn b{font-size:28px}
@@ -608,3 +608,27 @@ footer .soc{width:46px;height:46px;border-radius:14px}footer .soc svg{width:24px
 .np b{padding:7px 10px;border-radius:999px;background:#f3872e;font:800 14px/1 var(--display)}
 
 .du .qar{font-size:clamp(26px,7vw,32px);line-height:2}
+
+/* Kreu: today's prayer times, each card in its own sky gradient (29 Nov) */
+.htimes{width:min(560px,100%);margin:26px auto 0;text-align:left}
+.htitle{display:flex;justify-content:space-between;align-items:center;margin:0 4px 10px;color:#fff;font:700 13px/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.htitle a{color:#fff;text-transform:none;letter-spacing:0;opacity:.9}
+.hgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hcard{position:relative;display:grid;justify-items:center;gap:4px;padding:12px 4px 11px;border-radius:18px;text-decoration:none;color:#fff;overflow:hidden;
+  box-shadow:0 10px 22px -12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+.hcard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 45%);pointer-events:none}
+.hcard .hc-i{width:30px;height:30px;display:grid;place-items:center}
+.hcard .hc-i svg{width:26px;height:26px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.hcard .hc-n{font:700 10.5px/1.1 var(--body);letter-spacing:.04em;text-transform:uppercase;opacity:.92;text-align:center}
+.hcard .hc-t{font:800 19px/1 var(--display);font-variant-numeric:tabular-nums}
+.hcard.s-imsak{background:linear-gradient(160deg,#1b2a5e,#0b1033)}
+.hcard.s-sabah{background:linear-gradient(160deg,#5b4a9e,#c76b98)}
+.hcard.s-lindja{background:linear-gradient(160deg,#f2a07b,#f6c86a)}
+.hcard.s-dreka{background:linear-gradient(160deg,#3d9be0,#86d0f5)}
+.hcard.s-ikindia{background:linear-gradient(160deg,#e9a23b,#f6d27a)}
+.hcard.s-akshami{background:linear-gradient(160deg,#d9472b,#f08a3e)}
+.hcard.s-jacia{background:linear-gradient(160deg,#141a3a,#3b2a5e)}
+.hcard.next{outline:3px solid #fff;outline-offset:-3px;transform:translateY(-3px);box-shadow:0 0 0 4px rgba(255,255,255,.25),0 16px 28px -12px rgba(0,0,0,.6)}
+@media (max-width:380px){.hcard .hc-t{font-size:17px}}
+.hcard .hc-n{position:static !important;display:block !important;inset:auto !important;margin:0}
+.hcard .hc-t{position:static !important}
