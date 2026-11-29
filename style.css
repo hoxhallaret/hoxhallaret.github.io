@@ -408,3 +408,61 @@ footer .soc{width:46px;height:46px;border-radius:14px}footer .soc svg{width:24px
 .hw-row .hf img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:94%;width:auto;max-width:none;z-index:-1}
 .hw-row .hf b{position:absolute;left:6px;right:6px;bottom:6px;padding:5px 7px;border-radius:7px;background:rgba(6,14,12,.82);color:#fff;font:800 13px/1.05 var(--display)}
 @media (max-width:899px){.hw-row .hf{width:120px}.hero::after{background:linear-gradient(90deg,rgba(3,10,8,.9),rgba(3,10,8,.7)),linear-gradient(0deg,rgba(3,10,8,.7),transparent 30%)}}
+
+/* ---------- Kur'ani i plotë ---------- */
+@font-face{font-family:SNames;src:url(fonts/surah_names.woff) format("woff");font-display:block}
+@font-face{font-family:QBsml;src:url(fonts/qcf/bsml.woff) format("woff");font-display:block}
+.sname{font-family:SNames;font-size:30px;line-height:1;direction:rtl;color:var(--fg);flex:none}
+.bsml{font-family:QBsml;line-height:1;direction:rtl}
+.mcta{display:flex;align-items:center;gap:16px;margin:0 0 18px;padding:18px 20px;border-radius:22px;text-decoration:none;color:#03140e;
+  background:linear-gradient(135deg,#8dffd9,#22c995 55%,#0e8f6d);box-shadow:0 18px 40px -18px rgba(34,201,149,.6)}
+.mcta-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.35);flex:none}
+.mcta-ic svg{width:28px;height:28px}
+.mcta b{display:block;font:800 22px/1.1 var(--display)}
+.mcta small{display:block;margin-top:4px;font:600 13.5px/1.35 var(--body);opacity:.8}
+.mcta-go{margin-left:auto;font:800 26px/1 var(--display)}
+.suras{display:grid;gap:10px;grid-template-columns:1fr;margin-top:6px}
+@media (min-width:720px){.suras{grid-template-columns:1fr 1fr}}
+@media (min-width:1080px){.suras{grid-template-columns:1fr 1fr 1fr}}
+.sura{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--fg)}
+.sura[hidden]{display:none}
+.sura .no{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;font:800 15px/1 var(--display);color:var(--sun);background:var(--surface2);border:1px solid var(--line2)}
+.sura .nm{flex:1;min-width:0}
+.sura b{display:block;font:700 16.5px/1.2 var(--body);letter-spacing:-.01em}
+.sura small{display:block;margin-top:3px;color:var(--muted);font:500 13px/1.3 var(--body)}
+#mJuz{margin-bottom:12px}
+.mbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 14px}
+.mback{padding:11px 16px}
+.mback svg{width:18px;height:18px}
+.mtitle{flex:1;min-width:140px}
+.mtitle b{display:block;font:800 22px/1.1 var(--display)}
+.mtitle small{color:var(--muted);font:600 13px/1.3 var(--body)}
+.mseg{margin:0}
+.mpage{max-width:620px;margin:0 auto}
+.mframe{--fs:26px;direction:rtl;padding:clamp(14px,4vw,34px) clamp(10px,3.4vw,30px);border-radius:24px;background:var(--surface);border:1px solid var(--line2);box-shadow:var(--shadow)}
+.ml{display:flex;justify-content:space-between;align-items:center;font-size:var(--fs);line-height:1.95;white-space:nowrap;color:var(--fg)}
+.mpage.first .ml{justify-content:center;gap:.28em}
+.ml .ae{color:var(--sun)}
+.mh{justify-content:center}
+.mhbox{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;padding:.18em 0;border-radius:999px;
+  background:linear-gradient(90deg,transparent,rgba(94,242,192,.16),transparent);border-top:1px solid rgba(94,242,192,.35);border-bottom:1px solid rgba(94,242,192,.35)}
+.mhbox .sname{font-size:calc(var(--fs) * 1.25)}
+.mhbox small{direction:ltr;font:700 calc(var(--fs) * .42)/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mb{justify-content:center}
+.mb .bsml{font-size:calc(var(--fs) * 1.05)}
+.mno{text-align:center;margin:12px 0 4px;color:var(--muted);font:700 14px/1 var(--body);font-variant-numeric:tabular-nums}
+.mmsg{text-align:center;color:var(--muted);padding:40px 0}
+.mnav{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 10px}
+.mnav .btn{padding:12px 16px}
+.mnav svg{width:18px;height:18px}
+.mnav .btn:disabled{opacity:.35}
+#mGo{width:86px;text-align:center;border-radius:999px;border:1px solid var(--line2);background:var(--surface);color:var(--fg);font:600 15px/1 var(--body);padding:12px 8px}
+.mtr{max-width:760px;margin:0 auto;display:grid;gap:12px}
+.mtr .mh.tr{display:grid;justify-items:center;gap:8px;padding:18px;border-radius:22px;background:var(--surface);border:1px solid var(--line2);text-align:center}
+.mtr .mh.tr .sname{font-size:44px}
+.mtr .mh.tr small{color:var(--muted);font:600 13px/1.3 var(--body)}
+.mtr .mh.tr .bsml{font-size:30px;color:var(--fg)}
+.tra{padding:16px 18px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+.tra .ar{direction:rtl;text-align:right;font-size:30px;line-height:2;color:var(--fg)}
+.tra p{margin:8px 0 0;font:500 16px/1.6 var(--body)}
+.tra .vn{display:inline-block;margin-right:8px;padding:3px 8px;border-radius:999px;background:var(--surface2);border:1px solid var(--line2);color:var(--sun);font:700 12px/1.2 var(--body)}

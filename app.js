@@ -368,17 +368,19 @@ $('#btnSearch').onclick = () => {
 };
 
 /* ---------- router ---------- */
-const VIEWS = ['kreu', 'kibla', 'hadithe', 'kuran', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio'];
+const VIEWS = ['kreu', 'kibla', 'hadithe', 'kuran', 'mushaf', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio'];
 const built = {};
 let cur = '';
 function route() {
   let h = location.hash.replace('#', '') || 'kreu', sub = '';
   if (h === 'namazi') h = 'kibla';
   if (h.startsWith('video-')) { sub = h.slice(6); h = 'video'; }
+  if (h.startsWith('mushaf-')) { sub = h.slice(7); h = 'mushaf'; }
   if (!VIEWS.includes(h)) h = 'kreu';
   cur = h;
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + h));
-  $$('.nav a, .tabs a').forEach(a => a.getAttribute('href') === '#' + h ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const navH = h === 'mushaf' ? 'kuran' : h;
+  $$('.nav a, .tabs a').forEach(a => a.getAttribute('href') === '#' + navH ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (!built[h]) {
     built[h] = 1;
     if (h === 'kreu') { home(); quotes($('#homeQuotes'), 4); requestAnimationFrame(drawSky); }
@@ -395,6 +397,7 @@ function route() {
   if (h === 'video' && sub) { vTp = V.topics.some(t => t.k === sub) ? sub : ''; vShown = 36; videos(); }
   if (h === 'studio' && window.HX.studioOpen) window.HX.studioOpen();
   if (h === 'kibla' && window.HX.kiblaOpen) window.HX.kiblaOpen();
+  if (h === 'mushaf' && window.HX.mushafOpen) window.HX.mushafOpen(sub);
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
 }
 addEventListener('hashchange', route);
