@@ -477,6 +477,8 @@ function route() {
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
 }
 addEventListener('hashchange', route);
+// the prayers (data/duas.js) load after this file: put their number on Kreu as soon as every script has run
+document.addEventListener('DOMContentLoaded', () => { const sd = document.getElementById('statDua'); if (sd && window.DUAS) sd.textContent = window.DUAS.length; });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => cur === 'kreu' && drawSky(), 150); });
 route();
 
