@@ -459,10 +459,13 @@ $('#btnSearch').onclick = () => {
 
 /* next prayer pill on the Kreu paper (data from namazi.js) */
 function heroNext() {
-  setTimeout(async () => { try { const n = window.HX.nextPrayer && await window.HX.nextPrayer(); const el = $('#heroNext'); if (!n || !el) return;
+  // runs once every script has loaded (namazi.js comes after this file): on fast phones a fixed 80 ms was too early
+  // and the prayer-times strip on Kreu stayed hidden (Android 13-15, 30 Nov)
+  const live = async () => { try { const n = window.HX.nextPrayer && await window.HX.nextPrayer(); const el = $('#heroNext'); if (!n || !el) return;
     el.innerHTML = `<span>${esc(n.name)} · ${esc(n.place)}</span><b>${esc(n.time)}</b>`; el.hidden = false; } catch (e) {}
     try { window.HX.homeTimes && await window.HX.homeTimes(); } catch (e) {}
-    const sd = document.getElementById('statDua'); if (sd && window.DUAS) sd.textContent = window.DUAS.length; }, 80);
+    const sd = document.getElementById('statDua'); if (sd && window.DUAS) sd.textContent = window.DUAS.length; };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(live, 0)); else setTimeout(live, 80);
 }
 
 /* ---------- router ---------- */
