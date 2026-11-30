@@ -1,7 +1,30 @@
-/* Numërues anonim i vizitave, vetëm për web faqen (GoatCounter: pa cookies, pa të dhëna personale).
-   Nuk punon brenda aplikacionit iPhone/Android dhe as në kopjet lokale. Numrat i sheh vetëm pronari. */
+/* Numërues anonim i vizitave (GoatCounter: pa cookies, pa të dhëna personale). Numrat i sheh vetëm pronari.
+   Web faqja: çdo seksion. Aplikacioni: vetëm sa telefona e kanë dhe sa e hapin në ditë. */
 (() => {
-  if (window.HX_APP || location.hostname !== 'hoxhallaret.github.io') return;
+  // Aplikacioni (Android / iPhone): vetëm 2 numra anonimë, pa cookies e pa asnjë të dhënë personale:
+  //  /aplikacioni/<os>      = një herë për çdo telefon  → sa telefona e kanë aplikacionin
+  //  /aplikacioni/<os>/sot  = një herë në ditë          → sa veta e hapin çdo ditë
+  // Provat automatike (emulatorët në GitHub) nuk numërohen.
+  if (window.HX_APP) {
+    if (/[?&](noonb|ci)\b/.test(location.search)) return;
+    const os = window.HX_ANDROID ? 'android' : 'iphone';
+    const day = new Date().toISOString().slice(0, 10);
+    let st = {};
+    try { st = JSON.parse(localStorage.getItem('hx.app.ping')) || {}; } catch (e) {}
+    const hit = (p, t) => {
+      const i = new Image();
+      i.src = 'https://hoxhallaret.goatcounter.com/count?p=' + encodeURIComponent(p) + '&t=' + encodeURIComponent(t) +
+        '&rnd=' + Math.random().toString(36).slice(2);
+    };
+    setTimeout(() => {
+      if (!navigator.onLine) return;
+      if (!st.have) { hit('/aplikacioni/' + os, 'Telefona me aplikacionin (' + os + ')'); st.have = 1; }
+      if (st.day !== day) { hit('/aplikacioni/' + os + '/sot', 'Hapje në ditë (' + os + ')'); st.day = day; }
+      try { localStorage.setItem('hx.app.ping', JSON.stringify(st)); } catch (e) {}
+    }, 3000);
+    return;
+  }
+  if (location.hostname !== 'hoxhallaret.github.io') return;
   window.goatcounter = { no_onload: true };
   let last = '';
   const send = () => {
