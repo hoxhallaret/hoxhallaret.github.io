@@ -127,16 +127,16 @@ async function scheduleNotifs() {
       const fri = d.getDay() === 5;
       const name = (mk ? { sabah: 'Сабах', dreka: fri ? 'Џума' : 'Пладне', ikindia: 'Икиндија', akshami: 'Акшам', jacia: 'Јација' }
         : { sabah: 'Sabahu', dreka: fri ? 'Xhumaja' : 'Dreka', ikindia: 'Ikindia', akshami: 'Akshami', jacia: 'Jacia' })[p];
-      const emo = { sabah: '🌄', dreka: '☀️', ikindia: '🌤️', akshami: '🌇', jacia: '🌙' }[p];
       const place = T(IDX[k].n);
-      // notification (30 Nov, user's design): logo, small "EZANI PO THËRRET", the prayer's name big in the middle
-      const title = `${emo} ${name} ${t[p]}`;
+      // notification (30 Nov, user's design): logo, small "EZANI PO THËRRET", the prayer's name big in the middle,
+      // our own prayer icon (img/notif/<icon>.png) instead of emoji
+      const title = `${name} ${t[p]}`;
       const kicker = mk ? 'ЕЗАНОТ ПОВИКУВА' : 'EZANI PO THËRRET';
       // morning dhikr reminder right after the Sabah prayer: 15 min after its time (user 30 Nov); opens the morning dhikr
       if (p === 'sabah' && st.dhikr !== false) {
         const b = new Date(at.getTime() + 15 * 60000);
         if (b.getTime() > now + 30000) items.push({ at: Math.floor(b.getTime() / 1000), hash: 'dhikri',
-          title: mk ? '🌄 Утрински зикр' : '🌄 Dhikri i mëngjesit',
+          title: mk ? 'Утрински зикр' : 'Dhikri i mëngjesit', icon: 'dhikrm',
           body: mk ? 'По сабах намазот, време е за утринскиот зикр.' : 'Pas namazit të sabahut, koha për dhikrin e mëngjesit.',
           kicker: mk ? 'ПО САБАХ НАМАЗОТ' : 'PAS NAMAZIT TË SABAHUT', big: mk ? 'Утрински зикр' : 'Dhikri i mëngjesit',
           sub: mk ? 'Време е за утринскиот зикр' : 'Koha për dhikrin e mëngjesit' });
@@ -145,13 +145,13 @@ async function scheduleNotifs() {
       if (p === 'akshami' && st.dhikr !== false) {
         const b = new Date(at.getTime() - 30 * 60000);
         if (b.getTime() > now + 30000) items.push({ at: Math.floor(b.getTime() / 1000), hash: 'dhikri',
-          title: mk ? '🌇 Вечерен зикр' : '🌇 Dhikri i mbrëmjes',
+          title: mk ? 'Вечерен зикр' : 'Dhikri i mbrëmjes', icon: 'dhikre',
           body: mk ? `За 30 минути влегува Акшам (${t[p]}). Време е за вечерниот зикр.` : `Pas 30 minutash hyn Akshami (${t[p]}). Koha për dhikrin e mbrëmjes.`,
           kicker: mk ? 'ЗА 30 МИНУТИ АКШАМ' : 'PAS 30 MINUTASH AKSHAMI', big: mk ? 'Вечерен зикр' : 'Dhikri i mbrëmjes',
           sub: mk ? `Акшам влегува во ${t[p]}` : `Akshami hyn në ${t[p]}` });
       }
       if (at.getTime() > now + 30000) items.push({ at: Math.floor(at.getTime() / 1000), title,
-        body: `${mk ? 'Езанот повикува' : 'Ezani po thërret'} · ${place}`, kicker, big: name, sub: `${t[p]} · ${place}` });
+        body: `${mk ? 'Езанот повикува' : 'Ezani po thërret'} · ${place}`, kicker, big: name, sub: `${t[p]} · ${place}`, icon: p });
     }
   }
   window.webkit.messageHandlers.hx.postMessage({ t: 'notif', on: true, vib: st.vib, items: items.slice(0, 60) });
