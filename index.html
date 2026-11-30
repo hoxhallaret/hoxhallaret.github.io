@@ -34,7 +34,8 @@
 <script>/* old phones (Android 6-9 WebView / old Chrome): small helpers the site uses */
 if(!Object.fromEntries)Object.fromEntries=function(a){var o={};Array.from(a,function(p){o[p[0]]=p[1]});return o};
 if(!Array.prototype.flat)Array.prototype.flat=function(d){d=d===undefined?1:d;return this.reduce(function(a,v){return a.concat(Array.isArray(v)&&d>0?v.flat(d-1):v)},[])};
-if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.map(f,t).flat()};</script>
+if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.map(f,t).flat()};
+(function(){var h=document.documentElement,d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';d.appendChild(document.createElement('div'));d.appendChild(document.createElement('div'));h.appendChild(d);if(d.scrollHeight!==1)h.className+=' nofgap';h.removeChild(d)})();</script>
 <link rel="stylesheet" href="style.css?v=60">
 </head>
 <body>
