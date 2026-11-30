@@ -87,7 +87,7 @@ body::before{content:"";position:fixed;top:0;right:0;bottom:auto;left:0;inset:0 
 main{display:block}
 .view{display:none}
 .view.on{display:block;animation:rise .35s ease both}
-@keyframes rise{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes rise{from{transform:translateY(8px)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.view.on{animation:none}html{scroll-behavior:auto}}
 .sec{padding-block:44px 8px}
 .sec-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
@@ -806,6 +806,8 @@ html.onb-on,html.onb-on body{overflow:hidden}
 .upd-go,.upd-no{border:0;border-radius:999px;padding:10px 16px;font:800 14px/1 var(--body);text-decoration:none;cursor:pointer}
 .upd-go{background:#fff;color:#c5600f}
 .upd-no{background:rgba(255,255,255,.18);color:#fff}
-@keyframes updIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes updIn{from{transform:translateY(16px)}to{transform:none}}
+/* Animacionet e hyrjes lëvizin vetëm pozicionin, jo dukshmërinë: nëse telefoni i ndal animacionet
+   (Android 9 me "Remove animations"), faqja mbetet plotësisht e dukshme. */
 /* WebView i vjetër (Android 7, Chrome < 84) nuk e njeh "gap" te flex: numrat te Kreu ngjiteshin */
 @supports not (inset:0){.hero-stats>span{margin:4px 11px}}
