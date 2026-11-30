@@ -49,6 +49,9 @@ const D = {
   // cilësimet
   'Vendi': 'Место', 'Për kohët e namazit.': 'За времињата за намаз.', 'Njoftimet e namazit': 'Известувања за намаз', 'Pa zë': 'Без звук', 'Me zë e vibrim': 'Со звук и вибрација',
   'Fikur': 'Исклучено', 'E errët': 'Темно', 'E çelët': 'Светло', 'Si telefoni': 'Како телефонот', 'Rreth aplikacionit': 'За апликацијата', 'Shiko hapat e parë': 'Види ги првите чекори',
+  'Ngjyra e aplikacionit': 'Боја на апликацијата', 'E zezë me kafe': 'Црна со кафена', 'E zezë': 'Црна', 'E bardhë': 'Бела',
+  'E kuqe': 'Црвена', 'Pink': 'Розова', 'E zezë me pink': 'Црна со розова', 'Jeshile': 'Зелена', 'E verdhë': 'Жолта',
+  'Gradient perëndimi': 'Градиент зајдисонце', 'Gradient deti': 'Градиент море',
   'Gjuha': 'Јазик', 'Po': 'Да', 'Jo': 'Не', 'Kujtesë për dhikrin e mëngjesit (pas Sabahut) dhe të mbrëmjes (30 minuta para Akshamit)': 'Потсетник за утринскиот зикр (по Сабах) и вечерниот зикр (30 минути пред Акшам)',
   'Kujtesa për dhikrin u ndez': 'Потсетникот за зикр е вклучен', 'Kujtesa për dhikrin u fik': 'Потсетникот за зикр е исклучен', 'Gjuha · Јазик': 'Gjuha · Јазик',
   // hapat e parë

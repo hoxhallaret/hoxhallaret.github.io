@@ -23,6 +23,7 @@ function open() {
         <button data-n="off" aria-pressed="${!ntf.on}">Fikur</button></div>
       <p style="margin-top:12px">Kujtesë për dhikrin e mëngjesit (pas Sabahut) dhe të mbrëmjes (30 minuta para Akshamit)</p>
       <div class="setseg" role="group"><button data-dh="1" aria-pressed="${ntf.dhikr !== false}">Po</button><button data-dh="0" aria-pressed="${ntf.dhikr === false}">Jo</button></div></section>
+    <section class="setsec"><h4>Ngjyra e aplikacionit</h4>${window.HX.palHTML ? window.HX.palHTML() : ''}</section>
     <section class="setsec"><h4>Pamja</h4>
       <div class="setseg" role="group">
         <button data-t="dark" aria-pressed="${th === 'dark'}">E errët</button>
