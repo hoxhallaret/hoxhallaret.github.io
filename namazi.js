@@ -124,16 +124,25 @@ async function scheduleNotifs() {
       if (!t[p]) continue;
       const [h, m] = t[p].split(':').map(Number), at = new Date(d); at.setHours(h, m, 0, 0);
       const mk = window.HX.lang === 'mk', T = window.HX.t || (x => x);
-      const title = mk ? `Време за ${({ sabah: 'Сабах', dreka: d.getDay() === 5 ? 'Џума' : 'Пладне', ikindia: 'Икиндија', akshami: 'Акшам', jacia: 'Јација' })[p]}`
-        : `Koha e ${({ sabah: 'Sabahut', dreka: d.getDay() === 5 ? 'Xhumasë' : 'Drekës', ikindia: 'Ikindisë', akshami: 'Akshamit', jacia: 'Jacisë' })[p]}`;
+      const fri = d.getDay() === 5;
+      const name = (mk ? { sabah: 'Сабах', dreka: fri ? 'Џума' : 'Пладне', ikindia: 'Икиндија', akshami: 'Акшам', jacia: 'Јација' }
+        : { sabah: 'Sabahu', dreka: fri ? 'Xhumaja' : 'Dreka', ikindia: 'Ikindia', akshami: 'Akshami', jacia: 'Jacia' })[p];
+      const emo = { sabah: '🌄', dreka: '☀️', ikindia: '🌤️', akshami: '🌇', jacia: '🌙' }[p];
+      const place = T(IDX[k].n);
+      // notification (30 Nov, user's design): logo, small "EZANI PO THËRRET", the prayer's name big in the middle
+      const title = `${emo} ${name} ${t[p]}`;
+      const kicker = mk ? 'ЕЗАНОТ ПОВИКУВА' : 'EZANI PO THËRRET';
       // evening dhikr reminder 30 minutes before Akshami (user 29 Nov); tapping it opens the evening dhikr
       if (p === 'akshami' && st.dhikr !== false) {
         const b = new Date(at.getTime() - 30 * 60000);
         if (b.getTime() > now + 30000) items.push({ at: Math.floor(b.getTime() / 1000), hash: 'dhikri',
-          title: mk ? 'Вечерен зикр' : 'Dhikri i mbrëmjes',
-          body: mk ? `За 30 минути влегува Акшам (${t[p]}). Време е за вечерниот зикр.` : `Pas 30 minutash hyn Akshami (${t[p]}). Koha për dhikrin e mbrëmjes.` });
+          title: mk ? '🌇 Вечерен зикр' : '🌇 Dhikri i mbrëmjes',
+          body: mk ? `За 30 минути влегува Акшам (${t[p]}). Време е за вечерниот зикр.` : `Pas 30 minutash hyn Akshami (${t[p]}). Koha për dhikrin e mbrëmjes.`,
+          kicker: mk ? 'ЗА 30 МИНУТИ АКШАМ' : 'PAS 30 MINUTASH AKSHAMI', big: mk ? 'Вечерен зикр' : 'Dhikri i mbrëmjes',
+          sub: mk ? `Акшам влегува во ${t[p]}` : `Akshami hyn në ${t[p]}` });
       }
-      if (at.getTime() > now + 30000) items.push({ at: Math.floor(at.getTime() / 1000), title, body: `${t[p]} · ${T(IDX[k].n)}` });
+      if (at.getTime() > now + 30000) items.push({ at: Math.floor(at.getTime() / 1000), title,
+        body: `${mk ? 'Езанот повикува' : 'Ezani po thërret'} · ${place}`, kicker, big: name, sub: `${t[p]} · ${place}` });
     }
   }
   window.webkit.messageHandlers.hx.postMessage({ t: 'notif', on: true, vib: st.vib, items: items.slice(0, 60) });
