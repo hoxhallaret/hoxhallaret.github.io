@@ -131,23 +131,36 @@ async function qcfUnicode(keys) {
   const U = await uthmani();
   return keys.map(k => `${esc(U[k] || '')}&nbsp;<span class="qn">﴿${arDigits(k.split(':')[1])}﴾</span>`).join(' ');
 }
-// keep QCF text invisible until its fonts are ready; if they fail, switch to plain Arabic
-function qcfGuard(el) {
-  if (el.dataset.qg) return; el.dataset.qg = '1';
+// keep QCF text invisible until its fonts are ready; if they fail, switch to plain Arabic.
+// Fonts load only when the ayah comes near the screen (a list of 100 ayat no longer asks ~90 fonts at once,
+// which on a slow iPad/iPhone connection ran past the time limit and left half the cards in plain Arabic).
+// If the plain-Arabic fallback was shown only because the fonts were slow, the Mushaf text comes back when they arrive.
+function qcfStart(el) {
+  if (el.dataset.qs) return; el.dataset.qs = '1';
   const pp = el.dataset.qp.split(',').filter(Boolean).map(Number);
-  let done = false;
+  const orig = el.innerHTML;
+  let done = false, fell = false;
   const fallback = async () => {
-    if (done) return; done = true;
+    if (done) return; done = true; fell = true;
     const keys = verseKeys(el.dataset.qk);
     try { if (keys.length) { el.innerHTML = await qcfUnicode(keys); el.classList.add('qu'); } } catch (e) {}
     el.classList.remove('qwait');
   };
-  el.classList.add('qwait');
-  const t = setTimeout(fallback, 15000);
+  const t = setTimeout(fallback, 20000);
   Promise.all(pp.map(qcfFace)).then(ok => {
-    if (done) return; clearTimeout(t);
-    if (ok.every(Boolean)) { done = true; el.classList.remove('qwait'); } else fallback();
+    clearTimeout(t);
+    if (!ok.every(Boolean)) return fallback();
+    if (fell) { el.innerHTML = orig; el.classList.remove('qu'); }   // fonts came late: back to the Mushaf text
+    done = true; el.classList.remove('qwait');
   });
+}
+const qIO = 'IntersectionObserver' in window
+  ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { qIO.unobserve(e.target); qcfStart(e.target); } }), { rootMargin: '1500px 0px' })
+  : null;
+function qcfGuard(el) {
+  if (el.dataset.qg) return; el.dataset.qg = '1';
+  el.classList.add('qwait');
+  if (qIO) qIO.observe(el); else qcfStart(el);
 }
 let qScan = 0;
 new MutationObserver(() => { if (qScan) return; qScan = requestAnimationFrame(() => { qScan = 0; document.querySelectorAll('.qx:not([data-qg])').forEach(qcfGuard); }); })
