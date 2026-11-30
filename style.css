@@ -807,3 +807,5 @@ html.onb-on,html.onb-on body{overflow:hidden}
 .upd-go{background:#fff;color:#c5600f}
 .upd-no{background:rgba(255,255,255,.18);color:#fff}
 @keyframes updIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* WebView i vjetër (Android 7, Chrome < 84) nuk e njeh "gap" te flex: numrat te Kreu ngjiteshin */
+@supports not (inset:0){.hero-stats>span{margin:4px 11px}}
