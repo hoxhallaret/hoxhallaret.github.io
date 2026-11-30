@@ -21,7 +21,7 @@ function open() {
         <button data-n="silent" aria-pressed="${ntf.on && !ntf.vib}">Pa zë</button>
         <button data-n="vib" aria-pressed="${ntf.on && ntf.vib}">Me zë e vibrim</button>
         <button data-n="off" aria-pressed="${!ntf.on}">Fikur</button></div>
-      <p style="margin-top:12px">Kujtesë për dhikrin e mbrëmjes, 30 minuta para Akshamit</p>
+      <p style="margin-top:12px">Kujtesë për dhikrin e mëngjesit (pas Sabahut) dhe të mbrëmjes (30 minuta para Akshamit)</p>
       <div class="setseg" role="group"><button data-dh="1" aria-pressed="${ntf.dhikr !== false}">Po</button><button data-dh="0" aria-pressed="${ntf.dhikr === false}">Jo</button></div></section>
     <section class="setsec"><h4>Pamja</h4>
       <div class="setseg" role="group">
@@ -48,7 +48,7 @@ function open() {
   m.querySelectorAll('[data-dh]').forEach(b => b.onclick = () => {
     const v = b.dataset.dh === '1'; P && P.setDhikr && P.setDhikr(v);
     m.querySelectorAll('[data-dh]').forEach(x => x.setAttribute('aria-pressed', x === b));
-    toast(v ? 'Kujtesa për dhikrin e mbrëmjes u ndez' : 'Kujtesa për dhikrin e mbrëmjes u fik');
+    toast(v ? 'Kujtesa për dhikrin u ndez' : 'Kujtesa për dhikrin u fik');
   });
   m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
     const v = b.dataset.t;

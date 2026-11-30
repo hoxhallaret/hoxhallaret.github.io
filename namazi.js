@@ -132,6 +132,15 @@ async function scheduleNotifs() {
       // notification (30 Nov, user's design): logo, small "EZANI PO THËRRET", the prayer's name big in the middle
       const title = `${emo} ${name} ${t[p]}`;
       const kicker = mk ? 'ЕЗАНОТ ПОВИКУВА' : 'EZANI PO THËRRET';
+      // morning dhikr reminder right after the Sabah prayer: 15 min after its time (user 30 Nov); opens the morning dhikr
+      if (p === 'sabah' && st.dhikr !== false) {
+        const b = new Date(at.getTime() + 15 * 60000);
+        if (b.getTime() > now + 30000) items.push({ at: Math.floor(b.getTime() / 1000), hash: 'dhikri',
+          title: mk ? '🌄 Утрински зикр' : '🌄 Dhikri i mëngjesit',
+          body: mk ? 'По сабах намазот, време е за утринскиот зикр.' : 'Pas namazit të sabahut, koha për dhikrin e mëngjesit.',
+          kicker: mk ? 'ПО САБАХ НАМАЗОТ' : 'PAS NAMAZIT TË SABAHUT', big: mk ? 'Утрински зикр' : 'Dhikri i mëngjesit',
+          sub: mk ? 'Време е за утринскиот зикр' : 'Koha për dhikrin e mëngjesit' });
+      }
       // evening dhikr reminder 30 minutes before Akshami (user 29 Nov); tapping it opens the evening dhikr
       if (p === 'akshami' && st.dhikr !== false) {
         const b = new Date(at.getTime() - 30 * 60000);
