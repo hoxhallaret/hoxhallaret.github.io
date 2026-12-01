@@ -301,7 +301,7 @@ function hoxList() {
     const has = imgs.has(g.k), [h1, h2] = PAL[i % PAL.length], nm = g.n.replace(/^Hoxhë\s+/, '');
     const size = g.c >= 100 ? 'big' : g.c >= 20 ? 'mid' : 'sm';
     const ini = nm.replace(/^(Dr\.|Hfz\.)\s+/, '').split(/\s+/).map(w => w[0]).join('').slice(0, 2);
-    return `<a class="fr ${size}${has ? '' : ' noimg'}" style="--h1:${h1};--h2:${h2}" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener">${has ? `<img loading="lazy" src="img/hox/${g.k}.webp?v=20" alt="${esc(g.n)}">` : `<span class="ini">${esc(ini)}</span>`}<span class="hn"><small>Hoxhë</small><b>${esc(nm)}</b><i>${g.c} video ↗</i></span></a>`;
+    return `<a class="fr ${size}${has ? '' : ' noimg'}" style="--h1:${h1};--h2:${h2}" ${(window.PROFILES || {})[g.k] ? `href="#hoxha-${g.k}"` : `href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"`}>${has ? `<img loading="lazy" src="img/hox/${g.k}.webp?v=20" alt="${esc(g.n)}">` : `<span class="ini">${esc(ini)}</span>`}<span class="hn"><small>Hoxhë</small><b>${esc(nm)}</b><i>${(window.PROFILES || {})[g.k] ? 'Profili · ' + g.c + ' video' : g.c + ' video ↗'}</i></span></a>`;
   };
   const half = Math.ceil(gs.length / 2);
   const strip = (list, off, cls) => `<div class="hstrip ${cls}"><div class="hstrip-in">${list.map((g, i) => frame(g, i + off)).join('')}</div></div>`;
@@ -481,18 +481,54 @@ function heroNext() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(live, 0)); else setTimeout(live, 80);
 }
 
+/* ---------- hoxha profile (#hoxha-KEY): thumbnail-style hero + identity + one-click lectures ---------- */
+function torn(el, k) {   // jagged torn-paper edge (fixed per element, no random flicker)
+  const r = n => Math.abs((Math.sin(n * 12.9898 + k * 78.233) * 43758.5453) % 1), pts = [];
+  for (let x = 0; x <= 100; x += 4) pts.push(`${x}% ${r(x) * 7}%`);
+  for (let y = 0; y <= 100; y += 10) pts.push(`${100 - r(y + 3) * 2}% ${y}%`);
+  for (let x = 100; x >= 0; x -= 4) pts.push(`${x}% ${100 - r(x + 7) * 7}%`);
+  for (let y = 100; y >= 0; y -= 10) pts.push(`${r(y + 9) * 2}% ${y}%`);
+  el.style.clipPath = `polygon(${pts.join(',')})`;
+}
+const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+function hoxhaPage(k) {
+  const P = (window.PROFILES || {})[k], el = $('#hoxhaPage');
+  const g = V.groups.find(x => x.k === k);
+  if (!P) { el.innerHTML = `<div class="wrap"><div class="page-head"><h1>Hoxhallarët</h1><p>Ky profil nuk është gati ende.</p></div><a class="btn btn-line" href="#kreu">← Kreu</a></div>`; return; }
+  const n = g ? g.c : 0, [c1, c2, c3] = P.col;
+  const sec = s => `<div class="pf-sec"><h2>${esc(s.h)}</h2>${(s.p || []).map(t => `<p>${esc(t)}</p>`).join('')}${s.ul ? `<ul>${s.ul.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}${(s.p2 || []).map(t => `<p>${esc(t)}</p>`).join('')}</div>`;
+  el.innerHTML = `<div class="pf" style="--p1:${c1};--p2:${c2};--p3:${c3}">
+    <div class="pf-hero"><div class="pf-pn l"></div><div class="pf-pn r"></div><div class="pf-pn m"></div><div class="pf-glow"></div><div class="pf-sweep"></div>
+      <img class="pf-person" src="${esc(P.img)}" alt="Hoxhë ${esc(P.name)}">
+      <div class="pf-tag torn">${esc(P.tag)}</div>
+      <div class="pf-title"><span class="t1 torn">${esc(P.t1)}</span><span class="t2">${esc(P.t2)}</span></div><div class="pf-grain"></div></div>
+    <div class="wrap pf-body">
+      <a class="pf-back" href="#kreu">← Kreu</a>
+      <div class="pf-who"><small>Hoxhë</small><h1>${esc(P.name)}</h1><p>${esc(P.sub)}</p></div>
+      <div class="pf-acts">
+        ${n ? `<a class="btn btn-sun" href="#video-hx-${k}">${PLAY}Ligjëratat <em>${n}</em></a>` : ''}
+        ${g && g.pl ? `<a class="btn btn-line" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener">${ICON.yt}Në YouTube ↗</a>` : ''}
+      </div>
+      <div class="pf-facts">${P.facts.map(([a, b]) => `<div class="pf-fact"><small>${esc(a)}</small><b>${esc(b)}</b></div>`).join('')}</div>
+      ${P.sec.map(sec).join('')}
+      ${n ? `<a class="btn btn-sun pf-all" href="#video-hx-${k}">${PLAY}Shiko të gjitha ligjëratat (${n})</a>` : ''}
+    </div></div>`;
+  $$('#hoxhaPage .torn').forEach(torn);
+}
+
 /* ---------- router ---------- */
-const VIEWS = ['kreu', 'namazi', 'kibla', 'hadithe', 'kuran', 'mushaf', 'duate', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio'];
+const VIEWS = ['kreu', 'namazi', 'kibla', 'hadithe', 'kuran', 'mushaf', 'duate', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio', 'hoxha'];
 const built = {};
 let cur = '';
 function route() {
   let h = location.hash.replace('#', '') || 'kreu', sub = '';
   if (h.startsWith('video-')) { sub = h.slice(6); h = 'video'; }
   if (h.startsWith('mushaf-')) { sub = h.slice(7); h = 'mushaf'; }
+  if (h.startsWith('hoxha-')) { sub = h.slice(6); h = 'hoxha'; }
   if (!VIEWS.includes(h)) h = 'kreu';
   cur = h;
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + h));
-  const navH = h === 'mushaf' ? 'kuran' : h === 'duate' ? 'dhikri' : h === 'kibla' ? 'namazi' : h;
+  const navH = h === 'mushaf' ? 'kuran' : h === 'duate' ? 'dhikri' : h === 'kibla' ? 'namazi' : h === 'hoxha' ? 'video' : h;
   $$('.nav a, .tabs a').forEach(a => a.getAttribute('href') === '#' + navH ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (!built[h]) {
     built[h] = 1;
@@ -507,7 +543,9 @@ function route() {
     if (h === 'thenie') quotes($('#ql'));
   } else if (h === 'kreu') { homeDhikrTile(); homeCountTile(); heroNext(); }
   else if (h === 'numeruesi') paintDial();
-  if (h === 'video' && sub) { vTp = V.topics.some(t => t.k === sub) ? sub : ''; vShown = 36; videos(); }
+  if (h === 'video' && sub) { if (sub.startsWith('hx-')) { vHx = sub.slice(3); vTp = ''; } else vTp = V.topics.some(t => t.k === sub) ? sub : ''; vShown = 36; videos();
+    const on = $('#vhf [aria-pressed="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+  if (h === 'hoxha') hoxhaPage(sub);
   if (h === 'studio' && window.HX.studioOpen) window.HX.studioOpen();
   if (h === 'kibla' && window.HX.kiblaOpen) window.HX.kiblaOpen();
   if (h === 'namazi' && window.HX.namaziOpen) window.HX.namaziOpen();
