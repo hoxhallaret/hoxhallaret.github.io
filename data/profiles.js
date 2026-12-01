@@ -4,7 +4,7 @@ window.PROFILES = {
   bekir: {
     name: 'Bekir Halimi', tag: 'Bekir Halimi', t1: 'Teolog, autor', t2: 'dhe përkthyes.',
     sub: 'Teolog, autor, përkthyes, botues dhe veprimtar shqiptar.',
-    img: 'img/profil/bekir.webp?v=2', col: ['#1f4f8f', '#d2512b', '#d9a63a'],
+    img: 'img/profil/bekir.webp?v=3', col: ['#1f4f8f', '#d2512b', '#d9a63a'],
     facts: [['Lindi', '15 dhjetor 1971, Shkup'], ['Shkollimi', 'Medreseja “Isa Beu”, Shkup'],
       ['Studimet', 'Shkencat islame, Universiteti i Jordanisë'], ['Përfitoi nga', 'Shejh Albani dhe shejh Abdulkadër Arnauti']],
     sec: [
