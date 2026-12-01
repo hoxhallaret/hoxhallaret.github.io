@@ -308,3 +308,11 @@ b,strong{font-weight:800}
 .dk{background:var(--surface)}
 .dk .tr{color:#c99a5e;color:color-mix(in srgb,var(--sun) 65%,var(--fg))}
 .dk-head h2 em{color:var(--muted)}
+
+.saw{font-family:AmiriW,"Amiri",serif;font-size:1.2em;line-height:1;font-weight:400;white-space:nowrap}
+/* show / hide Arabic and Latin (user 1 Dec) */
+.vis{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.vis>span{font:800 11px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.vis .fchip[disabled]{opacity:.85;cursor:default}
+.no-ar .mbp .ar,.no-ar .dk .ar{display:none}
+.no-tr .mbp .tr,.no-tr .dk .tr{display:none}

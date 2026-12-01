@@ -361,6 +361,8 @@ const MBD = (() => { const c = (window.MBUROJA || [])[26]; if (!c) return [];
     const ttl = nm ? nm.replace(/\s*\d+x$/, '') : p.tr.length <= 80 ? p.tr.replace(/[.!\s]+$/, '') : p.ti;
     return { id: p.id, no: p.ti.replace(/\s*\(.*$/, ''), ti: ttl, lead: (l => l.charAt(0).toUpperCase() + l.slice(1))(lead.trim().replace(/[)\s]+$/, '')), ar: p.ar, tr: p.tr, sq: p.sq, src: p.src, x, w };
   }); })();
+const SAW = /\s*\((?:lavdërimi dhe paqja e allahut qofshin me të|paqja dhe bekimet e allahut qofshin mbi të!?|lavdërimi dhe paqja qoftë për të|lavdërimi dhe paqja qofshin për të|s\.a\.u\.s\.?)\)/gi;
+const TS = s => esc(s).replace(SAW, ' <span class="saw">ﷺ</span>');
 const dItems = m => MBD.filter(x => x.w === 'me' || x.w === m || x.w === 'd');
 const dKey = m => 'dh2-' + today() + '-' + m;
 const dState = m => store.get(dKey(m), {});
@@ -375,12 +377,12 @@ function dhikr() {
     const n = st[d.id] || 0, left = Math.max(0, d.x - n), done = left === 0;
     return `<article class="dk${done ? ' done' : ''}" data-i="${i}">
       <button class="dk-h" data-dko="${i}"><span class="dk-ic">${dMode === 'm' ? ICON.sun : ICON.moon}</span><span class="dk-no">(${String(i + 1).padStart(2, '0')})</span>
-      <b class="dk-t">${esc(d.ti)}</b><span class="dk-d">${esc(d.lead)}</span>
+      <b class="dk-t">${esc(d.ti)}</b><span class="dk-d">${TS(d.lead)}</span>
       <span class="dk-go">${done ? 'U KRYE ✓' : d.x > 1 ? `LEXO · ${d.x} HERË` : 'LEXO'} <i>↗</i></span></button>
       <div class="dk-b">
         <span class="eyebrow">${esc(d.no)}</span>
-        <p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p><p class="tr">${esc(d.tr)}</p><p class="sq">${esc(d.sq.replace(/\s*\((Thuhet katër herë\. )?Kur (të )?ngrysemi, themi:[\s\S]*$/, ''))}</p>
-        <p class="src"><b>Burimi:</b> ${esc(d.src)}</p>
+        <p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p><p class="tr">${esc(d.tr)}</p><p class="sq">${TS(d.sq.replace(/\s*\((Thuhet katër herë\. )?Kur (të )?ngrysemi, themi:[\s\S]*$/, ''))}</p>
+        <p class="src"><b>Burimi:</b> ${TS(d.src)}</p>
         <div class="foot">${d.w === 'd' ? '<span class="chip">Çdo ditë</span>' : '<span></span>'}
         <button class="tap" data-tap="${i}" aria-label="Lexova, mbeten ${left}"><span class="num">${done ? ICON.check.replace('<svg', '<svg width="20" height="20"') : left}</span>${done ? 'U krye' : d.x > 1 ? `Lexova · ${d.x} herë` : 'Lexova'}</button></div>
       </div>

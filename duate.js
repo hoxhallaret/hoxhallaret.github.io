@@ -2,7 +2,7 @@
    Arabic + Latin + Albanian + source exactly as there, same order. Entrance = envelopes with tickets sticking out,
    each topic with its own photo + light overlay + the topic word. */
 (() => {
-const { $, esc, toast } = window.HX;
+const { $, esc, toast, store } = window.HX;
 const MB = window.MBUROJA || [];
 // topic envelopes -> mburoja category indexes (every one of the 131 used exactly once; shown in mburoja's order)
 const GR = [
@@ -29,21 +29,33 @@ const PAL = { gjumi: '#1f3a6b', veshja: '#7a5a3a', pastertia: '#2f6f7a', shtepia
   udhetimi: '#24406e', dhikri: '#8a6a1a', haxhi: '#2a2a2a' };
 let built = false, open = '', q = '';
 const cap = s => s.charAt(0) + s.slice(1).toLowerCase();
+// user 1 Dec: "(Lavdërimi dhe paqja e Allahut qofshin me të)" -> the Arabic ﷺ (shorter to read); the rest of the text stays as it is
+const SAW = /\s*\((?:lavdërimi dhe paqja e allahut qofshin me të|paqja dhe bekimet e allahut qofshin mbi të!?|lavdërimi dhe paqja qoftë për të|lavdërimi dhe paqja qofshin për të|s\.a\.u\.s\.?)\)/gi;
+const T = s => esc(s).replace(SAW, ' <span class="saw">ﷺ</span>');
+const TP = s => s.replace(SAW, ' ﷺ');
 const nP = g => g[3].reduce((a, i) => a + ((MB[i] && MB[i].p.length) || 0), 0);
-const text = (c, p) => `${c.n}\n\n${p.ar}\n\n${p.tr}\n\n${p.sq}\n\n${p.src}`;
+const text = (c, p) => TP(`${c.n}\n\n${p.ar}\n\n${p.tr}\n\n${p.sq}\n\n${p.src}`);
+// user 1 Dec: show / hide the Arabic and the Latin (e.g. keep only Albanian); saved on the phone, same switch on Lutjet + Dhikri
+const VIS = { ar: store.get('showAr', true), tr: store.get('showTr', true) };
+const visApply = () => { document.documentElement.classList.toggle('no-ar', !VIS.ar); document.documentElement.classList.toggle('no-tr', !VIS.tr);
+  document.querySelectorAll('[data-vis]').forEach(b => b.setAttribute('aria-pressed', VIS[b.dataset.vis])); };
+const visHTML = `<div class="vis" role="group" aria-label="Çfarë të shfaqet"><span>Shfaq:</span><button class="fchip" data-vis="ar">Arabisht</button><button class="fchip" data-vis="tr">Latinisht</button><button class="fchip" aria-pressed="true" disabled>Shqip</button></div>`;
+document.addEventListener('click', e => { const b = e.target.closest('[data-vis]'); if (!b) return; const k = b.dataset.vis; VIS[k] = !VIS[k]; store.set(k === 'ar' ? 'showAr' : 'showTr', VIS[k]); visApply(); });
+document.querySelectorAll('#duQ, #dl').forEach(el => { const box = el.closest('label') || el; box.insertAdjacentHTML('beforebegin', visHTML); });
+visApply();
 
 function envelope(g) {
   const [k, n, w, ids] = g, t3 = ids.slice(0, 3);
   return `<button class="env" data-env="${k}" style="--ec:${PAL[k]}" aria-label="${esc(n)}">
     <span class="env-ph"><img loading="lazy" src="img/dua/${k}.webp" alt=""><i class="env-ov"></i><b class="env-w">${esc(w)}</b></span>
-    <span class="env-tk">${t3.map((i, j) => `<span class="tk t${j}"><em>${String(i + 1).padStart(2, '0')}</em><span>${esc(cap(MB[i].n))}</span></span>`).join('')}</span>
+    <span class="env-tk">${t3.map((i, j) => `<span class="tk t${j}"><em>${String(i + 1).padStart(2, '0')}</em><span>${T(cap(MB[i].n))}</span></span>`).join('')}</span>
     <span class="env-po"><span class="env-fl"></span><span class="env-tx"><b>${esc(n)}</b><small>${ids.length} tema · ${nP(g)} lutje</small></span><span class="env-go">→</span></span>
   </button>`;
 }
 function ticket(i, openIt) {
   const c = MB[i];
   return `<article class="dtk${openIt ? ' open' : ''}" data-tk="${i}">
-    <button class="dtk-h" data-tkh="${i}" aria-expanded="${openIt ? 'true' : 'false'}"><span class="dtk-no"><small>TEMA</small>${String(i + 1).padStart(2, '0')}</span><span class="dtk-t"><b>${esc(cap(c.n))}</b><small>${c.p.length} ${c.p.length === 1 ? 'lutje' : 'lutje'}</small></span><span class="dtk-ar">⌄</span></button>
+    <button class="dtk-h" data-tkh="${i}" aria-expanded="${openIt ? 'true' : 'false'}"><span class="dtk-no"><small>TEMA</small>${String(i + 1).padStart(2, '0')}</span><span class="dtk-t"><b>${T(cap(c.n))}</b><small>${c.p.length} ${c.p.length === 1 ? 'lutje' : 'lutje'}</small></span><span class="dtk-ar">⌄</span></button>
     <div class="dtk-b">${openIt ? prayers(i) : ''}</div>
   </article>`;
 }
@@ -54,8 +66,8 @@ function prayers(i) {
       <span class="eyebrow">${esc(p.ti)}${guide ? ' · Udhëzim' : ''}</span>
       ${guide ? '' : `<p class="ar" lang="ar" dir="rtl">${esc(p.ar)}</p>`}
       ${p.tr ? `<p class="tr">${esc(p.tr)}</p>` : ''}
-      <p class="sq">${esc(p.sq)}</p>
-      <p class="src"><b>Burimi:</b> ${esc(p.src)}</p>
+      <p class="sq">${T(p.sq)}</p>
+      <p class="src"><b>Burimi:</b> ${T(p.src)}</p>
       <div class="row-actions"><button class="act" data-mbc="${i}.${j}">Kopjo</button><button class="act" data-mbs="${i}.${j}">Shpërndaj</button></div>
     </div>`; }).join('');
 }
