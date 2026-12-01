@@ -1,7 +1,7 @@
 /* Kreu strip look for hoxhas without a profile page yet (tools/make_hoxlook.py) */
 window.HOXLOOK = {
 "arif": {
-"img": "img/profil/arif.webp?v=2",
+"img": "img/profil/arif.webp?v=35174",
 "col": [
 "#479e69",
 "#bc7847",
@@ -9,7 +9,7 @@ window.HOXLOOK = {
 ]
 },
 "bedri": {
-"img": "img/profil/bedri.webp?v=2",
+"img": "img/profil/bedri.webp?v=17563",
 "col": [
 "#bc6054",
 "#5647bc",
@@ -17,7 +17,7 @@ window.HOXLOOK = {
 ]
 },
 "bexhet": {
-"img": "img/profil/bexhet.webp?v=2",
+"img": "img/profil/bexhet.webp?v=17562",
 "col": [
 "#5467bc",
 "#4c9e3c",
@@ -25,7 +25,7 @@ window.HOXLOOK = {
 ]
 },
 "erald": {
-"img": "img/profil/erald.webp?v=2",
+"img": "img/profil/erald.webp?v=17563",
 "col": [
 "#709e47",
 "#bc477c",
@@ -33,7 +33,7 @@ window.HOXLOOK = {
 ]
 },
 "ernes": {
-"img": "img/profil/ernes.webp?v=2",
+"img": "img/profil/ernes.webp?v=17600",
 "col": [
 "#bc54a4",
 "#479fbc",
@@ -41,7 +41,7 @@ window.HOXLOOK = {
 ]
 },
 "ferid": {
-"img": "img/profil/ferid.webp?v=2",
+"img": "img/profil/ferid.webp?v=17564",
 "col": [
 "#54bcb6",
 "#9e9a3c",
@@ -49,7 +49,7 @@ window.HOXLOOK = {
 ]
 },
 "fitim": {
-"img": "img/profil/fitim.webp?v=2",
+"img": "img/profil/fitim.webp?v=17638",
 "col": [
 "#bc9854",
 "#9647bc",
@@ -57,7 +57,7 @@ window.HOXLOOK = {
 ]
 },
 "kujtim": {
-"img": "img/profil/kujtim.webp?v=2",
+"img": "img/profil/kujtim.webp?v=17712",
 "col": [
 "#7a54bc",
 "#3c9e61",
@@ -65,7 +65,7 @@ window.HOXLOOK = {
 ]
 },
 "metush": {
-"img": "img/profil/metush.webp?v=2",
+"img": "img/profil/metush.webp?v=17793",
 "col": [
 "#479e4c",
 "#bc5147",
@@ -73,7 +73,7 @@ window.HOXLOOK = {
 ]
 },
 "mirel": {
-"img": "img/profil/mirel.webp?v=2",
+"img": "img/profil/mirel.webp?v=17566",
 "col": [
 "#bc546c",
 "#475fbc",
@@ -81,7 +81,7 @@ window.HOXLOOK = {
 ]
 },
 "muharem": {
-"img": "img/profil/muharem.webp?v=2",
+"img": "img/profil/muharem.webp?v=18099",
 "col": [
 "#548abc",
 "#6c9e3c",
@@ -89,7 +89,7 @@ window.HOXLOOK = {
 ]
 },
 "remzi": {
-"img": "img/profil/remzi.webp?v=2",
+"img": "img/profil/remzi.webp?v=17873",
 "col": [
 "#8d9e47",
 "#bc47a4",
@@ -97,7 +97,7 @@ window.HOXLOOK = {
 ]
 },
 "selman": {
-"img": "img/profil/selman.webp?v=2",
+"img": "img/profil/selman.webp?v=17568",
 "col": [
 "#b254bc",
 "#47bcb3",
@@ -105,7 +105,7 @@ window.HOXLOOK = {
 ]
 },
 "uvejs": {
-"img": "img/profil/uvejs.webp?v=2",
+"img": "img/profil/uvejs.webp?v=17569",
 "col": [
 "#479e7b",
 "#bc9147",
@@ -113,7 +113,7 @@ window.HOXLOOK = {
 ]
 },
 "vedat": {
-"img": "img/profil/vedat.webp?v=2",
+"img": "img/profil/vedat.webp?v=17570",
 "col": [
 "#bc7554",
 "#6e47bc",
