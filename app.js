@@ -353,8 +353,13 @@ const MBD = (() => { const c = (window.MBUROJA || [])[26]; if (!c) return [];
     const w = /\([^()]*kur (të )?gdhihemi\)/i.test(p.sq) ? 'm' : /\([^()]*kur ngrysemi\)/i.test(p.sq) ? 'e' : /në ditë\)/i.test(p.sq) ? 'd' : 'me';
     const nm = (p.ti.match(/\(([^)]+)\)/) || [])[1];
     // title = the dua's own name when mburoja gives one (Ajetul Kursij…), else the opening words of the Albanian meaning (short, never the whole text)
-    const sq0 = p.sq.replace(/^[(\s]+/, ''), words = sq0.split(/\s+/), short = words.slice(0, 6).join(' ').replace(/[,.;:!?)]+$/, '');
-    return { id: p.id, no: p.ti.replace(/\s*\(.*$/, ''), ti: nm ? nm.replace(/\s*\d+x$/, '') : short + (words.length > 6 ? '…' : ''), ar: p.ar, tr: p.tr, sq: p.sq, src: p.src, x, w };
+    // user 1 Dec: nothing cut in half: title = the dua's name, or its whole Latin text when short, else mburoja's own "Lutja Nr. X";
+    // the card text = complete opening sentences of the Albanian meaning (never cut mid-sentence)
+    const grp = (p.sq.match(/\([^()]*(?:\([^()]*\)[^()]*)*\)/g) || []).map(g => g.slice(1, -1)).sort((a, b) => b.length - a.length)[0] || p.sq;
+    const sents = grp.replace(/^[(\s]+/, '').match(/[^.!?]+[.!?]+\)?|[^.!?]+$/g) || [p.sq]; let lead = '';
+    for (const t of sents) { lead += t; if (lead.length >= 45) break; }
+    const ttl = nm ? nm.replace(/\s*\d+x$/, '') : p.tr.length <= 80 ? p.tr.replace(/[.!\s]+$/, '') : p.ti;
+    return { id: p.id, no: p.ti.replace(/\s*\(.*$/, ''), ti: ttl, lead: (l => l.charAt(0).toUpperCase() + l.slice(1))(lead.trim().replace(/[)\s]+$/, '')), ar: p.ar, tr: p.tr, sq: p.sq, src: p.src, x, w };
   }); })();
 const dItems = m => MBD.filter(x => x.w === 'me' || x.w === m || x.w === 'd');
 const dKey = m => 'dh2-' + today() + '-' + m;
@@ -370,7 +375,7 @@ function dhikr() {
     const n = st[d.id] || 0, left = Math.max(0, d.x - n), done = left === 0;
     return `<article class="dk${done ? ' done' : ''}" data-i="${i}">
       <button class="dk-h" data-dko="${i}"><span class="dk-ic">${dMode === 'm' ? ICON.sun : ICON.moon}</span><span class="dk-no">(${String(i + 1).padStart(2, '0')})</span>
-      <b class="dk-t">${esc(d.ti)}</b><span class="dk-d">${esc(d.no)} · ${esc(d.tr.slice(0, 80))}…</span>
+      <b class="dk-t">${esc(d.ti)}</b><span class="dk-d">${esc(d.lead)}</span>
       <span class="dk-go">${done ? 'U KRYE ✓' : d.x > 1 ? `LEXO · ${d.x} HERË` : 'LEXO'} <i>↗</i></span></button>
       <div class="dk-b">
         <span class="eyebrow">${esc(d.no)}</span>
