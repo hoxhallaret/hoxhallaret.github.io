@@ -303,7 +303,7 @@ function hoxList() {
     const PF = (window.PROFILES || {})[g.k], has = imgs.has(g.k) || !!PF, [h1, h2] = PAL[i % PAL.length], nm = g.n.replace(/^Hoxhë\s+/, '');
     const size = g.c >= 100 ? 'big' : g.c >= 20 ? 'mid' : 'sm';
     const ini = nm.replace(/^(Dr\.|Hfz\.)\s+/, '').split(/\s+/).map(w => w[0]).join('').slice(0, 2);
-    return `<a class="fr ${size}${has ? '' : ' noimg'}${PF ? ' pfx' : ''}" style="--h1:${h1};--h2:${h2}${PF ? ';--pc:' + PF.col[1] : ''}" ${(window.PROFILES || {})[g.k] ? `href="#hoxha-${g.k}"` : `href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"`}>${has ? `<img loading="lazy" src="${PF ? PF.img : 'img/hox/' + g.k + '.webp?v=21'}" alt="${esc(g.n)}">` : `<span class="ini">${esc(ini)}</span>`}<span class="hn"><small>Hoxhë</small><b>${esc(nm)}</b><i>${(window.PROFILES || {})[g.k] ? 'Profili · ' + g.c + ' video' : g.c + ' video ↗'}</i></span></a>`;
+    return `<a class="fr ${size}${has ? '' : ' noimg'}${PF ? ' pfx' : ''}" style="--h1:${h1};--h2:${h2}${PF ? ';--pc:' + PF.col[1] : ''}" ${(window.PROFILES || {})[g.k] ? `href="#hoxha-${g.k}"` : `href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"`}>${has ? `<img loading="lazy" src="${PF ? PF.img : 'img/hox/' + g.k + '.webp?v=22'}" alt="${esc(g.n)}">` : `<span class="ini">${esc(ini)}</span>`}<span class="hn"><small>Hoxhë</small><b>${esc(nm)}</b><i>${(window.PROFILES || {})[g.k] ? 'Profili · ' + g.c + ' video' : g.c + ' video ↗'}</i></span></a>`;
   };
   const half = Math.ceil(gs.length / 2);
   const strip = (list, off, cls) => `<div class="hstrip ${cls}"><div class="hstrip-in">${list.map((g, i) => frame(g, i + off)).join('')}</div></div>`;

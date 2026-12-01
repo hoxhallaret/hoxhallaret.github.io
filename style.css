@@ -875,3 +875,6 @@ html.onb-on,html.onb-on body{overflow:hidden}
 /* Kreu: hoxhallarët me profil — pamja e profilit (bardh e zi HD) mbi ngjyrën e vet me dritë pas */
 .fr.pfx,.fr.pfx.noimg{background:radial-gradient(46% 36% at 50% 36%,rgba(255,240,215,.75),rgba(255,200,140,.25) 50%,transparent 75%),var(--pc,#a8323e)!important}
 .fr.pfx img{height:88%;filter:drop-shadow(0 10px 22px rgba(0,0,0,.5))}
+/* Kreu: fotot pa profil (kryesisht vetëm koka) ngrihen mbi kutinë e emrit, që emri të mos mbulojë gojën/fytyrën */
+.fr:not(.pfx) img{bottom:56px;height:calc(97% - 56px)}
+.fr.big:not(.pfx) img{bottom:64px;height:calc(97% - 64px)}
