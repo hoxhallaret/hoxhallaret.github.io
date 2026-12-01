@@ -196,10 +196,10 @@
 .hdc .row-actions .act{color:#111;background:#e6e3de;border-color:#d3cfc8}
 
 /* ---------- 6+7. Hoxhallarët: one cover-flow carousel, brown glowing frame + light beam, faint hoxhas behind ---------- */
-.pc-hero{background:radial-gradient(95% 75% at 50% 32%,#7d4c22,#2b1607 78%)}
-.pc-hero .pc-pn.l,.pc-hero .pc-pn.r{background:linear-gradient(180deg,#9a6230,#5a3214 55%,#3a1f0a)}
-.pc-hero .pc-pn.m{background:linear-gradient(180deg,#e2a868,#b06e2c 45%,#6e3d14)}
-.pc-hero::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(115deg,transparent 34%,rgba(255,236,205,.2) 45%,transparent 56%)}
+.cf .pc-hero{background:radial-gradient(95% 75% at 50% 32%,#7d4c22,#2b1607 78%)}
+.cf .pc-hero .pc-pn.l,.cf .pc-hero .pc-pn.r{background:linear-gradient(180deg,#9a6230,#5a3214 55%,#3a1f0a)}
+.cf .pc-hero .pc-pn.m{background:linear-gradient(180deg,#e2a868,#b06e2c 45%,#6e3d14)}
+.cf .pc-hero::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(115deg,transparent 34%,rgba(255,236,205,.2) 45%,transparent 56%)}
 .hcar{position:relative;overflow:hidden;border-radius:28px;padding:58px 0 22px;background:radial-gradient(80% 60% at 50% 0%,#3d2611,#130b05 72%);isolation:isolate}
 .cf-bg{position:absolute;inset:-20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));opacity:.07;filter:grayscale(1);pointer-events:none;z-index:-1}
 .cf-bg img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
@@ -299,3 +299,12 @@ b,strong{font-weight:800}
 .ref .chip{font-size:9.5px!important;padding:4px 7px!important}
 @media (max-width:520px){.ref .chip svg{display:none!important}.ref .chip{font-size:9px!important;padding:4px 6px!important}}
 @media (max-width:520px){.hdc .row-actions{flex-wrap:nowrap;gap:6px}.hdc .row-actions .act{font-size:12px;padding:8px 9px;gap:5px}.hdc .row-actions .act svg{width:14px;height:14px}}
+
+/* Kreu film: rows never squeezed (7 rows were shrinking into each other -> sprocket holes over faces) */
+.hero-wall .hw-row{flex-shrink:0}
+
+.mbp .ar,.dk .ar,.mbp .tr,.dk .tr,.mbp .sq,.dk .sq{white-space:pre-line}
+/* light theme: dhikr cards follow the theme (were dark with dark text) */
+.dk{background:var(--surface)}
+.dk .tr{color:#c99a5e;color:color-mix(in srgb,var(--sun) 65%,var(--fg))}
+.dk-head h2 em{color:var(--muted)}

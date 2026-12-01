@@ -348,7 +348,7 @@ function homeCountTile() {
    category "DHIKRI I MËNGJESIT DHE I MBRËMJES"; cards in a numbered grid, each opens to Arabic + Latin + Albanian + source + counter ---------- */
 const NUMW = [[/njëqind herë/i, 100], [/dhjetë herë/i, 10], [/shtatë herë/i, 7], [/katër herë/i, 4], [/(tri|tre) herë/i, 3], [/\b3x\b/i, 3]];
 const MBD = (() => { const c = (window.MBUROJA || [])[26]; if (!c) return [];
-  return c.p.map(p => {
+  return c.p.map(p0 => { const F = (window.MB_FULL || {})[p0.id], p = F ? Object.assign({}, p0, F) : p0;
     const x = (NUMW.find(([re]) => re.test(p.sq) || re.test(p.ti)) || [0, 1])[1];
     const w = /\([^()]*kur (të )?gdhihemi\)/i.test(p.sq) ? 'm' : /\([^()]*kur ngrysemi\)/i.test(p.sq) ? 'e' : /në ditë\)/i.test(p.sq) ? 'd' : 'me';
     const nm = (p.ti.match(/\(([^)]+)\)/) || [])[1];
@@ -371,7 +371,7 @@ function dhikr() {
   $('#dhTitle').textContent = W; $('#dhEcho').textContent = W;
   $('#v-dhikri').classList.toggle('eve', dMode === 'e');
   const items = dItems(dMode), st = dState(dMode);
-  $('#dl').innerHTML = items.map((d, i) => {
+  $('#dl').innerHTML = items.map((d0, i) => { const E = dMode === 'e' && (window.MB_EVE || {})[d0.id], d = E ? Object.assign({}, d0, E, { lead: (E.sq.replace(/^[(\s]+/, '').match(/^[^.!?]+[.!?]/) || [E.sq])[0] }) : d0;
     const n = st[d.id] || 0, left = Math.max(0, d.x - n), done = left === 0;
     return `<article class="dk${done ? ' done' : ''}" data-i="${i}">
       <button class="dk-h" data-dko="${i}"><span class="dk-ic">${dMode === 'm' ? ICON.sun : ICON.moon}</span><span class="dk-no">(${String(i + 1).padStart(2, '0')})</span>
@@ -379,7 +379,7 @@ function dhikr() {
       <span class="dk-go">${done ? 'U KRYE ✓' : d.x > 1 ? `LEXO · ${d.x} HERË` : 'LEXO'} <i>↗</i></span></button>
       <div class="dk-b">
         <span class="eyebrow">${esc(d.no)}</span>
-        <p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p><p class="tr">${esc(d.tr)}</p><p class="sq">${esc(d.sq)}</p>
+        <p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p><p class="tr">${esc(d.tr)}</p><p class="sq">${esc(d.sq.replace(/\s*\((Thuhet katër herë\. )?Kur (të )?ngrysemi, themi:[\s\S]*$/, ''))}</p>
         <p class="src"><b>Burimi:</b> ${esc(d.src)}</p>
         <div class="foot">${d.w === 'd' ? '<span class="chip">Çdo ditë</span>' : '<span></span>'}
         <button class="tap" data-tap="${i}" aria-label="Lexova, mbeten ${left}"><span class="num">${done ? ICON.check.replace('<svg', '<svg width="20" height="20"') : left}</span>${done ? 'U krye' : d.x > 1 ? `Lexova · ${d.x} herë` : 'Lexova'}</button></div>

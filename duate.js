@@ -49,14 +49,15 @@ function ticket(i, openIt) {
 }
 function prayers(i) {
   const c = MB[i];
-  return c.p.map((p, j) => `<div class="mbp">
-      <span class="eyebrow">${esc(p.ti)}</span>
-      <p class="ar" lang="ar" dir="rtl">${esc(p.ar)}</p>
-      <p class="tr">${esc(p.tr)}</p>
+  return c.p.map((p0, j) => { const F = (window.MB_FULL || {})[p0.id], p = F ? Object.assign({}, p0, F) : p0, guide = p.ar.trim() === '(Tekst udhëzimi)';
+    return `<div class="mbp${guide ? ' guide' : ''}">
+      <span class="eyebrow">${esc(p.ti)}${guide ? ' · Udhëzim' : ''}</span>
+      ${guide ? '' : `<p class="ar" lang="ar" dir="rtl">${esc(p.ar)}</p>`}
+      ${p.tr ? `<p class="tr">${esc(p.tr)}</p>` : ''}
       <p class="sq">${esc(p.sq)}</p>
       <p class="src"><b>Burimi:</b> ${esc(p.src)}</p>
       <div class="row-actions"><button class="act" data-mbc="${i}.${j}">Kopjo</button><button class="act" data-mbs="${i}.${j}">Shpërndaj</button></div>
-    </div>`).join('');
+    </div>`; }).join('');
 }
 const credit = '';
 function render() {
@@ -87,7 +88,7 @@ function build() {
     if (h) { const t = h.closest('.dtk'), on = !t.classList.contains('open'), i = +h.dataset.tkh;
       t.classList.toggle('open', on); h.setAttribute('aria-expanded', on); if (on && !t.querySelector('.mbp')) t.querySelector('.dtk-b').innerHTML = prayers(i); return; }
     const c = e.target.closest('[data-mbc]'), s = e.target.closest('[data-mbs]'); if (!c && !s) return;
-    const [i, j] = (c || s).dataset[c ? 'mbc' : 'mbs'].split('.').map(Number), t = text(MB[i], MB[i].p[j]);
+    const [i, j] = (c || s).dataset[c ? 'mbc' : 'mbs'].split('.').map(Number), p0 = MB[i].p[j], F = (window.MB_FULL || {})[p0.id], t = text(MB[i], F ? Object.assign({}, p0, F) : p0);
     if (c || !navigator.share) { try { await navigator.clipboard.writeText(t); toast(c ? 'U kopjua' : 'U kopjua, ngjite ku të duash'); } catch (_) { toast('Kopjimi nuk u lejua'); } }
     else { try { await navigator.share({ text: t }); } catch (_) {} }
   };
