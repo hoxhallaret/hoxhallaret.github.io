@@ -322,3 +322,5 @@ b,strong{font-weight:800}
 .qtext{resize:vertical;min-height:120px;font:300 15px/1.5 var(--body)}
 .qcount{display:block;text-align:right;color:var(--faint);font:600 11px var(--display);margin-top:4px}
 .qnote{color:var(--muted);font:300 12.5px/1.4 var(--body);margin:6px 0 0}
+
+.cf.tagdown .pc-tag{top:auto;bottom:6%;transform:rotate(-3deg)}

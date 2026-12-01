@@ -265,15 +265,15 @@ function heroFilm() {
   // (row 0 shows its frames 1-4 first, row 1 runs backwards and shows its last frame + 0-2, row 2 shows 0-3)
   const all = (window.HOXIMG || []).filter(k => names[k] && k !== 'arif');   // user 29 Nov: Arif Ramadani not in the Kreu strips
   // visible first around the paper (29 Nov): row 0 frames 1-2 (top), row 2 frames 0-2 (bottom)
-  const FRONT = ['bekir', 'sadullah', 'jusuf', 'sabahudin', 'kujtim', 'erald'];
+  const FRONT = ['bekir', 'sadullah', 'jusuf', 'sabahudin', 'kujtim'];   // Erald Krifca removed from the app (user 1 Dec)
   const rest = all.filter(k => !FRONT.includes(k)), take = n => rest.splice(0, n);
-  const rows = [[...take(1), 'bekir', 'sadullah', ...take(7)], [...take(5), 'erald', ...take(4)], ['jusuf', 'sabahudin', 'kujtim', ...take(99)]]
+  const rows = [[...take(1), 'bekir', 'sadullah', ...take(7)], [...take(5), ...take(5)], ['jusuf', 'sabahudin', 'kujtim', ...take(99)]]
     .map(r => r.filter(k => all.includes(k)));
   const frame = k => {
     const PF = (window.PROFILES || {})[k] || (window.HOXLOOK || {})[k];
     if (!PF) return `<span class="hf"><img src="img/hox/${k}.webp?v=21" alt=""><b>${esc(names[k])}</b></span>`;
     const tag = PF.tag || 'Hoxhë ' + names[k], ft = (window.FACETOP || {})[k], down = ft && 0.2 + 0.8 * ft.t < 0.25;
-    return `<span class="hf pfh${down ? ' tagdown' : ''}" style="--p1:${PF.col[0]};--p2:${PF.col[1]};--p3:${PF.col[2]}"><span class="pc-hero"><span class="pc-pn l"></span><span class="pc-pn r"></span><span class="pc-pn m"></span><span class="pc-glow"></span>
+    return `<span class="hf pfh${down ? ' tagdown' : ''}" style="--p1:${PF.col[0]};--p2:${PF.col[1]};--p3:${PF.col[2]}"><span class="pc-hero" data-k="${k}"><span class="pc-pn l"></span><span class="pc-pn r"></span><span class="pc-pn m"></span><span class="pc-glow"></span>
       <img src="${esc(PF.img)}" alt=""><span class="pc-tag torn" style="font-size:${Math.min(8.6, 160 / tag.length).toFixed(2)}cqw">${esc(tag)}</span></span></span>`;
   };
   const ph = $('#paperHox'); if (ph) ph.innerHTML = ['bekir', 'sadullah', 'jusuf'].filter(k => all.includes(k)).map((k, i) => `<img class="p${i}" src="img/hox/${k}.webp?v=21" alt="">`).join('');
@@ -282,6 +282,7 @@ function heroFilm() {
   const all7 = [[rot(rows[2], 4), 3], [rot(rows[1], 3), 4], [rows[0], 0], [rows[1], 1], [rows[2], 2], [rot(rows[0], 5), 5], [rot(rows[2], 2), 6]];
   $('#heroWall').innerHTML = all7.map(([r, i]) => { const html = r.map(frame).join(''); return `<div class="hw-row r${i}"><div class="hw-track">${html}${html}</div></div>`; }).join('');
   $$('#heroWall .torn').forEach((e, i) => torn(e, i + 11));
+  requestAnimationFrame(() => fixTags($('#heroWall')));
 }
 
 /* ---------- home ---------- */
@@ -605,7 +606,7 @@ function hoxCarousel() {
     const PF = P[g.k] || L[g.k], nm = g.n.replace(/^Hoxhë\s+/, ''), tag = (PF && PF.tag) || 'Hoxhë ' + nm, isP = !!P[g.k];
     const href = isP ? `href="#hoxha-${g.k}"` : `href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"`;
     const img = PF ? PF.img : `img/hox/${g.k}.webp?v=22`, ft = (window.FACETOP || {})[g.k], down = ft && 0.2 + 0.8 * ft.t < 0.25 && !(PF && PF.t1);
-    return `<a class="cf${down ? ' tagdown' : ''}" data-cf="${i}" ${href} aria-label="${esc(g.n)}"><span class="cf-fr"><span class="pc-hero brown"><span class="pc-pn l"></span><span class="pc-pn r"></span><span class="pc-pn m"></span><span class="pc-glow"></span>
+    return `<a class="cf${down ? ' tagdown' : ''}" data-cf="${i}" ${href} aria-label="${esc(g.n)}"><span class="cf-fr"><span class="pc-hero brown" data-k="${g.k}"><span class="pc-pn l"></span><span class="pc-pn r"></span><span class="pc-pn m"></span><span class="pc-glow"></span>
       <img loading="lazy" src="${esc(img)}" alt=""><span class="pc-tag torn" style="font-size:${Math.min(8.6, 160 / tag.length).toFixed(2)}cqw">${esc(tag)}</span>${PF && PF.t1 ? `<span class="pc-title"><span class="t1 torn">${esc(PF.t1)}</span><span class="t2">${esc(PF.t2)}</span></span>` : ''}</span></span>
       <span class="cf-cap"><b>${esc(nm)}</b><small>${isP ? 'Profili · ' : ''}${g.c} video ${isP ? '→' : '↗'}</small></span></a>`;
   };
@@ -614,7 +615,7 @@ function hoxCarousel() {
     <div class="cf-stage"><i class="cf-beam" aria-hidden="true"></i><div class="cf-track">${gs.map(card).join('')}</div></div>
     <div class="cf-nav"><button class="cf-btn" data-cfm="-1" aria-label="Para">‹</button><span class="cf-cnt"><b id="cfI">1</b> / ${gs.length}</span><button class="cf-btn" data-cfm="1" aria-label="Pas">›</button></div>
     <div class="hox" style="margin-top:18px">` + extra.map(g => `<a class="hx" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"><span class="av">${g.k === 'quran' || g.k === 'komplet' ? 'ق' : g.k === 'dua' ? 'د' : '+'}</span><span><b>${esc(g.n)}</b><small>${g.c ? g.c + ' video ↗' : 'Lista ↗'}</small></span></a>`).join('') + `</div>`;
-  $$('#hoxCar .torn').forEach((e, i) => torn(e, i + 3));
+  $$('#hoxCar .torn').forEach((e, i) => torn(e, i + 3)); requestAnimationFrame(() => fixTags(el));
   const cards = $$('#hoxCar .cf'), N = cards.length; let cur = 0, pos = 0, timer = 0, drag = null, moved = false;
   const place = () => {
     const w = Math.min(300, el.clientWidth * 0.62);
@@ -641,6 +642,31 @@ function hoxCarousel() {
   addEventListener('resize', place);
   place(); auto();
 }
+
+
+/* user 1 Dec: a name tag must NEVER cover a hoxha's head or face. Measured in the real layout (offsets ignore the strip's
+   rotation/animation): head box from data/facetop.js (h = top of kufi/hair, t..b face, x0..x1 face columns).
+   No title on the card -> tag goes to the bottom; with a title -> the photo is made a little smaller until it is clear. */
+function fixTags(root) {
+  const FT = window.FACETOP || {};
+  (root || document).querySelectorAll('.pc-hero[data-k]').forEach(h => {
+    const k = h.dataset.k, F = FT[k] || FT['hox:' + k], img = h.querySelector('img'), tag = h.querySelector('.pc-tag');
+    if (!F || !img || !tag) return;
+    if (!img.complete || !img.naturalWidth) { img.addEventListener('load', () => fixTags(h.parentNode), { once: true }); return; }
+    const hit = () => { const iw = img.offsetWidth, ih = img.offsetHeight, il = img.offsetLeft, it = img.offsetTop;
+      if (!iw || !ih) return false;
+      const hl = il + F.x0 * iw - 8, hr = il + F.x1 * iw + 8, ht = it + (F.h || F.t) * ih, hb = it + (F.b || F.t + .3) * ih;
+      const tl = tag.offsetLeft, tr = tl + tag.offsetWidth, tt = tag.offsetTop, tb = tt + tag.offsetHeight;
+      return tb > ht + 2 && tt < hb && tr > hl && tl < hr; };
+    if (!hit()) return;
+    const card = h.closest('.hf, .cf, .fr');
+    if (!h.querySelector('.pc-title') && card) { card.classList.add('tagdown'); if (!hit()) return; card.classList.toggle('tagdown', false); }
+    let pct = 100 * img.offsetHeight / h.offsetHeight;
+    while (hit() && pct > 52) { pct -= 4; img.style.height = pct.toFixed(1) + '%'; }
+  });
+}
+window.HX.fixTags = fixTags;
+addEventListener('resize', () => { clearTimeout(fixTags.t); fixTags.t = setTimeout(() => fixTags(), 300); });
 
 /* ---------- router ---------- */
 const VIEWS = ['kreu', 'namazi', 'kibla', 'hadithe', 'kuran', 'mushaf', 'duate', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio', 'hoxha'];
