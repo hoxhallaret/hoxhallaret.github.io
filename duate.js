@@ -1,45 +1,99 @@
-/* Duatë e përditshme: para gjumit, shtëpia, ushqimi, udhëtimi, frika, xhamia… (data/duas.js) */
+/* Lutjet (1 Dec 2026, user rule 2): ALL duas copied verbatim from Mburoja e Muslimanit (mburoja.al, data/mburoja.js),
+   Arabic + Latin + Albanian + source exactly as there, same order. Entrance = envelopes with tickets sticking out,
+   each topic with its own photo + light overlay + the topic word. */
 (() => {
-const { $, esc, toast, store } = window.HX;
-const DU = window.DUAS || [];
-const CATS = [['', 'Të gjitha'], ['gjumi', 'Gjumi dhe nata'], ['shtepia', 'Shtëpia dhe veshja'], ['ushqimi', 'Ushqimi'], ['xhamia', 'Abdesi dhe xhamia'],
-  ['namazi', 'Namazi'], ['udhetimi', 'Udhëtimi'], ['natyra', 'Shiu dhe natyra'], ['agjerimi', 'Agjërimi dhe haxhi'], ['frika', 'Frika dhe brenga'],
-  ['mbrojtja', 'Mbrojtja'], ['shendeti', 'Sëmundja dhe shërimi'], ['vdekja', 'Vdekja dhe fatkeqësia'], ['familja', 'Familja'],
-  ['pendimi', 'Pendimi dhe falja'], ['gjitheperf', 'Lutjet gjithëpërfshirëse'], ['kuran', "Nga Kur'ani"], ['tjera', 'Të tjera']];
-let cat = '', q = '', built = false;
-const arHTML = d => d.qw ? `<p class="ar qar" lang="ar">${window.HX.qcfHTML([d.qw], d.r)}</p>` : `<p class="ar" lang="ar">${esc(d.ar)}</p>`;
-const text = d => `${d.ti}\n\n${d.ar ? d.ar + '\n\n' : ''}${d.sq}\n\n${d.r} · ${d.g}`;
-function card(d, i) {
-  return `<article class="dcard du" data-i="${i}">
-    <span class="eyebrow">${esc(d.ti)}</span>
-    ${arHTML(d)}
-    <p class="sq">${esc(d.sq)}</p>
-    ${d.f ? `<p class="fz">${esc(d.f)}</p>` : ''}
-    <div class="foot"><div class="ref"><span class="chip">${esc(d.r)}</span><span class="chip ok">✓ ${esc(d.g)}</span></div>
-    <div class="row-actions"><button class="act" data-ducopy="${i}">Kopjo</button><button class="act" data-dushare="${i}">Shpërndaj</button></div></div>
+const { $, esc, toast } = window.HX;
+const MB = window.MBUROJA || [];
+// topic envelopes -> mburoja category indexes (every one of the 131 used exactly once; shown in mburoja's order)
+const GR = [
+  ['gjumi', 'Gjumi dhe zgjimi', 'GJUMI', [0, 27, 28, 29]],
+  ['veshja', 'Veshja', 'VESHJA', [1, 2, 3, 4]],
+  ['pastertia', 'Tualeti dhe abdesi', 'ABDESI', [5, 6, 7, 8]],
+  ['shtepia', 'Shtëpia', 'SHTËPIA', [9, 10]],
+  ['xhamia', 'Xhamia dhe ezani', 'XHAMIA', [11, 12, 13, 14]],
+  ['namazi', 'Namazi', 'NAMAZI', [15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 30, 31]],
+  ['mengjesi', 'Dhikri i mëngjesit dhe i mbrëmjes', 'MËNGJESI', [26]],
+  ['brenga', 'Brenga, frika dhe vështirësitë', 'BRENGA', [32, 33, 34, 35, 36, 37, 38, 41, 44, 80, 104, 123, 124]],
+  ['shoqeria', 'Njerëzit dhe sjellja', 'NJERËZIT', [39, 75, 76, 82, 84, 85, 86, 87, 88, 89, 91, 92, 106, 107, 110, 111, 112, 120, 121]],
+  ['gjynahu', 'Kur bëjmë gjynah', 'GJYNAHU', [40, 42, 43, 83, 90, 126, 127]],
+  ['familja', 'Fëmijët, familja dhe martesa', 'FAMILJA', [45, 46, 77, 78, 79]],
+  ['semundja', 'Sëmundja dhe vdekja', 'SËMUNDJA', [47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 81, 122]],
+  ['natyra', 'Shiu, era dhe natyra', 'SHIU', [59, 60, 61, 62, 63, 64, 65, 108, 109]],
+  ['ushqimi', 'Ushqimi dhe agjërimi', 'USHQIMI', [66, 67, 68, 69, 70, 71, 72, 73, 74]],
+  ['udhetimi', 'Udhëtimi', 'UDHËTIMI', [93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103]],
+  ['dhikri', 'Dhikri, salavati dhe istigfari', 'DHIKRI', [105, 128, 129, 130]],
+  ['haxhi', 'Haxhi, umreja dhe kurbani', 'HAXHI', [113, 114, 115, 116, 117, 118, 119, 125]],
+];
+const PAL = { gjumi: '#1f3a6b', veshja: '#7a5a3a', pastertia: '#2f6f7a', shtepia: '#8a4a22', xhamia: '#a8732a', namazi: '#6b3a1d', mengjesi: '#c9701e',
+  brenga: '#2b3f55', shoqeria: '#5a6b2a', gjynahu: '#4a2a2a', familja: '#a0523a', semundja: '#5e5e6e', natyra: '#2f5a6b', ushqimi: '#8a3a1a',
+  udhetimi: '#24406e', dhikri: '#8a6a1a', haxhi: '#2a2a2a' };
+let built = false, open = '', q = '';
+const cap = s => s.charAt(0) + s.slice(1).toLowerCase();
+const nP = g => g[3].reduce((a, i) => a + ((MB[i] && MB[i].p.length) || 0), 0);
+const text = (c, p) => `${c.n}\n\n${p.ar}\n\n${p.tr}\n\n${p.sq}\n\n${p.src}`;
+
+function envelope(g) {
+  const [k, n, w, ids] = g, t3 = ids.slice(0, 3);
+  return `<button class="env" data-env="${k}" style="--ec:${PAL[k]}" aria-label="${esc(n)}">
+    <span class="env-ph"><img loading="lazy" src="img/dua/${k}.webp" alt=""><i class="env-ov"></i><b class="env-w">${esc(w)}</b></span>
+    <span class="env-tk">${t3.map((i, j) => `<span class="tk t${j}"><em>${String(i + 1).padStart(2, '0')}</em><span>${esc(cap(MB[i].n))}</span></span>`).join('')}</span>
+    <span class="env-po"><span class="env-fl"></span><span class="env-tx"><b>${esc(n)}</b><small>${ids.length} tema · ${nP(g)} lutje</small></span><span class="env-go">→</span></span>
+  </button>`;
+}
+function ticket(i, openIt) {
+  const c = MB[i];
+  return `<article class="dtk${openIt ? ' open' : ''}" data-tk="${i}">
+    <button class="dtk-h" data-tkh="${i}" aria-expanded="${openIt ? 'true' : 'false'}"><span class="dtk-no"><small>TEMA</small>${String(i + 1).padStart(2, '0')}</span><span class="dtk-t"><b>${esc(cap(c.n))}</b><small>${c.p.length} ${c.p.length === 1 ? 'lutje' : 'lutje'}</small></span><span class="dtk-ar">⌄</span></button>
+    <div class="dtk-b">${openIt ? prayers(i) : ''}</div>
   </article>`;
 }
+function prayers(i) {
+  const c = MB[i];
+  return c.p.map((p, j) => `<div class="mbp">
+      <span class="eyebrow">${esc(p.ti)}</span>
+      <p class="ar" lang="ar" dir="rtl">${esc(p.ar)}</p>
+      <p class="tr">${esc(p.tr)}</p>
+      <p class="sq">${esc(p.sq)}</p>
+      <p class="src"><b>Burimi:</b> ${esc(p.src)}</p>
+      <div class="row-actions"><button class="act" data-mbc="${i}.${j}">Kopjo</button><button class="act" data-mbs="${i}.${j}">Shpërndaj</button></div>
+    </div>`).join('');
+}
+const credit = '';
 function render() {
-  document.querySelectorAll('[data-ducat]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ducat === cat));
-  const qq = q.trim().toLowerCase();
-  const html = DU.map((d, i) => (!cat || d.c === cat) && (!qq || (d.ti + ' ' + d.sq + ' ' + d.r).toLowerCase().includes(qq)) ? card(d, i) : '').join('');
-  $('#duList').innerHTML = html || '<p class="tkmiss">Nuk u gjet asnjë dua.</p>';
+  const el = $('#duList'), nq = q.trim().toLowerCase();
+  if (nq) {   // search over every topic and dua text
+    const hit = MB.map((c, i) => i).filter(i => (MB[i].n + ' ' + MB[i].p.map(p => p.sq + ' ' + p.tr + ' ' + p.src).join(' ')).toLowerCase().includes(nq));
+    el.innerHTML = `<div class="tk-list">${hit.map(i => ticket(i, false)).join('') || '<p class="tkmiss">Nuk u gjet asnjë lutje.</p>'}</div>` + credit;
+    return;
+  }
+  if (open) {
+    const g = GR.find(x => x[0] === open);
+    if (g[0] === 'mengjesi') { location.hash = '#dhikri'; return; }
+    el.innerHTML = `<div class="env-open" style="--ec:${PAL[g[0]]}"><button class="act env-back" data-envback>← Të gjitha temat</button>
+      <div class="env-ban"><img src="img/dua/${g[0]}.webp" alt=""><i class="env-ov"></i><b class="env-w">${esc(g[2])}</b><span><b>${esc(g[1])}</b><small>${g[3].length} tema · ${nP(g)} lutje</small></span></div>
+      <div class="tk-list">${g[3].map(i => ticket(i, g[3].length === 1)).join('')}</div></div>` + credit;
+    return;
+  }
+  el.innerHTML = `<div class="envs">${GR.slice().sort((a, b) => Math.min(...a[3]) - Math.min(...b[3])).map(envelope).join('')}</div>` + credit;
 }
 function build() {
   built = true;
+  $('#duCats').innerHTML = '';
   $('#duQ').oninput = e => { q = e.target.value; render(); };
-  $('#duCats').innerHTML = CATS.filter(([k]) => !k || DU.some(d => d.c === k)).map(([k, n]) => {
-    const c = k ? DU.filter(d => d.c === k).length : DU.length;
-    return `<button class="fchip" data-ducat="${k}" aria-pressed="false">${n}<small>${c}</small></button>`;
-  }).join('');
-  $('#duCats').onclick = e => { const b = e.target.closest('[data-ducat]'); if (!b) return; cat = b.dataset.ducat; render(); };
   $('#duList').onclick = async e => {
-    const c = e.target.closest('[data-ducopy]'), s = e.target.closest('[data-dushare]');
-    if (c) { const t = text(DU[+c.dataset.ducopy]); try { await navigator.clipboard.writeText(t); toast('U kopjua'); } catch (_) { toast('Kopjimi nuk u lejua'); } }
-    if (s) { const t = text(DU[+s.dataset.dushare]); if (navigator.share) { try { await navigator.share({ text: t }); } catch (_) {} } else { try { await navigator.clipboard.writeText(t); toast('U kopjua, ngjite ku të duash'); } catch (_) {} } }
+    const en = e.target.closest('[data-env]'); if (en) { open = en.dataset.env; render(); $('#v-duate').scrollIntoView({ behavior: 'smooth' }); return; }
+    if (e.target.closest('[data-envback]')) { open = ''; render(); return; }
+    const h = e.target.closest('[data-tkh]');
+    if (h) { const t = h.closest('.dtk'), on = !t.classList.contains('open'), i = +h.dataset.tkh;
+      t.classList.toggle('open', on); h.setAttribute('aria-expanded', on); if (on && !t.querySelector('.mbp')) t.querySelector('.dtk-b').innerHTML = prayers(i); return; }
+    const c = e.target.closest('[data-mbc]'), s = e.target.closest('[data-mbs]'); if (!c && !s) return;
+    const [i, j] = (c || s).dataset[c ? 'mbc' : 'mbs'].split('.').map(Number), t = text(MB[i], MB[i].p[j]);
+    if (c || !navigator.share) { try { await navigator.clipboard.writeText(t); toast(c ? 'U kopjua' : 'U kopjua, ngjite ku të duash'); } catch (_) { toast('Kopjimi nuk u lejua'); } }
+    else { try { await navigator.share({ text: t }); } catch (_) {} }
   };
   render();
 }
 window.HX.duateOpen = () => { if (!built) build(); };
+window.HX.duaCount = () => MB.reduce((a, c) => a + c.p.length, 0);
 if (location.hash === '#duate') window.HX.duateOpen();
 })();

@@ -181,11 +181,14 @@ const aText = a => `${plain(a.t)}\nSurja ${a.s}, ${a.v.includes('-') ? 'ajetet' 
 
 /* ---------- cards ---------- */
 const TOPN = C.TOPN;
-function hadithCard(h, i) {
-  return `<article class="card">
-    <div class="lead">I Dërguari i Allahut ﷺ ${esc(h.in)}</div>
-    <p class="t">${h.t}</p>
-    <div class="ref">${h.src.map(s => `<span class="chip">${ICON.book}${esc(s)}</span>`).join('')}<span class="chip ok">${ICON.check}${esc(h.gr)}</span></div>
+function hadithCard(h, i) {   // 1 Dec 2026, user rule 5: white story card, Islamic photo (Qur'an / mosque, no people), pill + script + big topic, black quote box
+  const tp = TOPN[h.tp] || 'Hadith', ph = `img/hadith/h${String((i * 7) % 13 + 1).padStart(2, '0')}.webp`;
+  return `<article class="card hdc">
+    <div class="hc-ph"><img loading="lazy" src="${ph}" alt=""></div>
+    <div class="hc-mid"><span class="hc-pill"><b>Hadith</b><small>${esc(h.src[0] || '')} · ${esc(h.gr)}</small></span>
+      <span class="hc-tt"><i>Rreth</i><b>${esc(tp)}</b></span></div>
+    <div class="hc-box"><span class="hc-lead">I Dërguari i Allahut ﷺ ${esc(h.in)}</span><p class="t">“${h.t}”</p>
+      <div class="ref">${h.src.map(s => `<span class="chip">${ICON.book}${esc(s)}</span>`).join('')}<span class="chip ok">${ICON.check}${esc(h.gr)}</span></div></div>
     <div class="row-actions"><button class="act" data-copy="h${i}">${ICON.copy}Kopjo</button><button class="act" data-share="h${i}">${ICON.share}Shpërndaj</button><a class="act" href="#studio" data-poster="h${i}">${ICON.img}Bëje foto</a></div>
   </article>`;
 }
@@ -297,7 +300,7 @@ function home() {
     <div class="row-actions"><a class="act" href="#studio" data-poster="a${ai}">${ICON.img}Bëje foto</a><a class="act" href="#kuran">Më shumë ajete →</a></div>`;
   homeDhikrTile(); homeCountTile(); heroFilm(); heroNext();
   $('#homeTopics').innerHTML = V.topics.filter(t => t.c).map(t => `<a class="tp" href="#video-${t.k}">${ticon(t.k)}<b>${esc(t.n)}</b><small>${t.c} video</small></a>`).join('');
-  $('#homeHox').innerHTML = hoxList(); $$('#homeHox .torn').forEach((e, i) => torn(e, i + 3));
+  hoxCarousel();
 }
 function hoxList() {
   const PAL = [['#5c310d', '#2b1605'], ['#1d3b6e', '#0b1730'], ['#6b3b1d', '#2a160a'], ['#4a2a6b', '#1c0f2e'], ['#683b0c', '#2d1a05'], ['#6b1d3b', '#2c0a18']];
@@ -324,7 +327,7 @@ function hoxList() {
     `<div class="hox" style="margin-top:18px">` + extra.map(g => `<a class="hx" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"><span class="av">${g.k === 'quran' || g.k === 'komplet' ? 'ق' : g.k === 'dua' ? 'د' : '+'}</span><span><b>${esc(g.n)}</b><small>${g.c ? g.c + ' video ↗' : 'Lista ↗'}</small></span></a>`).join('') + `</div>`;
 }
 function homeDhikrTile() {
-  const items = dItems(mode), st = dState(mode), done = items.filter((x, i) => (st[i] || 0) >= x.x).length;
+  const items = dItems(mode), st = dState(mode), done = items.filter(x => (st[x.id] || 0) >= x.x).length;
   const pct = items.length ? done / items.length : 0, c = 2 * Math.PI * 26;
   $('#tDhikr').innerHTML = `<span class="eyebrow">${mode === 'm' ? ICON.sun : ICON.moon}Tani</span>
     <h3>${mode === 'm' ? 'Dhikri i mëngjesit' : 'Dhikri i mbrëmjes'}</h3>
@@ -338,82 +341,116 @@ function homeCountTile() {
     <div class="phrases" style="justify-content:flex-start">${PHR.slice(0, 4).map((p, i) => `<a class="fchip" href="#numeruesi" data-ph="${i}">${esc(p.l)}</a>`).join('')}</div>`;
 }
 
-/* ---------- dhikr ---------- */
-const dItems = m => C.D.filter(x => x.w === 'me' || x.w === m || x.w === 'd');
-const dKey = m => 'dh-' + today() + '-' + m;
+/* ---------- dhikr (1 Dec 2026, user rules 2+4): morning/evening adhkar copied verbatim from Mburoja e Muslimanit,
+   category "DHIKRI I MËNGJESIT DHE I MBRËMJES"; cards in a numbered grid, each opens to Arabic + Latin + Albanian + source + counter ---------- */
+const NUMW = [[/njëqind herë/i, 100], [/dhjetë herë/i, 10], [/shtatë herë/i, 7], [/katër herë/i, 4], [/(tri|tre) herë/i, 3], [/\b3x\b/i, 3]];
+const MBD = (() => { const c = (window.MBUROJA || [])[26]; if (!c) return [];
+  return c.p.map(p => {
+    const x = (NUMW.find(([re]) => re.test(p.sq) || re.test(p.ti)) || [0, 1])[1];
+    const w = /\([^()]*kur (të )?gdhihemi\)/i.test(p.sq) ? 'm' : /\([^()]*kur ngrysemi\)/i.test(p.sq) ? 'e' : /në ditë\)/i.test(p.sq) ? 'd' : 'me';
+    const nm = (p.ti.match(/\(([^)]+)\)/) || [])[1];
+    return { id: p.id, no: p.ti.replace(/\s*\(.*$/, ''), ti: nm ? nm.replace(/\s*\d+x$/, '') : p.tr.split(/[,.!]/)[0].slice(0, 46), ar: p.ar, tr: p.tr, sq: p.sq, src: p.src, x, w };
+  }); })();
+const dItems = m => MBD.filter(x => x.w === 'me' || x.w === m || x.w === 'd');
+const dKey = m => 'dh2-' + today() + '-' + m;
 const dState = m => store.get(dKey(m), {});
 let dMode = mode;
 function dhikr() {
   $('#segM').setAttribute('aria-pressed', dMode === 'm'); $('#segE').setAttribute('aria-pressed', dMode === 'e');
-  $('#dhTitle').textContent = dMode === 'm' ? 'Dhikri i mëngjesit' : 'Dhikri i mbrëmjes';
+  const W = dMode === 'm' ? 'MËNGJESIT' : 'MBRËMJES';
+  $('#dhTitle').textContent = W; $('#dhEcho').textContent = W;
+  $('#v-dhikri').classList.toggle('eve', dMode === 'e');
   const items = dItems(dMode), st = dState(dMode);
   $('#dl').innerHTML = items.map((d, i) => {
-    const n = st[i] || 0, left = Math.max(0, d.x - n), done = left === 0;
-    const quran = d.q ? d.q.map(s => `<div class="qsub"><h4>${esc(s.n)}</h4><div class="qcf" style="font-size:clamp(24px,3vw,30px)">${qcfHTML(s.w, s.ref)}</div><p class="sq">${esc(s.sq.join(' '))}</p></div>`).join('') : '';
-    return `<article class="dcard${done ? ' done' : ''}" data-i="${i}">
-      ${d.ti ? `<span class="eyebrow">${esc(d.ti)}</span>` : ''}
-      ${d.ar ? `<p class="ar" lang="ar">${esc(d.ar)}</p>` : ''}
-      ${d.sq ? `<p class="sq">${esc(d.sq)}</p>` : ''}${quran}
-      ${d.f ? `<p class="fz">${esc(d.f)}</p>` : ''}
-      <div class="foot"><div class="ref"><span class="chip">${ICON.book}${esc(d.r)}</span><span class="chip ok">${ICON.check}${esc(d.g)}</span>${d.w === 'd' ? '<span class="chip">Çdo ditë</span>' : ''}</div>
-      <button class="tap" data-tap="${i}" aria-label="Lexova, mbeten ${left}"><span class="num">${done ? ICON.check.replace('<svg', '<svg width="20" height="20"') : left}</span>${done ? 'U krye' : d.x > 1 ? `Lexova · ${d.x} herë` : 'Lexova'}</button></div>
+    const n = st[d.id] || 0, left = Math.max(0, d.x - n), done = left === 0;
+    return `<article class="dk${done ? ' done' : ''}" data-i="${i}">
+      <button class="dk-h" data-dko="${i}"><span class="dk-ic">${dMode === 'm' ? ICON.sun : ICON.moon}</span><span class="dk-no">(${String(i + 1).padStart(2, '0')})</span>
+      <b class="dk-t">${esc(d.ti)}</b><span class="dk-d">${esc(d.sq.replace(/^\(/, '').slice(0, 96))}…</span>
+      <span class="dk-go">${done ? 'U KRYE ✓' : d.x > 1 ? `LEXO · ${d.x} HERË` : 'LEXO'} <i>↗</i></span></button>
+      <div class="dk-b">
+        <span class="eyebrow">${esc(d.no)}</span>
+        <p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p><p class="tr">${esc(d.tr)}</p><p class="sq">${esc(d.sq)}</p>
+        <p class="src"><b>Burimi:</b> ${esc(d.src)}</p>
+        <div class="foot">${d.w === 'd' ? '<span class="chip">Çdo ditë</span>' : '<span></span>'}
+        <button class="tap" data-tap="${i}" aria-label="Lexova, mbeten ${left}"><span class="num">${done ? ICON.check.replace('<svg', '<svg width="20" height="20"') : left}</span>${done ? 'U krye' : d.x > 1 ? `Lexova · ${d.x} herë` : 'Lexova'}</button></div>
+      </div>
     </article>`;
   }).join('');
   dProgress();
 }
 function dProgress() {
-  const items = dItems(dMode), st = dState(dMode), done = items.filter((x, i) => (st[i] || 0) >= x.x).length;
-  $('#dhCount').textContent = `${done} / ${items.length}`; $('#dhBar').style.width = (100 * done / items.length) + '%';
+  const items = dItems(dMode), st = dState(dMode), done = items.filter(x => (st[x.id] || 0) >= x.x).length;
+  $('#dhCount').textContent = `${done} / ${items.length}`; $('#dhBar').style.width = (items.length ? 100 * done / items.length : 0) + '%';
 }
 $('#dl').addEventListener('click', e => {
+  const o = e.target.closest('[data-dko]');
+  if (o) { const c = o.closest('.dk'), on = !c.classList.contains('open'); $$('#dl .dk.open').forEach(x => x.classList.remove('open')); c.classList.toggle('open', on);
+    if (on) setTimeout(() => c.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); return; }
   const b = e.target.closest('[data-tap]'); if (!b) return;
   const i = +b.dataset.tap, d = dItems(dMode)[i], st = dState(dMode);
-  if ((st[i] || 0) >= d.x) return;
-  st[i] = (st[i] || 0) + 1; store.set(dKey(dMode), st);
-  if (navigator.vibrate) navigator.vibrate(st[i] >= d.x ? [20, 40, 30] : 12);
-  const card = b.closest('.dcard'), left = d.x - st[i];
+  if ((st[d.id] || 0) >= d.x) return;
+  st[d.id] = (st[d.id] || 0) + 1; store.set(dKey(dMode), st);
+  if (navigator.vibrate) navigator.vibrate(st[d.id] >= d.x ? [20, 40, 30] : 12);
+  const card = b.closest('.dk'), left = d.x - st[d.id];
   if (left <= 0) { card.classList.add('done'); b.innerHTML = `<span class="num">${ICON.check.replace('<svg', '<svg width="20" height="20"')}</span>U krye`;
-    const nx = card.nextElementSibling; if (nx) setTimeout(() => nx.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250); }
+    card.querySelector('.dk-go').innerHTML = 'U KRYE ✓ <i>↗</i>';
+    const nx = card.nextElementSibling; if (nx && nx.classList.contains('dk')) setTimeout(() => { card.classList.remove('open'); nx.classList.add('open'); nx.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 450); }
   else b.querySelector('.num').textContent = left;
   dProgress(); homeDhikrTile();
 });
 $('#segM').onclick = () => { dMode = 'm'; dhikr(); };
 $('#segE').onclick = () => { dMode = 'e'; dhikr(); };
 $('#dhReset').onclick = () => { store.set(dKey(dMode), {}); dhikr(); homeDhikrTile(); };
+$('#dhGo').onclick = () => { const f = $('#dl .dk:not(.done)') || $('#dl .dk'); if (f) { f.classList.add('open'); f.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
 
-/* ---------- counter ---------- */
+/* ---------- counter (1 Dec 2026, user rule 3): pinned paper notes on a board, one per dhikr word,
+   each shows how many times it was said TODAY; saved on the phone (localStorage), stays after leaving the app ---------- */
 const PHR = [
-  { l: 'Subhanallah', a: 'سُبْحَانَ اللَّهِ' }, { l: 'Elhamdulilah', a: 'الْحَمْدُ لِلَّهِ' }, { l: 'Allahu ekber', a: 'اللَّهُ أَكْبَرُ' },
+  { l: 'Elhamdulilah', a: 'الْحَمْدُ لِلَّهِ' }, { l: 'Subhanallah', a: 'سُبْحَانَ اللَّهِ' }, { l: 'Allahu ekber', a: 'اللَّهُ أَكْبَرُ' },
   { l: 'La ilahe il-lallah', a: 'لَا إِلَهَ إِلَّا اللَّهُ' }, { l: 'Estagfirullah', a: 'أَسْتَغْفِرُ اللَّهَ' },
   { l: 'Subhanallahi ue bihamdihi', a: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ' }, { l: 'Salavat', a: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ' }
 ];
+const PHI = ['<path d="M12 21s-7-4.6-7-10.2A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7 2.8C19 16.4 12 21 12 21z"/>',
+  '<path d="M12 2.5 14.4 8l6 .5-4.6 3.9 1.4 5.9L12 15.2l-5.2 3.1 1.4-5.9L3.6 8.5l6-.5z"/>',
+  '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>',
+  '<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/>',
+  '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>',
+  '<path d="M8 21v-6.5L5.5 10a1.6 1.6 0 0 1 2.7-1.6L10 11V5.5a1.5 1.5 0 0 1 3 0V11l1.8-2.6a1.6 1.6 0 0 1 2.7 1.6L15 14.5V21"/>'];
 let cPh = store.get('cph', 0), cGoal = store.get('cgoal', 33), cN = store.get('cn', 0);
+const cpKey = () => 'cp-' + today();
+const cpGet = () => store.get(cpKey(), {});
 function counter() {
-  $('#phr').innerHTML = PHR.map((p, i) => `<button class="fchip" data-ph="${i}" aria-pressed="${i === cPh}">${esc(p.l)}</button>`).join('');
+  const st = cpGet(), tot = store.get('cnt-' + today(), 0);
+  $('#nbTotal').textContent = tot;
+  $('#phr').innerHTML = PHR.map((p, i) => { const n = st[i] || 0, g = cGoal ? Math.min(1, (n % cGoal || (n ? cGoal : 0)) / cGoal) : 0;
+    return `<button class="note n${i % 2 ? 'b' : 'a'}" data-ph="${i}" style="--r:${[-4, 3, -2, 4, -3, 2, -1][i]}deg" aria-label="${esc(p.l)}: ${n} herë sot">
+      <i class="pin" aria-hidden="true"></i><span class="no">${String(i + 1).padStart(2, '0')}</span>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${PHI[i]}</svg>
+      <b class="w">${esc(p.l)}</b><span class="a" lang="ar">${p.a}</span>
+      <span class="c"><b>${n}</b> herë sot</span>${cGoal ? `<span class="g"><i style="width:${(g * 100).toFixed(0)}%"></i></span>` : ''}
+    </button>`; }).join('');
   $$('[data-goal]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.goal === cGoal));
-  paintDial();
 }
-function paintDial() {
-  $('#dialPh').textContent = PHR[cPh].a; $('#dialN').textContent = cN;
-  $('#dialOf').textContent = cGoal ? `nga ${cGoal}` : PHR[cPh].l;
-  const L = 295.3, p = cGoal ? Math.min(1, cN / cGoal) : (cN % 100) / 100;
-  $('#ringArc').style.strokeDashoffset = L * (1 - p);
-  $('#today').innerHTML = `Sot: <b>${store.get('cnt-' + today(), 0)}</b> herë`;
-}
-function tick() {
-  cN++; store.set('cn', cN); store.set('cnt-' + today(), store.get('cnt-' + today(), 0) + 1);
-  const dial = $('#dial');
-  if (cGoal && cN === cGoal) { navigator.vibrate && navigator.vibrate([40, 60, 40]); dial.classList.remove('pulse'); void dial.offsetWidth; dial.classList.add('pulse'); toast(`${cGoal} herë ${PHR[cPh].l}`); }
+function tick(i) {
+  const st = cpGet(); st[i] = (st[i] || 0) + 1; store.set(cpKey(), st);
+  store.set('cnt-' + today(), store.get('cnt-' + today(), 0) + 1);
+  cPh = i; store.set('cph', i);
+  const n = st[i], note = $(`#phr [data-ph="${i}"]`);
+  if (cGoal && n % cGoal === 0) { navigator.vibrate && navigator.vibrate([40, 60, 40]); toast(`${n} herë ${PHR[i].l}, elhamdulilah`); }
   else navigator.vibrate && navigator.vibrate(10);
-  if (cGoal && cN > cGoal) { cN = 1; store.set('cn', 1); }
-  paintDial();
+  if (note) { note.querySelector('.c b').textContent = n; note.setAttribute('aria-label', `${PHR[i].l}: ${n} herë sot`);
+    const g = note.querySelector('.g i'); if (g) g.style.width = ((n % cGoal || cGoal) / cGoal * 100).toFixed(0) + '%';
+    note.classList.remove('hit'); void note.offsetWidth; note.classList.add('hit'); }
+  $('#nbTotal').textContent = store.get('cnt-' + today(), 0);
 }
-$('#dial').addEventListener('click', tick);
-document.addEventListener('keydown', e => { if (e.code === 'Space' && cur === 'numeruesi' && e.target === document.body) { e.preventDefault(); tick(); } });
-$('#phr').onclick = e => { const b = e.target.closest('[data-ph]'); if (!b) return; cPh = +b.dataset.ph; cN = 0; store.set('cph', cPh); store.set('cn', 0); counter(); };
-$$('[data-goal]').forEach(b => b.onclick = () => { cGoal = +b.dataset.goal; cN = 0; store.set('cgoal', cGoal); store.set('cn', 0); counter(); });
-$('#cReset').onclick = () => { cN = 0; store.set('cn', 0); paintDial(); };
-$('#tCount').addEventListener('click', e => { const b = e.target.closest('[data-ph]'); if (b) { cPh = +b.dataset.ph; store.set('cph', cPh); cN = 0; store.set('cn', 0); } });
+function paintDial() { counter(); }
+$('#phr').onclick = e => { const b = e.target.closest('[data-ph]'); if (b) tick(+b.dataset.ph); };
+document.addEventListener('keydown', e => { if (e.code === 'Space' && cur === 'numeruesi' && e.target === document.body) { e.preventDefault(); tick(cPh); } });
+$$('[data-goal]').forEach(b => b.onclick = () => { cGoal = +b.dataset.goal; store.set('cgoal', cGoal); counter(); });
+let cResetArm = 0;
+$('#cReset').onclick = () => { if (Date.now() - cResetArm > 3000) { cResetArm = Date.now(); toast('Prek prapë "Zero sot" për t’i fshirë numrat e sotëm'); return; } cResetArm = 0; store.set(cpKey(), {}); store.set('cnt-' + today(), 0); counter(); homeCountTile(); };
+$('#tCount').addEventListener('click', e => { const b = e.target.closest('[data-ph]'); if (b) { cPh = +b.dataset.ph; store.set('cph', cPh); } });
 
 /* ---------- videos ---------- */
 const G = Object.fromEntries(V.groups.map(g => [g.k, g]));
@@ -543,6 +580,56 @@ function homeProfiles() {
   $$('#homeProfiles .torn').forEach(torn);
 }
 
+/* ---------- Hoxhallarët: ONE carousel (1 Dec 2026, user rules 6+7). Cover-flow that rolls by itself; the hoxha in the middle
+   gets the brown glowing frame + a light beam from above and is clickable; all hoxhas very faint behind the design ---------- */
+function hoxCarousel() {
+  const el = $('#hoxCar'); if (!el || el.dataset.b) return; el.dataset.b = '1';
+  const imgs = new Set(window.HOXIMG || []), P = window.PROFILES || {}, L = window.HOXLOOK || {};
+  const FIRST = ['bekir', 'sadullah', 'zekerija', 'omer', 'ekrem', 'ahmed', 'jusuf', 'sabahudin', 'kujtim'], ord = k => { const i = FIRST.indexOf(k); return i < 0 ? 99 : i; };
+  const gs = V.groups.filter(g => g.pl && !['quran', 'dua', 'komplet', 'others'].includes(g.k) && (P[g.k] || L[g.k] || imgs.has(g.k)))
+    .sort((a, b) => (ord(a.k) - ord(b.k)) || ((!!P[b.k]) - (!!P[a.k])) || b.c - a.c);
+  const extra = V.groups.filter(g => g.pl && ['quran', 'dua', 'komplet', 'others'].includes(g.k));
+  const card = (g, i) => {
+    const PF = P[g.k] || L[g.k], nm = g.n.replace(/^Hoxhë\s+/, ''), tag = (PF && PF.tag) || 'Hoxhë ' + nm, isP = !!P[g.k];
+    const href = isP ? `href="#hoxha-${g.k}"` : `href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"`;
+    const img = PF ? PF.img : `img/hox/${g.k}.webp?v=22`, ft = (window.FACETOP || {})[g.k], down = ft && 0.2 + 0.8 * ft.t < 0.25 && !(PF && PF.t1);
+    return `<a class="cf${down ? ' tagdown' : ''}" data-cf="${i}" ${href} aria-label="${esc(g.n)}"><span class="cf-fr"><span class="pc-hero brown"><span class="pc-pn l"></span><span class="pc-pn r"></span><span class="pc-pn m"></span><span class="pc-glow"></span>
+      <img loading="lazy" src="${esc(img)}" alt=""><span class="pc-tag torn" style="font-size:${Math.min(8.6, 160 / tag.length).toFixed(2)}cqw">${esc(tag)}</span>${PF && PF.t1 ? `<span class="pc-title"><span class="t1 torn">${esc(PF.t1)}</span><span class="t2">${esc(PF.t2)}</span></span>` : ''}</span></span>
+      <span class="cf-cap"><b>${esc(nm)}</b><small>${isP ? 'Profili · ' : ''}${g.c} video ${isP ? '→' : '↗'}</small></span></a>`;
+  };
+  el.innerHTML = `<div class="cf-bg" aria-hidden="true">${gs.map(g => `<img loading="lazy" src="${esc((P[g.k] || L[g.k] || {}).img || 'img/hox/' + g.k + '.webp?v=22')}" alt="">`).join('')}</div>
+    <span class="cf-echo t" aria-hidden="true">HOXHALLARËT</span><span class="cf-echo b" aria-hidden="true">TANË</span>
+    <div class="cf-stage"><i class="cf-beam" aria-hidden="true"></i><div class="cf-track">${gs.map(card).join('')}</div></div>
+    <div class="cf-nav"><button class="cf-btn" data-cfm="-1" aria-label="Para">‹</button><span class="cf-cnt"><b id="cfI">1</b> / ${gs.length}</span><button class="cf-btn" data-cfm="1" aria-label="Pas">›</button></div>
+    <div class="hox" style="margin-top:18px">` + extra.map(g => `<a class="hx" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"><span class="av">${g.k === 'quran' || g.k === 'komplet' ? 'ق' : g.k === 'dua' ? 'د' : '+'}</span><span><b>${esc(g.n)}</b><small>${g.c ? g.c + ' video ↗' : 'Lista ↗'}</small></span></a>`).join('') + `</div>`;
+  $$('#hoxCar .torn').forEach((e, i) => torn(e, i + 3));
+  const cards = $$('#hoxCar .cf'), N = cards.length; let cur = 0, pos = 0, timer = 0, drag = null, moved = false;
+  const place = () => {
+    const w = Math.min(300, el.clientWidth * 0.62);
+    cards.forEach((c, i) => { let d = (((i - pos) % N) + N) % N; if (d > N / 2) d -= N;
+      const a = Math.abs(d), s = d === 0 ? 1 : Math.max(0.55, 0.82 - (a - 1) * 0.1);
+      c.style.transform = `translateX(${(d * w * 0.62 + Math.sign(d) * Math.min(a, 1) * w * 0.12).toFixed(1)}px) scale(${s.toFixed(3)}) rotateY(${(-Math.sign(d) * Math.min(a, 3) * 14).toFixed(1)}deg)`;
+      c.style.zIndex = 100 - Math.round(a * 10); c.style.opacity = a > 3.2 ? 0 : (1 - a * 0.16).toFixed(2); c.classList.toggle('on', Math.round(d) === 0 && Math.abs(d) < 0.5);
+      c.tabIndex = Math.round(d) === 0 ? 0 : -1; });
+    const ci = $('#cfI'); if (ci) ci.textContent = ((Math.round(pos) % N) + N) % N + 1;
+  };
+  const go = t => { cur = t; el.classList.add('anim'); pos = cur; place(); };
+  const auto = () => { clearInterval(timer); timer = setInterval(() => { if (document.hidden || !el.isConnected || !$('#v-kreu').classList.contains('on')) return; go(cur + 1); }, 2800); };
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-cfm]'); if (b) { e.preventDefault(); go(cur + +b.dataset.cfm); auto(); return; }
+    const c = e.target.closest('.cf'); if (!c) return;
+    if (moved) { e.preventDefault(); return; }
+    if (!c.classList.contains('on')) { e.preventDefault(); let d = +c.dataset.cf - (((cur % N) + N) % N); if (d > N / 2) d -= N; if (d < -N / 2) d += N; go(cur + d); auto(); }
+  });
+  const stage = $('#hoxCar .cf-stage');
+  stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, p: pos }; moved = false; el.classList.remove('anim'); clearInterval(timer); });
+  addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) moved = true; pos = drag.p - dx / (Math.min(300, el.clientWidth * 0.62) * 0.62); place(); });
+  addEventListener('pointerup', () => { if (!drag) return; drag = null; go(Math.round(pos)); auto(); setTimeout(() => { moved = false; }, 50); });
+  stage.addEventListener('mouseenter', () => clearInterval(timer)); stage.addEventListener('mouseleave', auto);
+  addEventListener('resize', place);
+  place(); auto();
+}
+
 /* ---------- router ---------- */
 const VIEWS = ['kreu', 'namazi', 'kibla', 'hadithe', 'kuran', 'mushaf', 'duate', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio', 'hoxha'];
 const built = {};
@@ -559,7 +646,7 @@ function route() {
   $$('.nav a, .tabs a').forEach(a => a.getAttribute('href') === '#' + navH ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (!built[h]) {
     built[h] = 1;
-    if (h === 'kreu') { home(); homeProfiles(); requestAnimationFrame(drawSky); }
+    if (h === 'kreu') { home(); requestAnimationFrame(drawSky); }
     if (h === 'hadithe') listView({ items: C.H, card: hadithCard, listEl: $('#hl'), filterEl: $('#hf'), searchEl: $('#hq') });
     if (h === 'kuran') { listView({ items: C.A, card: ayahCard, listEl: $('#al'), filterEl: $('#af'), searchEl: $('#aq') });
       const g = k => V.groups.find(x => x.k === k);
