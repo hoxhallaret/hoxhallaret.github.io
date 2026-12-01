@@ -666,7 +666,7 @@ function route() {
     if (h === 'dhikri') dhikr();
     if (h === 'numeruesi') counter();
     if (h === 'video') videos();
-    if (h === 'thenie') quotes($('#ql'));
+    if (h === 'thenie') { location.replace('#studio'); return; }
   } else if (h === 'kreu') { homeDhikrTile(); homeCountTile(); heroNext(); }
   else if (h === 'numeruesi') paintDial();
   if (h === 'video' && sub) { if (sub.startsWith('hx-')) { vHx = sub.slice(3); vTp = ''; } else vTp = V.topics.some(t => t.k === sub) ? sub : ''; vShown = 36; videos();

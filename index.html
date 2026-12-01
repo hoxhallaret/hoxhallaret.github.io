@@ -40,14 +40,14 @@ if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.ma
 (function(){var h=document.documentElement,d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';d.appendChild(document.createElement('div'));d.appendChild(document.createElement('div'));h.appendChild(d);if(d.scrollHeight!==1)h.className+=' nofgap';h.removeChild(d)})();</script>
 <link rel="stylesheet" href="style.css?v=75">
 <link rel="stylesheet" href="palettes.css?v=2">
-<link rel="stylesheet" href="rregullat.css?v=15">
+<link rel="stylesheet" href="rregullat.css?v=16">
 </head>
 <body>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#kreu" aria-label="Hoxhallarët Tanë, kreu"><img src="logo.png" alt="Hoxhallarët Tanë" width="140" height="38"></a>
     <nav class="nav" aria-label="Kryesore">
-      <a href="#kreu">Kreu</a><a href="#kibla">Kibla</a><a href="#hadithe">Hadithe</a><a href="#kuran">Kur'an</a><a href="#dhikri">Dhikri</a><a href="#numeruesi">Numëruesi</a><a href="#video">Video</a><a href="#thenie">Thënie</a><a href="#studio">Foto</a>
+      <a href="#kreu">Kreu</a><a href="#kibla">Kibla</a><a href="#hadithe">Hadithe</a><a href="#kuran">Kur'an</a><a href="#dhikri">Dhikri</a><a href="#numeruesi">Numëruesi</a><a href="#video">Video</a><a href="#studio">Foto</a>
     </nav>
     <div class="top-tools">
       <button class="icon-btn" id="btnSearch" aria-label="Kërko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
@@ -96,7 +96,7 @@ if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.ma
         <div class="topics" id="homeTopics"></div>
       </div>
       <div class="sec">
-        <div class="sec-head"><div><h2>Hoxhallarët</h2><p>Rrëshqit ose prit: hoxha në mes hapet me një prekje, me identitetin dhe ligjëratat e tij.</p></div><a class="more" href="#thenie">Thëniet →</a></div>
+        <div class="sec-head"><div><h2>Hoxhallarët</h2><p>Rrëshqit ose prit: hoxha në mes hapet me një prekje, me identitetin dhe ligjëratat e tij.</p></div><a class="more" href="#studio">Bëje foto me thënie →</a></div>
         <div class="hcar" id="hoxCar"></div>
       </div>
     </div>
@@ -268,11 +268,15 @@ if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.ma
 
   <section class="view" id="v-studio">
     <div class="wrap">
-      <div class="page-head"><span class="eyebrow">Foto për rrjete sociale</span><h1>Bëje foto</h1><p>Zgjidh një hadith ose ajet dhe një stil. Fotografia krijohet në telefonin tënd, gati për ta shpërndarë.</p></div>
+      <div class="page-head"><span class="eyebrow">Foto për rrjete sociale</span><h1>Bëje foto</h1><p>Zgjidh një hadith ose ajet, ose shkruaj një thënie të hoxhës që të pëlqeu. Fotografia krijohet në telefonin tënd, gati për ta shpërndarë.</p></div>
       <div class="studio">
         <div class="stage"><canvas id="poster" width="1080" height="1350"></canvas></div>
         <div class="panel">
-          <div><h3>Teksti</h3><select class="pick" id="pick"></select></div>
+          <div class="smode" role="group" aria-label="Lloji"><button class="fchip" data-smode="h" aria-pressed="true">Hadith / Ajet</button><button class="fchip" data-smode="q" aria-pressed="false">Thënie e hoxhës</button></div>
+          <div id="pickBox"><h3>Teksti</h3><select class="pick" id="pick"></select></div>
+          <div id="quoteBox" hidden><h3>Hoxha</h3><select class="pick" id="hoxPick"></select>
+            <h3 style="margin-top:14px">Thënia që të pëlqeu</h3><textarea class="pick qtext" id="qText" maxlength="700" rows="5" placeholder="Shkruaj fjalët e hoxhës, siç i ka thënë…"></textarea>
+            <small class="qcount" id="qCount">0 / 700</small><p class="qnote">Logoja e Hoxhallarëve Tanë del gjithmonë në foto.</p></div>
           <div><h3>Stili</h3><div class="styles" id="styles"></div></div>
           <div><h3>Madhësia</h3><div class="filters" id="sizes"></div></div>
           <div class="hero-cta"><button class="btn btn-sun" id="dl1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Shkarko</button><button class="btn btn-line" id="sh1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Shpërndaj</button><button class="btn btn-line" id="rnd1">Tjetër</button></div>
@@ -314,11 +318,11 @@ if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.ma
 <script src="data/quran/mk/names.js?v=1"></script>
 <script src="data/mburoja.js?v=1"></script>
 <script src="data/mburoja_plus.js?v=1"></script>
-<script src="app.js?v=58"></script>
+<script src="app.js?v=59"></script>
 <script src="i18n.js?v=5"></script>
 <script src="mushaf.js?v=8"></script>
 <script src="duate.js?v=9"></script>
-<script src="studio.js?v=20"></script>
+<script src="studio.js?v=23"></script>
 <script src="data/places.js?v=20"></script>
 <script src="kibla.js?v=20"></script>
 <script src="data/takvim/index.js?v=3"></script>
