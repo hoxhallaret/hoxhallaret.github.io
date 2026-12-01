@@ -921,3 +921,11 @@ html.onb-on,html.onb-on body{overflow:hidden}
 /* shiriti: lartësi fikse (iPhone) + emri poshtë kur fytyra është shumë lart */
 .fr.pfh .pc-hero{aspect-ratio:auto;height:250px}.fr.pfh.mid .pc-hero{height:280px}.fr.pfh.big .pc-hero{height:312px}
 .fr.pfh.tagdown .pc-tag{top:auto;bottom:6%;transform:rotate(-3deg)}
+
+/* Kreu: filmi që lëviz pas kreut = pamja e profilit */
+.hw-row .hf.pfh{background:#6d6d6d!important}
+.hw-row .hf.pfh .pc-hero{position:absolute;inset:0;aspect-ratio:auto;height:auto}
+.hw-row .hf.pfh .pc-hero img{z-index:2;bottom:0;height:80%;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.hw-row .hf.pfh .pc-tag{max-width:92%;white-space:nowrap;line-height:1;padding:3px 6px 4px}
+.hw-row .hf.pfh.tagdown .pc-tag{top:auto;bottom:6%;transform:rotate(-3deg)}
+.hero .hw-row .hf.pfh .pc-hero img{filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}

@@ -105,7 +105,7 @@ window.HOXLOOK = {
 ]
 },
 "uvejs": {
-"img": "img/profil/uvejs.webp?v=17569",
+"img": "img/profil/uvejs.webp?v=37103",
 "col": [
 "#479e7b",
 "#bc9147",

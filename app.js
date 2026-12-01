@@ -266,9 +266,16 @@ function heroFilm() {
   const rest = all.filter(k => !FRONT.includes(k)), take = n => rest.splice(0, n);
   const rows = [[...take(1), 'bekir', 'sadullah', ...take(7)], [...take(5), 'erald', ...take(4)], ['jusuf', 'sabahudin', 'kujtim', ...take(99)]]
     .map(r => r.filter(k => all.includes(k)));
-  const frame = k => `<span class="hf"><img src="img/hox/${k}.webp?v=21" alt=""><b>${esc(names[k])}</b></span>`;
+  const frame = k => {
+    const PF = (window.PROFILES || {})[k] || (window.HOXLOOK || {})[k];
+    if (!PF) return `<span class="hf"><img src="img/hox/${k}.webp?v=21" alt=""><b>${esc(names[k])}</b></span>`;
+    const tag = PF.tag || 'Hoxhë ' + names[k], ft = (window.FACETOP || {})[k], down = ft && 0.2 + 0.8 * ft.t < 0.25;
+    return `<span class="hf pfh${down ? ' tagdown' : ''}" style="--p1:${PF.col[0]};--p2:${PF.col[1]};--p3:${PF.col[2]}"><span class="pc-hero"><span class="pc-pn l"></span><span class="pc-pn r"></span><span class="pc-pn m"></span><span class="pc-glow"></span>
+      <img src="${esc(PF.img)}" alt=""><span class="pc-tag torn" style="font-size:${Math.min(8.6, 160 / tag.length).toFixed(2)}cqw">${esc(tag)}</span></span></span>`;
+  };
   const ph = $('#paperHox'); if (ph) ph.innerHTML = ['bekir', 'sadullah', 'jusuf'].filter(k => all.includes(k)).map((k, i) => `<img class="p${i}" src="img/hox/${k}.webp?v=21" alt="">`).join('');
   $('#heroWall').innerHTML = rows.map((r, i) => { const html = r.map(frame).join(''); return `<div class="hw-row r${i}"><div class="hw-track">${html}${html}</div></div>`; }).join('');
+  $$('#heroWall .torn').forEach((e, i) => torn(e, i + 11));
 }
 
 /* ---------- home ---------- */
