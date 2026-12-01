@@ -260,3 +260,8 @@ b,strong{font-weight:800}
 .kb .key.big .k-pop{width:62px;height:62px;top:-40px;right:-14px}
 .kb .key.big .k-pop svg{width:34px;height:34px}
 .kb-t{margin-bottom:20px}
+/* Kreu film fills the whole hero (user 1 Dec) */
+.hw-row.r3 .hw-track{animation-duration:120s;animation-direction:reverse}
+.hw-row.r4 .hw-track{animation-duration:95s}
+.hw-row.r5 .hw-track{animation-duration:105s;animation-direction:reverse}
+.hw-row.r6 .hw-track{animation-duration:115s}

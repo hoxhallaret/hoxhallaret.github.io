@@ -277,7 +277,10 @@ function heroFilm() {
       <img src="${esc(PF.img)}" alt=""><span class="pc-tag torn" style="font-size:${Math.min(8.6, 160 / tag.length).toFixed(2)}cqw">${esc(tag)}</span></span></span>`;
   };
   const ph = $('#paperHox'); if (ph) ph.innerHTML = ['bekir', 'sadullah', 'jusuf'].filter(k => all.includes(k)).map((k, i) => `<img class="p${i}" src="img/hox/${k}.webp?v=21" alt="">`).join('');
-  $('#heroWall').innerHTML = rows.map((r, i) => { const html = r.map(frame).join(''); return `<div class="hw-row r${i}"><div class="hw-track">${html}${html}</div></div>`; }).join('');
+  // user 1 Dec: the film must fill the whole Kreu (no empty orange under it) -> 2 extra rows above and below, same hoxhas shifted
+  const rot = (r, k) => r.length ? r.slice(k % r.length).concat(r.slice(0, k % r.length)) : r;
+  const all7 = [[rot(rows[2], 4), 3], [rot(rows[1], 3), 4], [rows[0], 0], [rows[1], 1], [rows[2], 2], [rot(rows[0], 5), 5], [rot(rows[2], 2), 6]];
+  $('#heroWall').innerHTML = all7.map(([r, i]) => { const html = r.map(frame).join(''); return `<div class="hw-row r${i}"><div class="hw-track">${html}${html}</div></div>`; }).join('');
   $$('#heroWall .torn').forEach((e, i) => torn(e, i + 11));
 }
 
