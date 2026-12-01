@@ -196,5 +196,147 @@ window.PROFILES = {
       { h: 'Identiteti', p: ['Hoxhë Agim Bekiri, me prejardhje nga Maqedonia, ka kryer fakultetin në Universitetin Islamik të Medinës, në degën e Hadithit, dhe i vazhdon studimet e larta në Universitetin “Jinan” në Tripoli të Libanit.',
         'Njihet për përkthime librash dhe artikuj në gjuhën shqipe.'] }
     ]
+  },
+  kujtim: {
+    name: 'Dr. Kujtim Ameti', tag: 'Hoxhë Dr. Kujtim Ameti', t1: 'Imam në xhaminë', t2: 'Namazjar, Dibër.',
+    sub: 'Imam i xhamisë Namazjar në Dibër.',
+    img: 'img/profil/kujtim.webp?v=17712', col: ['#7a54bc', '#3c9e61', '#bc564b'],
+    facts: [['Prej', 'Dibra'], ['Shërben', 'Imam i xhamisë Namazjar'], ['Hutbet', 'Xhamia Namazjar, Dibër'], ['Mysafir', 'Hamburg, Linc, Spreitenbach, Nju Jork']],
+    sec: [
+      { h: 'Identiteti', p: ['Hoxhë Dr. Kujtim Ameti është imam i xhamisë Namazjar në Dibër, ku mban hutbet e xhumasë, derset dhe ligjëratat.',
+        'Si ligjërues mysafir ka mbajtur ligjërata dhe tribuna në xhamitë e bashkatdhetarëve: në xhaminë “Mërgimtari” në Hamburg, në xhaminë “Bujaria” në Linc, në xhaminë “Oaza” në Spreitenbach dhe në Staten Island të Nju Jorkut.'] }
+    ]
+  },
+  metush: {
+    name: 'Metush Memedi', tag: 'Hoxhë Metush Memedi', t1: 'Hatib i xhamisë', t2: '“Uhud”, Shkup.',
+    sub: 'Hoxhë nga Shkupi, hatib i xhamisë “Uhud” në Dizhon.',
+    img: 'img/profil/metush.webp?v=17793', col: ['#479e4c', '#bc5147', '#4b61bc'],
+    facts: [['Prej', 'Shkupi'], ['Hutbet', 'Xhamia “Uhud”, Dizhon'], ['Ligjëron', 'Audionur, Portali Fjala, RTV Pendimi'], ['Redaktor', 'Komenti i 40 haditheve të Neveviut']],
+    sec: [
+      { h: 'Identiteti', p: ['Hoxhë Metush Memedi është nga Shkupi dhe shërben si hatib i xhamisë “Uhud” në lagjen Dizhon të Shkupit, ku mban hutbet e xhumasë dhe ligjëratat.',
+        'Hutbet dhe derset e tij publikohen te Audionuri, Portali Fjala dhe RTV Pendimi. Ka ligjëruar edhe si mysafir në Kehl, Strasburg dhe Bruksel.',
+        'Është redaktor i përkthimit shqip të komentit të shejh Uthejminit për dyzet hadithet e Neveviut.'] }
+    ]
+  },
+  ferid: {
+    name: 'Ferid Selimi', tag: 'Hoxhë Ferid Selimi', t1: 'Hatib i xhamisë', t2: '“Bedër”, Butel.',
+    sub: 'Hatib i xhamisë “Bedër” në Butel, Shkup.',
+    img: 'img/profil/ferid.webp?v=17564', col: ['#54bcb6', '#9e9a3c', '#984bbc'],
+    facts: [['Shërben', 'Hatib i xhamisë “Bedër”, Butel'], ['Myftinia', 'Anëtar i Këshillit (2017–2021)'], ['Ligjëron', 'Bedër, Hasanbeg, Audionur'], ['Mysafir', 'Emsdetten, Gjermani']],
+    sec: [
+      { h: 'Identiteti', p: ['Hoxhë Ferid Selimi është hatib i xhamisë “Bedër” në Butel të Shkupit, ku mban hutbet e xhumasë, të bajrameve dhe tribunat fetare.',
+        'Ka qenë anëtar i Këshillit të Myftinisë së Shkupit në mandatin 2017–2021. Ligjëron edhe në netët e Ramazanit të Myftinisë, si në xhaminë Qëndrore në Hasanbeg, ndërsa ligjëratat e tij publikohen te Audionuri, Portali Fjala dhe RTV Pendimi.'] }
+    ]
+  },
+  fitim: {
+    name: 'Fitim Gërguri', tag: 'Hoxhë Fitim Gërguri', t1: 'Ligjërues', t2: 'nga Kosova.',
+    sub: 'Ligjërues nga Kosova, me derse në Fushë Kosovë.',
+    img: 'img/profil/fitim.webp?v=17638', col: ['#bc9854', '#9647bc', '#3f9e64'],
+    facts: [['Prej', 'Kosova'], ['Derset', 'Çdo të martë pas jacisë'], ['Xhamia', 'Xhamia e re, Fushë Kosovë'], ['Ligjëron', 'Kanali i tij, PeaceTV, Audionur']],
+    sec: [
+      { h: 'Identiteti', p: ['Hoxhë Fitim Gërguri është ligjërues nga Kosova. Derset e tij mbahen çdo të martë pas namazit të jacisë në Xhaminë e re në Fushë Kosovë.',
+        'Hutbet dhe ligjëratat i publikon në kanalin e tij zyrtar, ndërsa ligjëron edhe në PeaceTV dhe Audionur. Si mysafir ka ligjëruar në xhaminë “Bashkimi” në Kehl të Gjermanisë.'] }
+    ]
+  },
+  muharem: {
+    name: 'Muharem Ismaili', tag: 'Hoxhë Muharem Ismaili', t1: 'Hatib i xhamisë', t2: '“Isa Beu”, Shkup.',
+    sub: 'Hatib i xhamisë “Isa Beu” në Shkup.',
+    img: 'img/profil/muharem.webp?v=18099', col: ['#548abc', '#6c9e3c', '#bc4ba3'],
+    facts: [['Shërben', 'Hatib i xhamisë “Isa Beu”'], ['Studimet', 'Medinë'], ['Hutbet', 'Xhamia “Isa Beu”, Shkup'], ['Ligjëron', '“Isa Beu” dhe Audionur']],
+    sec: [
+      { h: 'Identiteti', p: ['Hoxhë Muharem Ismaili është hatib i xhamisë “Isa Beu” në Shkup, ku prej vitesh mban hutbet e xhumasë, ligjëratat dhe fal namazin e natës në Ramazan.',
+        'Ka studiuar në Medine. Hutbet dhe ligjëratat e tij publikohen edhe në kanalet e Audionurit.'] }
+    ]
+  },
+  mirel: {
+    name: 'Mirel Mazelli', tag: 'Hoxhë Mirel Mazelli', t1: 'Imam i xhamisë', t2: '“Ebu Bekër”, Pogradec.',
+    sub: 'Imam i xhamisë “Ebu Bekër” në Pogradec.',
+    img: 'img/profil/mirel.webp?v=17566', col: ['#bc546c', '#475fbc', '#6d9e3f'],
+    facts: [['Prej', 'Pogradeci'], ['Shërben', 'Imam i xhamisë “Ebu Bekër”'], ['Hutbet', 'Xhamia “Ebu Bekër”, Pogradec'], ['Ligjëron', 'Pogradec, televizion dhe online']],
+    sec: [
+      { h: 'Identiteti', p: ['Hoxhë Mirel Mazelli është imam i xhamisë “Ebu Bekër” në Pogradec, ku mban hutbet dhe ligjëratat.',
+        'Ligjëron edhe në emisione televizive dhe online. Në vitin 2024 u veçua në Pogradec për paketat e ndihmës për familjet në nevojë dhe për programet edukative me të rinjtë.'] }
+    ]
+  },
+  remzi: {
+    name: 'Remzi Isaku', tag: 'Hoxhë Remzi Isaku', t1: 'Imam nga', t2: 'Saraji i Shkupit.',
+    sub: 'Imam dhe ligjërues nga Saraji i Shkupit.',
+    img: 'img/profil/remzi.webp?v=17873', col: ['#8d9e47', '#bc47a4', '#4bbcb4'],
+    facts: [['Prej', 'Saraj, Shkup'], ['Studimet', 'Jashtë vendit'], ['Hutbet', 'Xhamitë e Shkupit'], ['Ligjëron', 'Audionur, Portali Fjala, PeaceTV']],
+    sec: [
+      { h: 'Identiteti', p: ['Hoxhë Remzi Isaku është imam nga fshati Saraj i Shkupit, i shkolluar jashtë vendit.',
+        'Ka mbajtur hutbe dhe ka falur namazin e natës në Ramazan në xhamitë e Shkupit, si në xhaminë “Isa Beu” dhe në xhaminë e Fetah Efendisë, si edhe në xhaminë “Hixhri” në Kondovë. Ligjëratat e tij publikohen te Audionuri, Portali Fjala dhe PeaceTV.',
+        'Vajza e tij, Sara, u bë hafize në vitin 2021 te Myftinia e Shkupit; hafiz është edhe djali i tij.'] }
+    ]
+  },
+  selman: {
+    name: 'Selman Kopaçi', tag: 'Hoxhë Selman Kopaçi', t1: 'Ligjërues i', t2: 'texhvidit dhe tefsirit.',
+    sub: 'Ligjërues i texhvidit dhe i tefsirit.',
+    img: 'img/profil/selman.webp?v=17568', col: ['#b254bc', '#47bcb3', '#bc934b'],
+    facts: [['Hutbe', 'Fitër Bajrami, Prrenjas (2024)'], ['Kanali', '“Thirrja në Fenë Islame”'], ['Mëson', 'Texhvid (nga 2021)'], ['Ligjëron', 'RTV Ahireti, Kandili, RTV ElKalem']],
+    sec: [
+      { h: 'Identiteti', p: ['Hoxhë Selman Kopaçi ligjëron kryesisht online. Në kanalin e tij “Thirrja në Fenë Islame” ka një seri mësimesh të texhvidit (nga viti 2021), ndërsa në RTV Ahireti mban ligjërata dhe tefsir të sureve të Kur’anit.',
+        'Ligjëratat e tij janë transmetuar edhe nga Kandili dhe RTV ElKalem. Hutben e Fitër Bajramit të vitit 2024 e mbajti në Prrenjas.'] }
+    ]
+  },
+  uvejs: {
+    name: 'Uvejs Ramadani', tag: 'Hoxhë Uvejs Ramadani', t1: 'Hafiz, studioi', t2: 'në Medine.',
+    sub: 'Hafiz i Kur’anit nga Maqedonia e Veriut, studioi në Medine.',
+    img: 'img/profil/uvejs.webp?v=37103', col: ['#479e7b', '#bc9147', '#724bbc'],
+    facts: [['Prej', 'Maqedonia e Veriut'], ['Studimet', 'Medinë'], ['Hutbet', 'Audionur; xhamia Al-Albani, Belgjikë'], ['Ligjëron', 'Audionur, podkasti “Merr Frymë”']],
+    sec: [
+      { h: 'Identiteti', p: ['Hoxhë Uvejs Ramadani, nga Maqedonia e Veriut, është hafiz i Kur’anit dhe ka studiuar në Medine.',
+        'Hutbet e tij publikohen te Audionuri; në qershor të vitit 2026 mbajti hutben e xhumasë në xhaminë “Al-Albani” në Belgjikë. Në Ramazanin e vitit 2026 përgatiti me Audionurin serinë e përditshme “Udhëtimi i madh drejt Allahut”.'] }
+    ]
+  },
+  arif: {
+    name: 'Arif Ramadani', tag: 'Hoxhë Arif Ramadani', t1: 'Imam në Oktisi,', t2: 'Strugë.',
+    sub: 'Imam i xhamisë së poshtme në Oktisi të Strugës.',
+    img: 'img/profil/arif.webp?v=35174', col: ['#479e69', '#bc7847', '#5b4bbc'],
+    facts: [['Shërben', 'Imam i xhamisë së poshtme, Oktisi'], ['Hutbet', 'Oktisi, Strugë'], ['Ligjëron', 'Në gjuhën maqedonase'], ['Mërgata', 'Rorschach, Zvicër']],
+    sec: [
+      { h: 'Identiteti', p: ['Hoxhë Arif Ramadani është imam i xhamisë së poshtme në Oktisi të Strugës, ku mban hutbet dhe ligjëratat.',
+        'Ligjëron kryesisht në gjuhën maqedonase: në Oktisi, në televizion dhe në rrjetet sociale, ku në Ramazanin e vitit 2026 mbante çdo ditë ligjërata para iftarit. Ka ligjëruar edhe te bashkatdhetarët e Oktisit në Rorschach të Zvicrës.'] }
+    ]
+  },
+  bedri: {
+    name: 'Bedri Lika', tag: 'Hoxhë Bedri Lika', t1: 'Hatib në xhaminë', t2: 'e Butelit, Shkup.',
+    sub: 'Hoxhë nga Shkupi, hatib në xhaminë e Butelit.',
+    img: 'img/profil/bedri.webp?v=17563', col: ['#bc6054', '#5647bc', '#4d9e3f'],
+    facts: [['Prej', 'Shkupi'], ['Hutbet', 'Xhamia e Butelit (Butel 2)'], ['Më parë', 'Hatib i xhamisë Fetah Efendi'], ['Ligjëron', 'Myftinia e Shkupit, kanalet e xhamive']],
+    sec: [
+      { h: 'Identiteti', p: ['Hoxhë Bedri Lika është nga Shkupi dhe shërben si hatib në xhaminë e Butelit (Butel 2), ku mban hutbet e xhumasë.',
+        'Më parë ishte hatib i xhamisë së Fetah Efendisë në Shkup, ku mbajti seri ligjëratash si “Ta njohim teuhidin”. Për Myftininë e Shkupit ka përgatitur serinë “Një ajet, një koment”.'] }
+    ]
+  },
+  bexhet: {
+    name: 'Bexhet Dernjani', tag: 'Hoxhë Bexhet Dernjani', t1: 'Hatib i xhamisë', t2: '“Haxhi Muhjidin”.',
+    sub: 'Hatib i xhamisë “Haxhi Muhjidin” (Serovë), Shkup.',
+    img: 'img/profil/bexhet.webp?v=17562', col: ['#5467bc', '#4c9e3c', '#bc4b7d'],
+    facts: [['Shërben', 'Hatib i xhamisë “Haxhi Muhjidin”'], ['Vendi', 'Serovë, Myftinia e Shkupit'], ['Ligjëron', 'Tefsir, Rijadus-Salihin, Sira'], ['Emisioni', '“Fanari”']],
+    sec: [
+      { h: 'Identiteti', p: ['Hoxhë Bexhet Dernjani është hatib i xhamisë “Haxhi Muhjidin” në Serovë, në Myftininë e Shkupit, ku mban hutbet e xhumasë dhe të bajrameve.',
+        'Në xhami mban tefsir në netët e Ramazanit dhe seri ligjëratash nga “Rijadus-Salihin” dhe Sireti i Pejgamberit ﷺ. Është paraqitur edhe në emisionin “Fanari”.'] }
+    ]
+  },
+  ernes: {
+    name: 'Ernes Goga', tag: 'Hoxhë Ernes Goga', t1: 'Imam dhe ligjërues', t2: 'në Pejë.',
+    sub: 'Imam dhe ligjërues në xhaminë Kurshunli, Pejë.',
+    img: 'img/profil/ernes.webp?v=17600', col: ['#bc54a4', '#479fbc', '#9e9b3f'],
+    facts: [['Prej', 'Peja'], ['Hutbet', 'Xhamia Kurshunli, Pejë'], ['Ligjëron', 'Xhamia Kurshunli'], ['Seritë', 'Jeta e Aliut, Osmanit, Omerit; texhvid']],
+    sec: [
+      { h: 'Identiteti', p: ['Hoxhë Ernes Goga është nga Peja dhe është imam e ligjërues në xhaminë Kurshunli në Pejë, ku mban hutbet dhe ligjëratat.',
+        'Në kanalin e tij ka seri ligjëratash për jetën e Aliut, Osmanit dhe Omerit, radijallahu anhum, si dhe mësime të texhvidit.'] }
+    ]
+  },
+  vedat: {
+    name: 'Vedat Skenderi', tag: 'Hoxhë Vedat Skenderi', t1: 'Autor i librit', t2: '“Fikhu hanefi”.',
+    sub: 'Hatib dhe ligjërues, autor i librit “Fikhu hanefi”.',
+    img: 'img/profil/vedat.webp?v=17570', col: ['#bc7554', '#6e47bc', '#3f9e44'],
+    facts: [['Hutbet', 'Xhamia “Kasim Beu”, Shkup'], ['Libri', '“Fikhu hanefi” (2024)'], ['Ligjëron', 'ALBISLAM, 7DOBI+, kanali i tij'], ['Seritë', '“Besimi në Ahiret”, “Virtytet e zemrës”']],
+    sec: [
+      { h: 'Identiteti', p: ['Hoxhë Vedat Skenderi ka mbajtur hutbe në xhaminë “Kasim Beu” në Shkup. Ligjërues i serive “Besimi në Ahiret” (ALBISLAM), për pejgamberët (7DOBI+) dhe “Virtytet e zemrës” në kanalin e tij.',
+        'Është autor i librit “Fikhu hanefi – Në formën e pyetjeve dhe përgjigjeve” (2024).'] }
+    ]
   }
 };
