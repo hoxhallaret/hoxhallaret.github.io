@@ -2,7 +2,7 @@
    img: B&W HD cut-out from tools/hoxha_profile_assets.py; col: three panel colours (own colours per hoxha, like his thumbnails). */
 window.PROFILES = {
   bekir: {
-    name: 'Bekir Halimi', tag: 'Bekir Halimi', t1: 'Teolog, autor', t2: 'dhe përkthyes.',
+    name: 'Bekir Halimi', tag: 'Hoxhë Bekir Halimi', t1: 'Teolog, autor', t2: 'dhe përkthyes.',
     sub: 'Teolog, autor, përkthyes, botues dhe veprimtar shqiptar.',
     img: 'img/profil/bekir.webp?v=3', col: ['#1f4f8f', '#d2512b', '#d9a63a'],
     facts: [['Lindi', '15 dhjetor 1971, Shkup'], ['Shkollimi', 'Medreseja “Isa Beu”, Shkup'],
@@ -29,7 +29,7 @@ window.PROFILES = {
     ]
   },
   sabahudin: {
-    name: 'Sabahudin Zeqiri', tag: 'Sabahudin Zeqiri', t1: 'Fakulteti i Hadithit,', t2: 'Medinë.',
+    name: 'Sabahudin Zeqiri', tag: 'Hoxhë Sabahudin Zeqiri', t1: 'Fakulteti i Hadithit,', t2: 'Medinë.',
     sub: 'Nga Ohri. Studimet islame në Universitetin Islamik të Medinës.',
     img: 'img/profil/sabahudin.webp?v=1', col: ['#7a2d4f', '#167a7a', '#d9653b'],
     facts: [['Lindi', '6 mars 1994, Ohër'], ['Jeton', 'Ohër'], ['Studimet', 'Universiteti Islamik i Medinës'], ['Fakulteti', 'Fakulteti i Hadithit']],
@@ -39,7 +39,7 @@ window.PROFILES = {
     ]
   },
   omer: {
-    name: 'Omer Bajrami', tag: 'Omer Bajrami', t1: 'Hafiz i Kur’anit,', t2: 'nga Saraji.',
+    name: 'Omer Bajrami', tag: 'Hoxhë Omer Bajrami', t1: 'Hafiz i Kur’anit,', t2: 'nga Saraji.',
     sub: 'Hoxhë shqiptar nga Saraji i Shkupit.',
     img: 'img/profil/omer.webp?v=1', col: ['#1d7f6a', '#5b3c88', '#d98c3a'],
     facts: [['Lindi', '1985, Saraj (Shkup)'], ['Hifzi', '1995–1997, te hoxhë Mahmud Asllani'], ['Medreseja', '“Alaudin”, Prishtinë (1999–2003)'], ['Studimet', 'Kajro, Egjipt (2009)']],
@@ -55,7 +55,7 @@ window.PROFILES = {
     ]
   },
   ekrem: {
-    name: 'Ekrem Avdiu', tag: 'Ekrem Avdiu', t1: 'Hafëz i Kuranit,', t2: 'imam në Mitrovicë.',
+    name: 'Ekrem Avdiu', tag: 'Hoxhë Ekrem Avdiu', t1: 'Hafëz i Kuranit,', t2: 'imam në Mitrovicë.',
     sub: 'Imam dhe ligjërues në Mitrovicë.',
     img: 'img/profil/ekrem.webp?v=1', col: ['#8a3324', '#2e5c8a', '#c9a227'],
     facts: [['Lindi', '18 korrik 1971, Mitrovicë'], ['Medreseja', '“Alaudin”, Prishtinë (4 vite në 3)'], ['Studimet', 'Universiteti i Medinës (1997)'], ['Shërben', 'Imam në xhaminë e lagjes “Tavnik”']],
@@ -68,7 +68,7 @@ window.PROFILES = {
     ]
   },
   sadullah: {
-    name: 'Sadullah Bajrami', tag: 'Sadullah Bajrami', t1: 'Studiues', t2: 'i hadithit.',
+    name: 'Sadullah Bajrami', tag: 'Hoxhë Sadullah Bajrami', t1: 'Studiues', t2: 'i hadithit.',
     sub: 'Ligjërues në xhaminë “Abdulkadër Arnauti”.',
     img: 'img/profil/sadullah.webp?v=1', col: ['#2d6a4f', '#a8323e', '#3d5a99'],
     facts: [['Lindi', '1973, Kumanovë'], ['Shkollimi', 'Sham: “El-Furkan” dhe “El-Emenije”'], ['Studimet', 'El-Ez’her, Usulud-din, dega e hadithit'], ['Masteri', 'Kajro: libër 300 faqe për besimin e 3 gjeneratave të para']],
@@ -84,9 +84,9 @@ window.PROFILES = {
     ]
   },
   jusuf: {
-    name: 'Jusuf Hajrullahu', tag: 'Jusuf Hajrullahu', t1: 'Imam dhe hatib', t2: 'në Strugë.',
+    name: 'Jusuf Hajrullahu', tag: 'Hoxhë Jusuf Hajrullahu', t1: 'Imam dhe hatib', t2: 'në Strugë.',
     sub: 'Imam, hatib dhe ligjërues nga Maqedonia e Veriut.',
-    img: 'img/profil/jusuf.webp?v=1', col: ['#3d5a99', '#b5532a', '#2d6a4f'],
+    img: 'img/profil/jusuf.webp?v=2', col: ['#3d5a99', '#b5532a', '#2d6a4f'],
     facts: [['Shërben', 'Imam e hatib, xhamia “Mustafa Çelebi”, Strugë'], ['Më herët', 'Imam e hatib, xhamia “Mëshira”, Fushë Topanë, Shkup'], ['Ligjëratat', 'Derse, hutbe të xhumasë dhe emisione televizive'], ['Në YouTube', 'Kanali “Hoxhallarët Tanë”']],
     sec: [
       { h: 'Identiteti', p: ['Hoxhë Jusuf Hajrullahu është një imam, hatib dhe ligjërues i njohur islam shqiptar nga Maqedonia e Veriut.'],
@@ -95,7 +95,7 @@ window.PROFILES = {
     ]
   },
   bajram: {
-    name: 'Bajram Karabeg', tag: 'Bajram Karabeg', t1: 'Hafiz i Kur’anit,', t2: 'diplomuar në Medinë.',
+    name: 'Bajram Karabeg', tag: 'Hoxhë Bajram Karabeg', t1: 'Hafiz i Kur’anit,', t2: 'diplomuar në Medinë.',
     sub: 'Ligjërues, i diplomuar në Fakultetin e Hadithit në Medinë.',
     img: 'img/profil/bajram.webp?v=1', col: ['#5c2a7a', '#1f6f8b', '#c77d2a'],
     facts: [['Medreseja', '“Alaudin”, Prishtinë'], ['Damask', 'Hifzi i Kur’anit dhe gjuha arabe'], ['Studimet', 'Universiteti i Medinës, Fakulteti i Hadithit'], ['Diplomoi', '2016']],

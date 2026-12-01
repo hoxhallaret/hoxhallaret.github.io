@@ -266,8 +266,8 @@ function heroFilm() {
   const rest = all.filter(k => !FRONT.includes(k)), take = n => rest.splice(0, n);
   const rows = [[...take(1), 'bekir', 'sadullah', ...take(7)], [...take(5), 'erald', ...take(4)], ['jusuf', 'sabahudin', 'kujtim', ...take(99)]]
     .map(r => r.filter(k => all.includes(k)));
-  const frame = k => `<span class="hf"><img src="img/hox/${k}.webp?v=20" alt=""><b>${esc(names[k])}</b></span>`;
-  const ph = $('#paperHox'); if (ph) ph.innerHTML = ['bekir', 'sadullah', 'jusuf'].filter(k => all.includes(k)).map((k, i) => `<img class="p${i}" src="img/hox/${k}.webp?v=20" alt="">`).join('');
+  const frame = k => `<span class="hf"><img src="img/hox/${k}.webp?v=21" alt=""><b>${esc(names[k])}</b></span>`;
+  const ph = $('#paperHox'); if (ph) ph.innerHTML = ['bekir', 'sadullah', 'jusuf'].filter(k => all.includes(k)).map((k, i) => `<img class="p${i}" src="img/hox/${k}.webp?v=21" alt="">`).join('');
   $('#heroWall').innerHTML = rows.map((r, i) => { const html = r.map(frame).join(''); return `<div class="hw-row r${i}"><div class="hw-track">${html}${html}</div></div>`; }).join('');
 }
 
@@ -295,13 +295,15 @@ function home() {
 function hoxList() {
   const PAL = [['#5c310d', '#2b1605'], ['#1d3b6e', '#0b1730'], ['#6b3b1d', '#2a160a'], ['#4a2a6b', '#1c0f2e'], ['#683b0c', '#2d1a05'], ['#6b1d3b', '#2c0a18']];
   const imgs = new Set(window.HOXIMG || []);
-  const gs = V.groups.filter(g => g.pl && !['quran', 'dua', 'komplet', 'others'].includes(g.k)).sort((a, b) => (imgs.has(b.k) - imgs.has(a.k)) || b.c - a.c);
+  // the user's order (1 Dec 2026): these first, then the rest by photo + number of videos
+  const FIRST = ['bekir', 'sadullah', 'zekerija', 'omer', 'ekrem', 'ahmed', 'jusuf', 'sabahudin', 'kujtim'], ord = k => { const i = FIRST.indexOf(k); return i < 0 ? 99 : i; };
+  const gs = V.groups.filter(g => g.pl && !['quran', 'dua', 'komplet', 'others'].includes(g.k)).sort((a, b) => (ord(a.k) - ord(b.k)) || (imgs.has(b.k) - imgs.has(a.k)) || b.c - a.c);
   const extra = V.groups.filter(g => g.pl && ['quran', 'dua', 'komplet', 'others'].includes(g.k));
   const frame = (g, i) => {
-    const has = imgs.has(g.k), [h1, h2] = PAL[i % PAL.length], nm = g.n.replace(/^Hoxhë\s+/, '');
+    const PF = (window.PROFILES || {})[g.k], has = imgs.has(g.k) || !!PF, [h1, h2] = PAL[i % PAL.length], nm = g.n.replace(/^Hoxhë\s+/, '');
     const size = g.c >= 100 ? 'big' : g.c >= 20 ? 'mid' : 'sm';
     const ini = nm.replace(/^(Dr\.|Hfz\.)\s+/, '').split(/\s+/).map(w => w[0]).join('').slice(0, 2);
-    return `<a class="fr ${size}${has ? '' : ' noimg'}" style="--h1:${h1};--h2:${h2}" ${(window.PROFILES || {})[g.k] ? `href="#hoxha-${g.k}"` : `href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"`}>${has ? `<img loading="lazy" src="img/hox/${g.k}.webp?v=20" alt="${esc(g.n)}">` : `<span class="ini">${esc(ini)}</span>`}<span class="hn"><small>Hoxhë</small><b>${esc(nm)}</b><i>${(window.PROFILES || {})[g.k] ? 'Profili · ' + g.c + ' video' : g.c + ' video ↗'}</i></span></a>`;
+    return `<a class="fr ${size}${has ? '' : ' noimg'}${PF ? ' pfx' : ''}" style="--h1:${h1};--h2:${h2}${PF ? ';--pc:' + PF.col[1] : ''}" ${(window.PROFILES || {})[g.k] ? `href="#hoxha-${g.k}"` : `href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"`}>${has ? `<img loading="lazy" src="${PF ? PF.img : 'img/hox/' + g.k + '.webp?v=21'}" alt="${esc(g.n)}">` : `<span class="ini">${esc(ini)}</span>`}<span class="hn"><small>Hoxhë</small><b>${esc(nm)}</b><i>${(window.PROFILES || {})[g.k] ? 'Profili · ' + g.c + ' video' : g.c + ' video ↗'}</i></span></a>`;
   };
   const half = Math.ceil(gs.length / 2);
   const strip = (list, off, cls) => `<div class="hstrip ${cls}"><div class="hstrip-in">${list.map((g, i) => frame(g, i + off)).join('')}</div></div>`;
