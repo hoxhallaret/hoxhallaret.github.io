@@ -290,7 +290,7 @@ function home() {
     <div class="row-actions"><a class="act" href="#studio" data-poster="a${ai}">${ICON.img}Bëje foto</a><a class="act" href="#kuran">Më shumë ajete →</a></div>`;
   homeDhikrTile(); homeCountTile(); heroFilm(); heroNext();
   $('#homeTopics').innerHTML = V.topics.filter(t => t.c).map(t => `<a class="tp" href="#video-${t.k}">${ticon(t.k)}<b>${esc(t.n)}</b><small>${t.c} video</small></a>`).join('');
-  $('#homeHox').innerHTML = hoxList();
+  $('#homeHox').innerHTML = hoxList(); $$('#homeHox .torn').forEach((e, i) => torn(e, i + 3));
 }
 function hoxList() {
   const PAL = [['#5c310d', '#2b1605'], ['#1d3b6e', '#0b1730'], ['#6b3b1d', '#2a160a'], ['#4a2a6b', '#1c0f2e'], ['#683b0c', '#2d1a05'], ['#6b1d3b', '#2c0a18']];
@@ -303,7 +303,11 @@ function hoxList() {
     const PF = (window.PROFILES || {})[g.k] || (window.HOXLOOK || {})[g.k], has = imgs.has(g.k) || !!PF, [h1, h2] = PAL[i % PAL.length], nm = g.n.replace(/^Hoxhë\s+/, '');
     const size = g.c >= 100 ? 'big' : g.c >= 20 ? 'mid' : 'sm';
     const ini = nm.replace(/^(Dr\.|Hfz\.)\s+/, '').split(/\s+/).map(w => w[0]).join('').slice(0, 2);
-    return `<a class="fr ${size}${has ? '' : ' noimg'}${PF ? ' pfx' : ''}" style="--h1:${h1};--h2:${h2}${PF ? ';--pc:' + PF.col[1] : ''}" ${(window.PROFILES || {})[g.k] ? `href="#hoxha-${g.k}"` : `href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"`}>${has ? `<img loading="lazy" src="${PF ? PF.img : 'img/hox/' + g.k + '.webp?v=22'}" alt="${esc(g.n)}">` : `<span class="ini">${esc(ini)}</span>`}<span class="hn"><small>Hoxhë</small><b>${esc(nm)}</b><i>${(window.PROFILES || {})[g.k] ? 'Profili · ' + g.c + ' video' : g.c + ' video ↗'}</i></span></a>`;
+    const isP = !!(window.PROFILES || {})[g.k], href = isP ? `href="#hoxha-${g.k}"` : `href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"`;
+    if (PF) return `<a class="fr ${size} pfh" style="--p1:${PF.col[0]};--p2:${PF.col[1]};--p3:${PF.col[2]}" ${href}><span class="pc-hero"><span class="pc-pn l"></span><span class="pc-pn r"></span><span class="pc-pn m"></span><span class="pc-glow"></span>
+      <img loading="lazy" src="${esc(PF.img)}" alt="${esc(g.n)}"><span class="pc-tag torn" style="font-size:${Math.min(8.6, 160 / (PF.tag || 'Hoxhë ' + nm).length).toFixed(2)}cqw">${esc(PF.tag || 'Hoxhë ' + nm)}</span>${PF.t1 ? `<span class="pc-title"><span class="t1 torn">${esc(PF.t1)}</span><span class="t2">${esc(PF.t2)}</span></span>` : ''}</span>
+      <span class="fr-bar">${isP ? 'Profili · ' + g.c + ' video →' : g.c + ' video ↗'}</span></a>`;
+    return `<a class="fr ${size}${has ? '' : ' noimg'}" style="--h1:${h1};--h2:${h2}" ${href}>${has ? `<img loading="lazy" src="img/hox/${g.k}.webp?v=22" alt="${esc(g.n)}">` : `<span class="ini">${esc(ini)}</span>`}<span class="hn"><small>Hoxhë</small><b>${esc(nm)}</b><i>${g.c} video ↗</i></span></a>`;
   };
   const half = Math.ceil(gs.length / 2);
   const strip = (list, off, cls) => `<div class="hstrip ${cls}"><div class="hstrip-in">${list.map((g, i) => frame(g, i + off)).join('')}</div></div>`;

@@ -3,121 +3,121 @@ window.HOXLOOK = {
 "arif": {
 "img": "img/profil/arif.webp?v=2",
 "col": [
-"#333",
+"#479e69",
 "#bc7847",
-"#333"
+"#5b4bbc"
 ]
 },
 "bedri": {
 "img": "img/profil/bedri.webp?v=2",
 "col": [
-"#333",
+"#bc6054",
 "#5647bc",
-"#333"
+"#4d9e3f"
 ]
 },
 "bexhet": {
 "img": "img/profil/bexhet.webp?v=2",
 "col": [
-"#333",
+"#5467bc",
 "#4c9e3c",
-"#333"
+"#bc4b7d"
 ]
 },
 "erald": {
 "img": "img/profil/erald.webp?v=2",
 "col": [
-"#333",
+"#709e47",
 "#bc477c",
-"#333"
+"#4b9ebc"
 ]
 },
 "ernes": {
 "img": "img/profil/ernes.webp?v=2",
 "col": [
-"#333",
+"#bc54a4",
 "#479fbc",
-"#333"
+"#9e9b3f"
 ]
 },
 "ferid": {
 "img": "img/profil/ferid.webp?v=2",
 "col": [
-"#333",
+"#54bcb6",
 "#9e9a3c",
-"#333"
+"#984bbc"
 ]
 },
 "fitim": {
 "img": "img/profil/fitim.webp?v=2",
 "col": [
-"#333",
+"#bc9854",
 "#9647bc",
-"#333"
+"#3f9e64"
 ]
 },
 "kujtim": {
 "img": "img/profil/kujtim.webp?v=2",
 "col": [
-"#333",
+"#7a54bc",
 "#3c9e61",
-"#333"
+"#bc564b"
 ]
 },
 "metush": {
 "img": "img/profil/metush.webp?v=2",
 "col": [
-"#333",
+"#479e4c",
 "#bc5147",
-"#333"
+"#4b61bc"
 ]
 },
 "mirel": {
 "img": "img/profil/mirel.webp?v=2",
 "col": [
-"#333",
+"#bc546c",
 "#475fbc",
-"#333"
+"#6d9e3f"
 ]
 },
 "muharem": {
 "img": "img/profil/muharem.webp?v=2",
 "col": [
-"#333",
+"#548abc",
 "#6c9e3c",
-"#333"
+"#bc4ba3"
 ]
 },
 "remzi": {
 "img": "img/profil/remzi.webp?v=2",
 "col": [
-"#333",
+"#8d9e47",
 "#bc47a4",
-"#333"
+"#4bbcb4"
 ]
 },
 "selman": {
 "img": "img/profil/selman.webp?v=2",
 "col": [
-"#333",
+"#b254bc",
 "#47bcb3",
-"#333"
+"#bc934b"
 ]
 },
 "uvejs": {
 "img": "img/profil/uvejs.webp?v=2",
 "col": [
-"#333",
+"#479e7b",
 "#bc9147",
-"#333"
+"#724bbc"
 ]
 },
 "vedat": {
 "img": "img/profil/vedat.webp?v=2",
 "col": [
-"#333",
+"#bc7554",
 "#6e47bc",
-"#333"
+"#3f9e44"
 ]
 }
 };

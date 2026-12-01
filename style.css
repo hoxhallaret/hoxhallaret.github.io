@@ -906,3 +906,14 @@ html.onb-on,html.onb-on body{overflow:hidden}
 .pc-title span{display:inline-block;line-height:1;white-space:nowrap;font-size:14px;font-size:7.6cqw;padding:4px 8px 5px}
 .pc-title .t1{background:#f7f3ec;color:#111;transform:rotate(-1.5deg);margin-bottom:3px}
 .pc-title .t2{background:var(--p2);color:#fff;transform:rotate(1deg);box-shadow:0 6px 14px rgba(0,0,0,.35)}
+
+/* Kreu shiriti: çdo kornizë = pamja e profilit (si kartelat "Njihuni me hoxhallarët") */
+.fr.pfh{background:#0c0907!important;width:200px;height:286px;display:flex;flex-direction:column}
+.fr.pfh.big{width:250px;height:348px}.fr.pfh.mid{width:224px;height:316px}.fr.pfh.sm{width:200px;height:286px}
+.fr.pfh::after{display:none}
+.fr.pfh .pc-hero{flex:none;aspect-ratio:4/5;width:100%}
+.fr.pfh .pc-hero img{z-index:2;height:80%;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
+.fr.pfh:hover .pc-hero img{transform:translateX(-50%) scale(1.04)}
+.fr.pfh .pc-tag{font-size:8.6cqw;max-width:92%;white-space:nowrap;line-height:1}
+.fr.pfh .pc-title span{font-size:8.4cqw}
+.fr-bar{flex:1;display:flex;align-items:center;padding:0 12px;font:700 12.5px/1 var(--body);color:var(--sun,#f3872e);background:#0c0907;white-space:nowrap}
