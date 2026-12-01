@@ -31,7 +31,7 @@ window.PROFILES = {
   sabahudin: {
     name: 'Sabahudin Zeqiri', tag: 'Hoxhë Sabahudin Zeqiri', t1: 'Fakulteti i Hadithit,', t2: 'Medinë.',
     sub: 'Nga Ohri. Studimet islame në Universitetin Islamik të Medinës.',
-    img: 'img/profil/sabahudin.webp?v=1', col: ['#7a2d4f', '#167a7a', '#d9653b'],
+    img: 'img/profil/sabahudin.webp?v=2', col: ['#7a2d4f', '#167a7a', '#d9653b'],
     facts: [['Lindi', '6 mars 1994, Ohër'], ['Jeton', 'Ohër'], ['Studimet', 'Universiteti Islamik i Medinës'], ['Fakulteti', 'Fakulteti i Hadithit']],
     sec: [
       { h: 'Jeta dhe shkollimi', p: ['Hoxhë Sabahudin Zeqiri ka lindur më 6 mars 1994 në Ohër, ku edhe jeton.',
@@ -41,7 +41,7 @@ window.PROFILES = {
   omer: {
     name: 'Omer Bajrami', tag: 'Hoxhë Omer Bajrami', t1: 'Hafiz i Kur’anit,', t2: 'nga Saraji.',
     sub: 'Hoxhë shqiptar nga Saraji i Shkupit.',
-    img: 'img/profil/omer.webp?v=1', col: ['#1d7f6a', '#5b3c88', '#d98c3a'],
+    img: 'img/profil/omer.webp?v=2', col: ['#1d7f6a', '#5b3c88', '#d98c3a'],
     facts: [['Lindi', '1985, Saraj (Shkup)'], ['Hifzi', '1995–1997, te hoxhë Mahmud Asllani'], ['Medreseja', '“Alaudin”, Prishtinë (1999–2003)'], ['Studimet', 'Kajro, Egjipt (2009)']],
     sec: [
       { h: 'Jeta dhe shkollimi', p: ['Omer Bajrami është një hoxhë i shquar shqiptar, i lindur në vitin 1985 në Saraj të Shkupit.',
@@ -57,7 +57,7 @@ window.PROFILES = {
   ekrem: {
     name: 'Ekrem Avdiu', tag: 'Hoxhë Ekrem Avdiu', t1: 'Hafëz i Kuranit,', t2: 'imam në Mitrovicë.',
     sub: 'Imam dhe ligjërues në Mitrovicë.',
-    img: 'img/profil/ekrem.webp?v=1', col: ['#8a3324', '#2e5c8a', '#c9a227'],
+    img: 'img/profil/ekrem.webp?v=2', col: ['#8a3324', '#2e5c8a', '#c9a227'],
     facts: [['Lindi', '18 korrik 1971, Mitrovicë'], ['Medreseja', '“Alaudin”, Prishtinë (4 vite në 3)'], ['Studimet', 'Universiteti i Medinës (1997)'], ['Shërben', 'Imam në xhaminë e lagjes “Tavnik”']],
     sec: [
       { h: 'Jeta dhe shkollimi', p: ['Hoxhë Ekrem Avdiu u lind më 18 korrik të vitit 1971 në qytetin e Mitrovicës. Pasi kreu shkollën fillore në vendlindje, iu drejtua Medresesë “Alaudin” në Prishtinë për të marrë bazat kryesore të fesë islame, e për të qenë pastaj kjo një shtytje për të vazhduar studimet e mëtejme.',
@@ -70,7 +70,7 @@ window.PROFILES = {
   sadullah: {
     name: 'Sadullah Bajrami', tag: 'Hoxhë Sadullah Bajrami', t1: 'Studiues', t2: 'i hadithit.',
     sub: 'Ligjërues në xhaminë “Abdulkadër Arnauti”.',
-    img: 'img/profil/sadullah.webp?v=1', col: ['#2d6a4f', '#a8323e', '#3d5a99'],
+    img: 'img/profil/sadullah.webp?v=2', col: ['#2d6a4f', '#a8323e', '#3d5a99'],
     facts: [['Lindi', '1973, Kumanovë'], ['Shkollimi', 'Sham: “El-Furkan” dhe “El-Emenije”'], ['Studimet', 'El-Ez’her, Usulud-din, dega e hadithit'], ['Masteri', 'Kajro: libër 300 faqe për besimin e 3 gjeneratave të para']],
     sec: [
       { h: 'Jeta dhe shkollimi', p: ['Sadullah Bajrami lindi në vitin 1973 në Kumanovë, Maqedonia e Veriut. U rrit në fshatin Opajë, ku e përfundoi shkollën fillore me sukses.',
@@ -97,11 +97,104 @@ window.PROFILES = {
   bajram: {
     name: 'Bajram Karabeg', tag: 'Hoxhë Bajram Karabeg', t1: 'Hafiz i Kur’anit,', t2: 'diplomuar në Medinë.',
     sub: 'Ligjërues, i diplomuar në Fakultetin e Hadithit në Medinë.',
-    img: 'img/profil/bajram.webp?v=1', col: ['#5c2a7a', '#1f6f8b', '#c77d2a'],
+    img: 'img/profil/bajram.webp?v=2', col: ['#5c2a7a', '#1f6f8b', '#c77d2a'],
     facts: [['Medreseja', '“Alaudin”, Prishtinë'], ['Damask', 'Hifzi i Kur’anit dhe gjuha arabe'], ['Studimet', 'Universiteti i Medinës, Fakulteti i Hadithit'], ['Diplomoi', '2016']],
     sec: [
       { h: 'Shkollimi dhe veprimtaria', p: ['Hoxhë Bajram Karabeg ka përfunduar Medresenë “Alaudin” në Prishtinë, për të vazhduar në Damask, ku ka mësuar hifz dhe gjuhë arabe. Pastaj është pranuar në Universitetin e Medinës, Fakultetin e Hadithit.',
         'Në vitin 2016 ka kryer studimet dhe që nga ajo kohë është aktiv me derse dhe aktivitete të ndryshme.'] }
+    ]
+  },
+  zekerija: {
+    name: 'Zekerija Bajrami', tag: 'Hoxhë Dr. Zekerija Bajrami', t1: 'Doktor nga Kajro,', t2: 'imam në Shkup.',
+    sub: 'Doktor i shkencave islame, imam dhe hatib në xhaminë “Sulltan Murat”, Shkup.',
+    img: 'img/profil/zekerija.webp?v=2', col: ['#2e5c8a', '#8a3324', '#c9a227'],
+    facts: [['Lindi', '1952, Bojanë (Shkup)'], ['Medreseja', '“Alauddin”, Prishtinë (1971)'], ['Studimet', 'Usuluddin, El-Az’har (1979/80)'], ['Doktoratura', 'Kajro, 2005']],
+    sec: [
+      { h: 'Jeta dhe shkollimi', p: ['Dr. Zekerija Bajrami lindi në vitin 1952 në fshatin Bojanë, në rrethin e Shkupit. Leximin e Kur’anit e mësoi në fshat te hoxhë Nevzat Hasani, ndërsa nga viti 1968 vazhdoi mësimet te Rafis Hoxha.',
+        'Në vitin 1971 përfundoi medresenë “Alauddin” në Prishtinë. Në vitin 1975/76 u regjistrua në fakultetin “Usuluddin” në El-Az’har të Kajros, ku diplomoi në vitin 1979/80.',
+        'Magjistraturën e mbrojti në vitin 1984 në “Darul-Ulum” të Universitetit të Kajros, ndërsa në shkurt të vitit 2005 mbrojti doktoratën në Kajro me temën “Qëndrimi i Islamit ndaj laicizmit – Ndikimi i tij në vendet ballkanike”.'] },
+      { h: 'Shërbimi', p: ['Gjatë viteve ka ligjëruar në disa xhami të Shkupit:'],
+        ul: ['1978: vaiz i Ramazanit në xhaminë “Isa Beu”.', '1979–1982: ligjërues në xhaminë “Sulltan Murat”.', '1983: në xhaminë “Mustafa Pashë”.', '1984: në xhaminë “Jahja Pashë”.',
+          'Nga viti 1985: imam, mualim dhe hatib i rregullt në xhaminë “Sulltan Murat”.'],
+        p2: ['Nga viti 1986 ishte profesor me honorar në medresenë “Isa Beu”, ndërsa pas tre vitesh zgjodhi shërbimin në xhami.'] },
+      { h: 'Veprat', p: ['Si autor ka shkruar:'], ul: ['“Agjërimi pse dhe si”', '“Vasijeti i muslimanit”', '“70 porosi të Pejgamberit a.s.”', '“Pejgamberi a.s. shembëlltyrë e të urtëve”'],
+        p2: ['Ka përkthyer librat “Le ta dijë rinia” dhe “Fjala e bukur”. Është babai i hoxhë Omer Bajramit.'] }
+    ]
+  },
+  ahmed: {
+    name: 'Ahmed Kalaja', tag: 'Hoxhë Ahmed Kalaja', t1: 'Imam e hatib', t2: 'në Tiranë.',
+    sub: 'Imam dhe hatib i xhamisë “Dine Hoxha” në Tiranë.',
+    img: 'img/profil/ahmed.webp?v=2', col: ['#6b2d5c', '#1f6f8b', '#c77d2a'],
+    facts: [['Lindi', '16 prill 1977, Tiranë'], ['Medreseja', 'Medreseja e Tiranës'], ['Studimet', 'Damask (1993–1997); Universiteti Islamik i Medinës, sheriat'], ['Shërben', 'Xhamia “Dine Hoxha”, Tiranë']],
+    sec: [
+      { h: 'Jeta dhe shkollimi', p: ['Hoxhë Ahmed Kalaja lindi më 16 prill 1977 në Tiranë. Pasi kreu Medresenë e Tiranës, studioi në Damask të Sirisë nga viti 1993 deri në vitin 1997, ndërsa diplomoi në Universitetin Islamik të Medinës, në degën e jurisprudencës islame (sheriatit). Në gusht të vitit 2001 u kthye në Shqipëri.'] },
+      { h: 'Shërbimi dhe veprimtaria', p: ['Është imam dhe hatib i xhamisë “Dine Hoxha” në Rrugën e Kavajës, Tiranë, dhe anëtar i Këshillit të Myftinisë së Tiranës.',
+        'Merret me kurse, kampe dhe përkthime. Ishte nismëtar i peticionit drejtuar vendeve të Organizatës së Bashkëpunimit Islamik për njohjen e pavarësisë së Kosovës, të nënshkruar nga rreth 52 000 qytetarë.'] }
+    ]
+  },
+  fatmir: {
+    name: 'Fatmir Latifaj', tag: 'Hoxhë Fatmir Latifaj', t1: 'Fakulteti i Hadithit,', t2: 'imam në Mitrovicë.',
+    sub: 'Imam dhe ligjërues në xhaminë e Shipolit, Mitrovicë.',
+    img: 'img/profil/fatmir.webp?v=2', col: ['#a8323e', '#2d6a4f', '#3d5a99'],
+    facts: [['Lindi', '21 shkurt 1980, Mitrovicë'], ['Medreseja', '“Alaudin”, Prishtinë (1994–1998)'], ['Studimet', 'Universiteti Islamik i Medinës, Hadith (2004)'], ['Shërben', 'Xhamia e Shipolit, Mitrovicë']],
+    sec: [
+      { h: 'Jeta dhe shkollimi', p: ['Hoxhë Fatmir Latifaj lindi më 21 shkurt 1980 në Mitrovicë, ku kreu shkollën fillore. Nga viti 1994 deri më 1998 vijoi medresenë “Alaudin” në Prishtinë, ndërsa në vitin 2004 diplomoi në degën e Hadithit në Universitetin Islamik të Medinës. Më pas u regjistrua në studimet pasuniversitare në Universitetin e Hapur Amerikan në Kajro.',
+        'Në vitin 1998 ka qenë ushtar i UÇK-së në zonën e Drenicës, ku u plagos rëndë.'] },
+      { h: 'Shërbimi', p: ['Është imam dhe ligjërues në xhaminë e Shipolit në Mitrovicë. Njihet për hutbet e tij dhe për angazhimin në pajtimin e familjeve në gjakmarrje.'] }
+    ]
+  },
+  ismail: {
+    name: 'Ismail Bardhoshi', tag: 'Hoxhë Ismail Bardhoshi', t1: 'Sheriat në Rijad,', t2: 'ligjërues në Tiranë.',
+    sub: 'Ligjërues dhe autor, jeton dhe vepron në Tiranë.',
+    img: 'img/profil/ismail.webp?v=2', col: ['#3d5a99', '#7a4a1f', '#2d6a4f'],
+    facts: [['Lindi', '1 tetor 1977, Librazhd'], ['E mesmja', 'Damask, Siri'], ['Studimet', 'Sheriat, Universiteti “Muhamed ibn Saud”, Rijad'], ['Jeton', 'Tiranë']],
+    sec: [
+      { h: 'Jeta dhe shkollimi', p: ['Hoxhë Ismail Bardhoshi lindi më 1 tetor 1977 në Librazhd, ku kreu shkollën fillore. Shkollën e mesme e kreu në Damask të Sirisë, ndërsa studimet i kreu në degën e Sheriatit në Universitetin Islamik “Muhamed ibn Saud” në Rijad. Ndonëse kishte mundësi të vazhdonte studimet pasuniversitare në Arabinë Saudite, u kthye në vendlindje.',
+        'Studimet pasuniversitare i vazhdon në Universitetin e Hapur Amerikan në Kajro.'] },
+      { h: 'Veprimtaria dhe librat', p: ['Jeton dhe vepron në Tiranë dhe mban ligjërata të rregullta në qytete të ndryshme të Shqipërisë. Ndër librat e tij janë:'],
+        ul: ['“Studime dhe fetva” (Tiranë, 2006)', '“Emrat dhe Cilësitë e Allahut”', '“Parimet e besimit islam”'] }
+    ]
+  },
+  hasan: {
+    name: 'Hasan Rexhepi', tag: 'Hoxhë Hasan Rexhepi', t1: 'Fakulteti i Akides,', t2: 'Medinë.',
+    sub: 'Studiues i shkencave islame dhe thirrës, nga Shkupi.',
+    img: 'img/profil/hasan.webp?v=2', col: ['#5c2a7a', '#b5532a', '#1f6f8b'],
+    facts: [['Lindi', 'Shkup'], ['Studimet', 'Universiteti Islamik i Medinës'], ['Fakulteti', 'Akide, Fe dhe Daveti'], ['Sot', 'Vazhdon studimet master']],
+    sec: [
+      { h: 'Identiteti', p: ['Hoxhë Hasan Rexhepi është i lindur në Shkup, studiues i shkencave islame, kërkues i dijes dhe thirrës islam, ndjekës i metodologjisë së Ehli Sunetit.',
+        'Studimet universitare i ka përfunduar në Universitetin Islamik të Medinës, në Fakultetin e Akides, Feve dhe Davetit, ndërsa tani vazhdon studimet master.'] }
+    ]
+  },
+  lukman: {
+    name: 'Llukman Neziri', tag: 'Hoxhë Llukman Neziri', t1: 'Imam në xhaminë', t2: 'e Opajës.',
+    sub: 'Imam në xhaminë e Opajës, Kumanovë.',
+    img: 'img/profil/lukman.webp?v=2', col: ['#1d7f6a', '#3d5a99', '#c9a227'],
+    facts: [['Lindi', '1970, Opajë (Kumanovë)'], ['Gjuha', 'Instituti i gjuhës, Damask'], ['Studimet', 'Universiteti i Jordanisë, Tefsir (1997)'], ['Shërben', 'Imam në Opajë (nga 2013)']],
+    sec: [
+      { h: 'Jeta dhe shkollimi', p: ['Hoxhë Llukman Neziri u lind në vitin 1970 në Opajë të Kumanovës, ku kreu shkollën fillore. Mbaroi institutin e gjuhës në Damask të Sirisë, ndërsa shkollën e mesme e kreu në Medine. Pas një ndërprerjeje dyvjeçare, studioi në Universitetin e Jordanisë në Aman, në degën e Tefsirit (Usulud-din), ku diplomoi në vitin 1997.'] },
+      { h: 'Shërbimi', p: ['Pas luftës së Kosovës bëri da’vet katërmbëdhjetë vite rresht në Kosovë. Në vitin 2013 u kthye në vendlindje, ku punon si imam në xhaminë e Opajës.'] }
+    ]
+  },
+  ramadan: {
+    name: 'Ramadan Ramadani', tag: 'Hoxhë Ramadan Ramadani', t1: 'Doktor i shkencave', t2: 'nga Shkupi.',
+    sub: 'Teolog nga Shkupi, ish-hatib i xhamisë “Isa Beu”.',
+    img: 'img/profil/ramadan.webp?v=2', col: ['#7a2d4f', '#2e5c8a', '#d98c3a'],
+    facts: [['Prej', 'Shkupi'], ['Studimet', 'Teologji islame, Universiteti Marmara (1997)'], ['Doktoratura', 'Kultura e librit te muslimanët në Maqedoni'], ['Shërbimi', 'Hatib 10 vjet në xhaminë “Isa Beu”']],
+    sec: [
+      { h: 'Shkollimi', p: ['Hoxhë Ramadan Ramadani është shqiptar nga Shkupi. Në vitet 1991/92 studioi në Sarajevë, ku studimet i ndërpreu për shkak të luftës. Në vitin 1997 diplomoi në teologji islame në Universitetin Marmara në Stamboll.',
+        'Ka magjistraturë për dorëshkrimet islame në Maqedoni dhe doktoraturë për kulturën e librit te muslimanët në Maqedoni gjatë periudhës osmane.'] },
+      { h: 'Veprimtaria', p: ['Ka qenë hatib për dhjetë vjet në xhaminë “Isa Beu” në Shkup.'],
+        ul: ['Themelues i Institutit “Nisma”.', 'Kryeredaktor i revistës “Albislam”.', 'Profesor mysafir në Universitetin e Tetovës.'] }
+    ]
+  },
+  agim: {
+    name: 'Agim Bekiri', tag: 'Hoxhë Agim Bekiri', t1: 'Fakulteti i Hadithit,', t2: 'përkthyes.',
+    sub: 'Hoxhë nga Maqedonia, përkthyes i librave dhe artikujve islamë.',
+    img: 'img/profil/agim.webp?v=2', col: ['#2d6a4f', '#5b3c88', '#c77d2a'],
+    facts: [['Prejardhja', 'Maqedonia'], ['Studimet', 'Universiteti Islamik i Medinës, Hadith'], ['Pasuniversitare', 'Universiteti “Jinan”, Tripoli (Liban)'], ['Veprimtaria', 'Përkthime librash dhe artikuj']],
+    sec: [
+      { h: 'Identiteti', p: ['Hoxhë Agim Bekiri, me prejardhje nga Maqedonia, ka kryer fakultetin në Universitetin Islamik të Medinës, në degën e Hadithit, dhe i vazhdon studimet e larta në Universitetin “Jinan” në Tripoli të Libanit.',
+        'Njihet për përkthime librash dhe artikuj në gjuhën shqipe.'] }
     ]
   }
 };

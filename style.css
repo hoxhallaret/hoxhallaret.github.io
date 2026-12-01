@@ -878,3 +878,16 @@ html.onb-on,html.onb-on body{overflow:hidden}
 /* Kreu: fotot pa profil (kryesisht vetëm koka) ngrihen mbi kutinë e emrit, që emri të mos mbulojë gojën/fytyrën */
 .fr:not(.pfx) img{bottom:56px;height:calc(97% - 56px)}
 .fr.big:not(.pfx) img{bottom:64px;height:calc(97% - 64px)}
+
+/* Kreu: "Njihuni me hoxhallarët" — kartela profili */
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.pcard{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line2);transition:transform .2s}
+.pcard:hover{transform:translateY(-3px)}
+.pc-img{position:relative;display:block;aspect-ratio:4/4.2;overflow:hidden;background:radial-gradient(48% 40% at 50% 38%,rgba(255,240,215,.7),rgba(255,200,140,.22) 50%,transparent 76%),var(--pc,#a8323e)}
+.pc-img img{position:absolute;left:50%;bottom:0;height:92%;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
+.pc-txt{display:grid;gap:3px;padding:12px 13px 14px}
+.pc-txt small{color:var(--sun);font:700 10.5px var(--body);letter-spacing:.14em;text-transform:uppercase}
+.pc-txt b{font:800 18px/1.1 var(--display)}
+.pc-txt i{font:500 13px/1.35 var(--body);font-style:normal;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc-txt em{font:700 12.5px var(--body);font-style:normal;color:var(--sun);margin-top:4px}
+@media (max-width:420px){.pcards{grid-template-columns:1fr 1fr;gap:10px}.pc-txt b{font-size:16px}}

@@ -38,7 +38,7 @@ if(!Object.fromEntries)Object.fromEntries=function(a){var o={};Array.from(a,func
 if(!Array.prototype.flat)Array.prototype.flat=function(d){d=d===undefined?1:d;return this.reduce(function(a,v){return a.concat(Array.isArray(v)&&d>0?v.flat(d-1):v)},[])};
 if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.map(f,t).flat()};
 (function(){var h=document.documentElement,d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';d.appendChild(document.createElement('div'));d.appendChild(document.createElement('div'));h.appendChild(d);if(d.scrollHeight!==1)h.className+=' nofgap';h.removeChild(d)})();</script>
-<link rel="stylesheet" href="style.css?v=67">
+<link rel="stylesheet" href="style.css?v=68">
 <link rel="stylesheet" href="palettes.css?v=2">
 </head>
 <body>
@@ -95,8 +95,8 @@ if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.ma
         <div class="topics" id="homeTopics"></div>
       </div>
       <div class="sec">
-        <div class="sec-head"><div><h2>Thënie nga hoxhallarët</h2><p>Fjalë të shkurtra nga ligjëratat, me videon ku i ka thënë.</p></div><a class="more" href="#thenie">Të gjitha →</a></div>
-        <div class="qposters" id="homeQuotes"></div>
+        <div class="sec-head"><div><h2>Njihuni me hoxhallarët</h2><p>Identiteti i secilit dhe ligjëratat e tij me një klikim.</p></div><a class="more" href="#thenie">Thëniet →</a></div>
+        <div class="pcards" id="homeProfiles"></div>
       </div>
       <div class="sec">
         <div class="sec-head"><div><h2>Hoxhallarët</h2><p>Lista e plotë e ligjëratave për secilin hoxhë.</p></div></div>
@@ -297,11 +297,12 @@ if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.ma
 <script src="data/content.js?v=25"></script>
 <script src="data/videos.js?v=21"></script>
 <script src="data/hox.js?v=21"></script>
-<script src="data/profiles.js?v=4"></script>
+<script src="data/profiles.js?v=6"></script>
+<script src="data/hoxlook.js?v=2"></script>
 <script src="data/quotes.js?v=20" onerror="window.QUOTES=[]"></script>
 <script src="data/quran/meta.js?v=22"></script>
 <script src="data/quran/mk/names.js?v=1"></script>
-<script src="app.js?v=43"></script>
+<script src="app.js?v=44"></script>
 <script src="i18n.js?v=5"></script>
 <script src="mushaf.js?v=8"></script>
 <script src="data/duas.js?v=6"></script>

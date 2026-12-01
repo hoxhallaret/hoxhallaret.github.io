@@ -300,7 +300,7 @@ function hoxList() {
   const gs = V.groups.filter(g => g.pl && !['quran', 'dua', 'komplet', 'others'].includes(g.k)).sort((a, b) => (ord(a.k) - ord(b.k)) || (imgs.has(b.k) - imgs.has(a.k)) || b.c - a.c);
   const extra = V.groups.filter(g => g.pl && ['quran', 'dua', 'komplet', 'others'].includes(g.k));
   const frame = (g, i) => {
-    const PF = (window.PROFILES || {})[g.k], has = imgs.has(g.k) || !!PF, [h1, h2] = PAL[i % PAL.length], nm = g.n.replace(/^Hoxhë\s+/, '');
+    const PF = (window.PROFILES || {})[g.k] || (window.HOXLOOK || {})[g.k], has = imgs.has(g.k) || !!PF, [h1, h2] = PAL[i % PAL.length], nm = g.n.replace(/^Hoxhë\s+/, '');
     const size = g.c >= 100 ? 'big' : g.c >= 20 ? 'mid' : 'sm';
     const ini = nm.replace(/^(Dr\.|Hfz\.)\s+/, '').split(/\s+/).map(w => w[0]).join('').slice(0, 2);
     return `<a class="fr ${size}${has ? '' : ' noimg'}${PF ? ' pfx' : ''}" style="--h1:${h1};--h2:${h2}${PF ? ';--pc:' + PF.col[1] : ''}" ${(window.PROFILES || {})[g.k] ? `href="#hoxha-${g.k}"` : `href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"`}>${has ? `<img loading="lazy" src="${PF ? PF.img : 'img/hox/' + g.k + '.webp?v=22'}" alt="${esc(g.n)}">` : `<span class="ini">${esc(ini)}</span>`}<span class="hn"><small>Hoxhë</small><b>${esc(nm)}</b><i>${(window.PROFILES || {})[g.k] ? 'Profili · ' + g.c + ' video' : g.c + ' video ↗'}</i></span></a>`;
@@ -518,6 +518,16 @@ function hoxhaPage(k) {
   $$('#hoxhaPage .torn').forEach(torn);
 }
 
+/* Kreu: one card per hoxha profile (B&W photo on his own colour, name, who he is) -> #hoxha-KEY */
+function homeProfiles() {
+  const el = $('#homeProfiles'), P = window.PROFILES || {}; if (!el) return;
+  const FIRST = ['bekir', 'sadullah', 'zekerija', 'omer', 'ekrem', 'ahmed', 'jusuf', 'sabahudin', 'kujtim'];
+  const keys = Object.keys(P).sort((a, b) => ((FIRST.indexOf(a) + 1 || 99) - (FIRST.indexOf(b) + 1 || 99)));
+  el.innerHTML = keys.map(k => { const p = P[k], g = V.groups.find(x => x.k === k);
+    return `<a class="pcard" href="#hoxha-${k}" style="--pc:${p.col[1]}"><span class="pc-img"><img loading="lazy" src="${esc(p.img)}" alt="Hoxhë ${esc(p.name)}"></span>
+      <span class="pc-txt"><small>Hoxhë</small><b>${esc(p.name)}</b><i>${esc(p.sub)}</i><em>Profili${g && g.c ? ' · ' + g.c + ' video' : ''} →</em></span></a>`; }).join('');
+}
+
 /* ---------- router ---------- */
 const VIEWS = ['kreu', 'namazi', 'kibla', 'hadithe', 'kuran', 'mushaf', 'duate', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio', 'hoxha'];
 const built = {};
@@ -534,7 +544,7 @@ function route() {
   $$('.nav a, .tabs a').forEach(a => a.getAttribute('href') === '#' + navH ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (!built[h]) {
     built[h] = 1;
-    if (h === 'kreu') { home(); quotes($('#homeQuotes'), 4); requestAnimationFrame(drawSky); }
+    if (h === 'kreu') { home(); homeProfiles(); requestAnimationFrame(drawSky); }
     if (h === 'hadithe') listView({ items: C.H, card: hadithCard, listEl: $('#hl'), filterEl: $('#hf'), searchEl: $('#hq') });
     if (h === 'kuran') { listView({ items: C.A, card: ayahCard, listEl: $('#al'), filterEl: $('#af'), searchEl: $('#aq') });
       const g = k => V.groups.find(x => x.k === k);
