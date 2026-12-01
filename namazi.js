@@ -177,18 +177,14 @@ window.HX.prayer = {
 // refresh the schedule every time the app opens
 setTimeout(() => { if (ntf().on && store.get('onb', false)) scheduleNotifs(); }, 1500);   // after the first-run steps
 
-// today's times on the Kreu as a keyboard (1 Dec 2026, user rule 1): blue keys, the NEXT prayer is the big glossy yellow key,
-// its icon big and popping out of the key's top-right corner (like the plate in the "Break!" poster)
+// user 1 Dec 22:15: keyboard look rejected for the Kreu -> back to the original design
+// today's times as sky-coloured cards on the Kreu (29 Nov)
 async function homeTimes() {
   const el = document.getElementById('heroTimes'); if (!el) return;
   const k = city || defaultCity(), now = new Date(), t = await timesFor(k, now); if (!t) { el.hidden = true; return; }
   const n = await nextPrayer(k), nk = n && n.day.toDateString() === now.toDateString() ? n.key : '';
-  const left = n ? Math.max(0, Math.round(n.at - (now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60))) : 0;
-  const lt = left >= 60 ? `pas ${Math.floor(left / 60)} orë e ${left % 60} min` : `pas ${left} min`;
-  const small = NAMES.filter(([key]) => key !== nk).map(([key]) => `<a href="#namazi" class="key s-${key}"><span class="k-i">${icon(key)}</span><span class="k-n">${esc(key === 'lindja' ? 'Lindja' : label(key, now))}</span><b class="k-t">${t[key] || '—'}</b></a>`);
-  const big = n ? `<a href="#namazi" class="key big s-${n.key}"><span class="k-lbl">Namazi tjetër</span><b class="k-name">${esc(n.name)}!</b><span class="k-time">${esc(n.time)}</span><small class="k-left">${lt} · ${esc(IDX[k].n)}</small><span class="k-pop" aria-hidden="true">${icon(n.key)}</span></a>` : '';
-  el.innerHTML = `<div class="kb"><div class="kb-t"><span>Kohët e namazit · ${esc(IDX[k].n)}</span></div>
-    <div class="kb-keys">${small.slice(0, 2).join('')}${big}${small.slice(2).join('')}<a href="#namazi" class="key k-all"><span class="k-n">Të gjitha</span><b class="k-t">→</b></a></div></div>`;
+  el.innerHTML = `<div class="htitle"><span>Kohët e namazit · ${esc(IDX[k].n)}</span><a href="#namazi">Të gjitha →</a></div><div class="hgrid">` +
+    NAMES.map(([key]) => `<a href="#namazi" class="hcard s-${key}${key === nk ? ' next' : ''}"><span class="hc-i">${icon(key)}</span><span class="hc-n">${esc(key === "lindja" ? "Lindja" : label(key, now))}</span><b class="hc-t">${t[key] || '—'}</b></a>`).join('') + '</div>';
   el.hidden = false;
 }
 window.HX.homeTimes = homeTimes;
