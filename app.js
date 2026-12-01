@@ -304,8 +304,10 @@ function hoxList() {
     const size = g.c >= 100 ? 'big' : g.c >= 20 ? 'mid' : 'sm';
     const ini = nm.replace(/^(Dr\.|Hfz\.)\s+/, '').split(/\s+/).map(w => w[0]).join('').slice(0, 2);
     const isP = !!(window.PROFILES || {})[g.k], href = isP ? `href="#hoxha-${g.k}"` : `href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"`;
-    if (PF) return `<a class="fr ${size} pfh" style="--p1:${PF.col[0]};--p2:${PF.col[1]};--p3:${PF.col[2]}" ${href}><span class="pc-hero"><span class="pc-pn l"></span><span class="pc-pn r"></span><span class="pc-pn m"></span><span class="pc-glow"></span>
-      <img loading="lazy" src="${esc(PF.img)}" alt="${esc(g.n)}"><span class="pc-tag torn" style="font-size:${Math.min(8.6, 160 / (PF.tag || 'Hoxhë ' + nm).length).toFixed(2)}cqw">${esc(PF.tag || 'Hoxhë ' + nm)}</span>${PF.t1 ? `<span class="pc-title"><span class="t1 torn">${esc(PF.t1)}</span><span class="t2">${esc(PF.t2)}</span></span>` : ''}</span>
+    // face too high for the name on top: name goes to the bottom (no title there) or the photo is lowered (title at the bottom)
+    const ft = (window.FACETOP || {})[g.k], low = ft && 0.2 + 0.8 * ft.t < 0.25, down = low && !PF.t1, imH = low && PF.t1 ? Math.min(80, 75 / (1 - ft.t)).toFixed(1) + '%' : '';
+    if (PF) return `<a class="fr ${size} pfh${down ? ' tagdown' : ''}" style="--p1:${PF.col[0]};--p2:${PF.col[1]};--p3:${PF.col[2]}" ${href}><span class="pc-hero"><span class="pc-pn l"></span><span class="pc-pn r"></span><span class="pc-pn m"></span><span class="pc-glow"></span>
+      <img loading="lazy" src="${esc(PF.img)}" alt="${esc(g.n)}"${imH ? ` style="height:${imH}"` : ''}><span class="pc-tag torn" style="font-size:${Math.min(8.6, 160 / (PF.tag || 'Hoxhë ' + nm).length).toFixed(2)}cqw">${esc(PF.tag || 'Hoxhë ' + nm)}</span>${PF.t1 ? `<span class="pc-title"><span class="t1 torn">${esc(PF.t1)}</span><span class="t2">${esc(PF.t2)}</span></span>` : ''}</span>
       <span class="fr-bar">${isP ? 'Profili · ' + g.c + ' video →' : g.c + ' video ↗'}</span></a>`;
     return `<a class="fr ${size}${has ? '' : ' noimg'}" style="--h1:${h1};--h2:${h2}" ${href}>${has ? `<img loading="lazy" src="img/hox/${g.k}.webp?v=22" alt="${esc(g.n)}">` : `<span class="ini">${esc(ini)}</span>`}<span class="hn"><small>Hoxhë</small><b>${esc(nm)}</b><i>${g.c} video ↗</i></span></a>`;
   };
