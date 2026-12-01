@@ -524,8 +524,10 @@ function homeProfiles() {
   const FIRST = ['bekir', 'sadullah', 'zekerija', 'omer', 'ekrem', 'ahmed', 'jusuf', 'sabahudin', 'kujtim'];
   const keys = Object.keys(P).sort((a, b) => ((FIRST.indexOf(a) + 1 || 99) - (FIRST.indexOf(b) + 1 || 99)));
   el.innerHTML = keys.map(k => { const p = P[k], g = V.groups.find(x => x.k === k);
-    return `<a class="pcard" href="#hoxha-${k}" style="--pc:${p.col[1]}"><span class="pc-img"><img loading="lazy" src="${esc(p.img)}" alt="Hoxhë ${esc(p.name)}"></span>
+    return `<a class="pcard" href="#hoxha-${k}" style="--p1:${p.col[0]};--p2:${p.col[1]};--p3:${p.col[2]}"><span class="pc-hero"><span class="pc-pn l"></span><span class="pc-pn r"></span><span class="pc-pn m"></span><span class="pc-glow"></span>
+      <img loading="lazy" src="${esc(p.img)}" alt="Hoxhë ${esc(p.name)}"><span class="pc-tag torn">${esc(p.tag)}</span><span class="pc-title"><span class="t1 torn">${esc(p.t1)}</span><span class="t2">${esc(p.t2)}</span></span></span>
       <span class="pc-txt"><small>Hoxhë</small><b>${esc(p.name)}</b><i>${esc(p.sub)}</i><em>Profili${g && g.c ? ' · ' + g.c + ' video' : ''} →</em></span></a>`; }).join('');
+  $$('#homeProfiles .torn').forEach(torn);
 }
 
 /* ---------- router ---------- */

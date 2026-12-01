@@ -880,7 +880,7 @@ html.onb-on,html.onb-on body{overflow:hidden}
 .fr.big:not(.pfx) img{bottom:64px;height:calc(97% - 64px)}
 
 /* Kreu: "Njihuni me hoxhallarët" — kartela profili */
-.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
 .pcard{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line2);transition:transform .2s}
 .pcard:hover{transform:translateY(-3px)}
 .pc-img{position:relative;display:block;aspect-ratio:4/4.2;overflow:hidden;background:radial-gradient(48% 40% at 50% 38%,rgba(255,240,215,.7),rgba(255,200,140,.22) 50%,transparent 76%),var(--pc,#a8323e)}
@@ -891,3 +891,18 @@ html.onb-on,html.onb-on body{overflow:hidden}
 .pc-txt i{font:500 13px/1.35 var(--body);font-style:normal;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pc-txt em{font:700 12.5px var(--body);font-style:normal;color:var(--sun);margin-top:4px}
 @media (max-width:420px){.pcards{grid-template-columns:1fr 1fr;gap:10px}.pc-txt b{font-size:16px}}
+
+/* Kreu: kartela = pamja e profilit (mur gri, tri panele, bardh e zi, letra me emrin, titulli) */
+.pc-hero{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;background:#6d6d6d url(img/profil/wall.webp) center/cover;container-type:inline-size}
+.pc-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(10,7,5,.55));z-index:3;pointer-events:none}
+.pc-pn{position:absolute;bottom:0;box-shadow:0 6px 22px rgba(0,0,0,.35)}
+.pc-pn.l{left:6%;width:27%;top:24%;background:var(--p1)}
+.pc-pn.r{right:6%;width:27%;top:30%;background:var(--p3)}
+.pc-pn.m{left:28%;width:44%;top:9%;z-index:1;background:var(--p2);background:linear-gradient(180deg,color-mix(in srgb,var(--p2) 88%,#fff),var(--p2) 55%,color-mix(in srgb,var(--p2) 70%,#000))}
+.pc-glow{position:absolute;left:50%;top:36%;width:86%;padding-top:86%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,240,215,.85),rgba(255,200,140,.3) 50%,transparent 72%);z-index:1}
+.pc-hero img{position:absolute;left:50%;bottom:0;height:80%;width:auto;max-width:none;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
+.pc-tag{position:absolute;left:4%;top:4%;z-index:4;background:#f2ebdf;color:#1a1410;font:700 13px/1 Hand,"Segoe Print",cursive;font-size:7.6cqw;padding:5px 9px 6px;transform:rotate(-5deg);white-space:nowrap}
+.pc-title{position:absolute;left:0;right:0;bottom:7%;z-index:4;display:flex;flex-direction:column;align-items:center;text-transform:uppercase;font-family:var(--display);font-weight:800;letter-spacing:-.01em}
+.pc-title span{display:inline-block;line-height:1;white-space:nowrap;font-size:14px;font-size:7.6cqw;padding:4px 8px 5px}
+.pc-title .t1{background:#f7f3ec;color:#111;transform:rotate(-1.5deg);margin-bottom:3px}
+.pc-title .t2{background:var(--p2);color:#fff;transform:rotate(1deg);box-shadow:0 6px 14px rgba(0,0,0,.35)}
