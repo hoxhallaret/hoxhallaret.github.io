@@ -332,7 +332,7 @@ window.PROFILES = {
   vedat: {
     name: 'Vedat Skenderi', tag: 'Hoxhë Vedat Skenderi', t1: 'Autor i librit', t2: '“Fikhu hanefi”.',
     sub: 'Hatib dhe ligjërues, autor i librit “Fikhu hanefi”.',
-    img: 'img/profil/vedat.webp?v=43036', col: ['#bc7554', '#6e47bc', '#3f9e44'],
+    img: 'img/profil/vedat.webp?v=43139', col: ['#bc7554', '#6e47bc', '#3f9e44'],
     facts: [['Hutbet', 'Xhamia “Kasim Beu”, Shkup'], ['Libri', '“Fikhu hanefi” (2024)'], ['Ligjëron', 'ALBISLAM, 7DOBI+, kanali i tij'], ['Seritë', '“Besimi në Ahiret”, “Virtytet e zemrës”']],
     sec: [
       { h: 'Identiteti', p: ['Hoxhë Vedat Skenderi ka mbajtur hutbe në xhaminë “Kasim Beu” në Shkup. Ligjërues i serive “Besimi në Ahiret” (ALBISLAM), për pejgamberët (7DOBI+) dhe “Virtytet e zemrës” në kanalin e tij.',
