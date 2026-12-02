@@ -11,6 +11,8 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('hx-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('hx-' + k, JSON.stringify(v)); } catch (e) {} }
 };
+// user 2 Dec: the order of the hoxhas everywhere (video chips, carousel, lists); the rest follow by number of videos
+window.HOXORD = ['bekir', 'sadullah', 'omer', 'zekerija', 'ekrem', 'kujtim', 'sabahudin', 'ferid', 'ahmed', 'jusuf'];
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 const dayNo = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
 let toastT;
@@ -310,7 +312,7 @@ function hoxList() {
   const PAL = [['#5c310d', '#2b1605'], ['#1d3b6e', '#0b1730'], ['#6b3b1d', '#2a160a'], ['#4a2a6b', '#1c0f2e'], ['#683b0c', '#2d1a05'], ['#6b1d3b', '#2c0a18']];
   const imgs = new Set(window.HOXIMG || []);
   // the user's order (1 Dec 2026): these first, then the rest by photo + number of videos
-  const FIRST = ['bekir', 'sadullah', 'zekerija', 'omer', 'ekrem', 'ahmed', 'jusuf', 'sabahudin', 'kujtim'], ord = k => { const i = FIRST.indexOf(k); return i < 0 ? 99 : i; };
+  const FIRST = window.HOXORD, ord = k => { const i = FIRST.indexOf(k); return i < 0 ? 99 : i; };
   const gs = V.groups.filter(g => g.pl && !['quran', 'dua', 'komplet', 'others'].includes(g.k)).sort((a, b) => (ord(a.k) - ord(b.k)) || (imgs.has(b.k) - imgs.has(a.k)) || b.c - a.c);
   const extra = V.groups.filter(g => g.pl && ['quran', 'dua', 'komplet', 'others'].includes(g.k));
   const frame = (g, i) => {
@@ -495,6 +497,7 @@ $('#cReset').onclick = () => { if (Date.now() - cResetArm > 3000) { cResetArm = 
 $('#tCount').addEventListener('click', e => { const b = e.target.closest('[data-ph]'); if (b) { cPh = +b.dataset.ph; store.set('cph', cPh); } });
 
 /* ---------- videos ---------- */
+
 const G = Object.fromEntries(V.groups.map(g => [g.k, g]));
 const vIdx = V.videos.map(v => norm(v.t + ' ' + (G[v.g] ? G[v.g].n : '')));
 let vTp = '', vHx = '', vQ = '', vShown = 36;
@@ -510,7 +513,7 @@ function videoCard(v) {
 }
 function videos() {
   $('#vtf').innerHTML = `<button class="fchip" data-vtp="" aria-pressed="${!vTp}">Të gjitha temat</button>` + V.topics.filter(t => t.c).map(t => `<button class="fchip" data-vtp="${t.k}" aria-pressed="${vTp === t.k}">${esc(t.n)}<small>${t.c}</small></button>`).join('');
-  $('#vhf').innerHTML = `<button class="fchip" data-vhx="" aria-pressed="${!vHx}">Të gjithë hoxhallarët</button>` + V.groups.filter(g => g.c).map(g => `<button class="fchip" data-vhx="${g.k}" aria-pressed="${vHx === g.k}">${esc(g.n.replace(/^Hoxhë\s+/, ''))}<small>${g.c}</small></button>`).join('');
+  $('#vhf').innerHTML = `<button class="fchip" data-vhx="" aria-pressed="${!vHx}">Të gjithë hoxhallarët</button>` + V.groups.filter(g => g.c).sort((a, b) => ((HOXORD.indexOf(a.k) + 1 || 99) - (HOXORD.indexOf(b.k) + 1 || 99)) || b.c - a.c).map(g => `<button class="fchip" data-vhx="${g.k}" aria-pressed="${vHx === g.k}">${esc(g.n.replace(/^Hoxhë\s+/, ''))}<small>${g.c}</small></button>`).join('');
   vRender();
 }
 function vRender() {
@@ -613,7 +616,7 @@ function hoxhaPage(k) {
 /* Kreu: one card per hoxha profile (B&W photo on his own colour, name, who he is) -> #hoxha-KEY */
 function homeProfiles() {
   const el = $('#homeProfiles'), P = window.PROFILES || {}; if (!el) return;
-  const FIRST = ['bekir', 'sadullah', 'zekerija', 'omer', 'ekrem', 'ahmed', 'jusuf', 'sabahudin', 'kujtim'];
+  const FIRST = window.HOXORD;
   const keys = Object.keys(P).sort((a, b) => ((FIRST.indexOf(a) + 1 || 99) - (FIRST.indexOf(b) + 1 || 99)));
   el.innerHTML = keys.map(k => { const p = P[k], g = V.groups.find(x => x.k === k);
     return `<a class="pcard" href="#hoxha-${k}" style="--p1:${p.col[0]};--p2:${p.col[1]};--p3:${p.col[2]}"><span class="pc-hero"><span class="pc-pn l"></span><span class="pc-pn r"></span><span class="pc-pn m"></span><span class="pc-glow"></span>
@@ -627,7 +630,7 @@ function homeProfiles() {
 function hoxCarousel() {
   const el = $('#hoxCar'); if (!el || el.dataset.b) return; el.dataset.b = '1';
   const imgs = new Set(window.HOXIMG || []), P = window.PROFILES || {}, L = window.HOXLOOK || {};
-  const FIRST = ['bekir', 'sadullah', 'zekerija', 'omer', 'ekrem', 'ahmed', 'jusuf', 'sabahudin', 'kujtim'], ord = k => { const i = FIRST.indexOf(k); return i < 0 ? 99 : i; };
+  const FIRST = window.HOXORD, ord = k => { const i = FIRST.indexOf(k); return i < 0 ? 99 : i; };
   const gs = V.groups.filter(g => g.pl && !['quran', 'dua', 'komplet', 'others'].includes(g.k) && (P[g.k] || L[g.k] || imgs.has(g.k)))
     .sort((a, b) => (ord(a.k) - ord(b.k)) || ((!!P[b.k]) - (!!P[a.k])) || b.c - a.c);
   const extra = V.groups.filter(g => g.pl && ['quran', 'dua', 'komplet', 'others'].includes(g.k));
@@ -724,6 +727,7 @@ function route() {
     if (h === 'thenie') { location.replace('#studio'); return; }
   } else if (h === 'kreu') { homeDhikrTile(); homeCountTile(); heroNext(); }
   else if (h === 'numeruesi') paintDial();
+  if (h === 'video' && !sub) { vHx = ''; vTp = ''; }
   if (h === 'video' && sub) { if (sub.startsWith('hx-')) { vHx = sub.slice(3); vTp = ''; } else vTp = V.topics.some(t => t.k === sub) ? sub : ''; vShown = 36; videos();
     const on = $('#vhf [aria-pressed="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' }); }
   if (h === 'hoxha') hoxhaPage(sub);

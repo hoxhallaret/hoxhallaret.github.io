@@ -386,3 +386,5 @@ b,strong{font-weight:800}
 .sq-full summary::before{content:"＋ "}
 .sq-full[open] summary::before{content:"－ "}
 .dtk-no{font-size:28px}
+/* carousel: 2nd title line on a brown box (was white text on nothing) */
+.cf .pc-title .t2{background:#7a4518;color:#fff}
