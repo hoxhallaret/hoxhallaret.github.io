@@ -359,3 +359,22 @@ b,strong{font-weight:800}
 .dkpg-foot{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:6;padding:10px;margin:14px -10px 0;background:rgba(20,15,11,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 @media (min-width:900px){.dkpg-foot{bottom:16px}}
 .dk.dkpg{overflow:visible}
+
+/* Dhikri rolling downwards + round buttons + surah blocks (user 2 Dec) */
+#dl .dk.dkpg{margin:0 auto 26px;scroll-margin-top:84px}
+.dkp-dots{position:sticky;top:64px;z-index:7;padding:8px 0;background:linear-gradient(var(--bg) 70%,transparent)}
+.dkp-dots i{cursor:pointer}
+.dkpg-foot{display:flex;justify-content:center;align-items:flex-start;gap:28px;padding:12px 10px 10px}
+.rbtn{all:unset;box-sizing:border-box;cursor:pointer;width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-family:var(--display);-webkit-tap-highlight-color:transparent;box-shadow:0 10px 22px -10px rgba(0,0,0,.6);transition:transform .12s}
+.rbtn:active{transform:scale(.94)}
+.rbtn b{font:800 30px/1 var(--display);font-variant-numeric:tabular-nums}
+.rbtn small{font:700 10.5px/1.1 var(--display);text-align:center;max-width:76px;opacity:.9}
+.rtap{background:var(--sun);color:#fff}
+.rtap[disabled]{background:#3a7a45;cursor:default}
+.rtap.hit{animation:nhitp .25s}
+.rdone{background:#f4efe4;color:#15110d}
+.sura-b{margin:22px 0 5.5em}
+.sura-b:last-child{margin-bottom:1.5em}
+.sura-h{font:800 calc(22px * var(--tz,1))/1.2 var(--display);letter-spacing:-.01em;margin:0 0 8px;color:var(--fg)}
+.mbp .sura-h{color:#24170c}

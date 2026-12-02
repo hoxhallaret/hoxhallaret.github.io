@@ -69,9 +69,9 @@ function prayers(i) {
   return c.p.map((p0, j) => { const F = (window.MB_FULL || {})[p0.id], p = F ? Object.assign({}, p0, F) : p0, guide = p.ar.trim() === '(Tekst udhëzimi)';
     return `<div class="mbp${guide ? ' guide' : ''}">
       <span class="eyebrow">${esc(p.ti)}${guide ? ' · Udhëzim' : ''}</span>
-      ${guide ? '' : `<p class="ar" lang="ar" dir="rtl">${esc(p.ar)}</p>`}
+      ${F && F.parts ? window.HX.duaBody(p, T, x => x) : `${guide ? '' : `<p class="ar" lang="ar" dir="rtl">${esc(p.ar)}</p>`}
       ${p.tr ? `<p class="tr">${esc(p.tr)}</p>` : ''}
-      <p class="sq">${T(p.sq)}</p>
+      <p class="sq">${T(p.sq)}</p>`}
       <p class="src"><b>Burimi:</b> ${T(p.src)}</p>
       <div class="row-actions"><button class="act" data-mbc="${i}.${j}">Kopjo</button><button class="act" data-mbs="${i}.${j}">Shpërndaj</button></div>
     </div>`; }).join('');
