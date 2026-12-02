@@ -68,7 +68,7 @@ function prayers(i) {
   const c = MB[i];
   return c.p.map((p0, j) => { const F = (window.MB_FULL || {})[p0.id], p = F ? Object.assign({}, p0, F) : p0, guide = p.ar.trim() === '(Tekst udhëzimi)';
     return `<div class="mbp${guide ? ' guide' : ''}">
-      <span class="eyebrow">${esc(p.ti)}${guide ? ' · Udhëzim' : ''}</span>
+      <span class="eyebrow">${esc(p.ti.replace(/^Lutja Nr\. \d+/, 'Lutja ' + (j + 1)))}${guide ? ' · Udhëzim' : ''}</span>
       ${F && F.parts ? window.HX.duaBody(p, T, x => x) : `${guide ? '' : `<p class="ar" lang="ar" dir="rtl">${esc(p.ar)}</p>`}
       ${p.tr ? `<p class="tr">${esc(p.tr)}</p>` : ''}
       <p class="sq">${T(p.sq)}</p>`}

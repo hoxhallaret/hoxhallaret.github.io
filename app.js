@@ -404,8 +404,8 @@ function dhikr() {
   $('#dl').innerHTML = `<div class="dkp-dots">${items.map((x, k) => `<i data-dj="${k}" class="${(st[x.id] || 0) >= x.x ? 'ok' : ''}"></i>`).join('')}</div>` +
     items.map((_, i) => { const d = dGet(i), n = st[d.id] || 0, left = Math.max(0, d.x - n), done = left === 0;
       return `<article class="dk dkpg${done ? ' done' : ''}" data-i="${i}" id="dk${i}">
-      <div class="dkpg-h"><span class="dk-ic">${dMode === 'm' ? ICON.sun : ICON.moon}</span><span class="eyebrow">${esc(d.no)} · ${i + 1} / ${items.length}</span></div>
-      <h3 class="dk-t">${esc(d.ti)}</h3>
+      <div class="dkpg-h"><span class="dk-ic">${dMode === 'm' ? ICON.sun : ICON.moon}</span><span class="eyebrow">${i + 1} nga ${items.length}</span></div>
+      <h3 class="dk-t">${/^Lutja Nr\./.test(d.ti) ? 'Dhikri ' + (i + 1) : esc(d.ti)}</h3>
       ${dBody(d)}
       <p class="src"><b>Burimi:</b> ${TS(d.src)}</p>
       <div class="dkpg-foot">
