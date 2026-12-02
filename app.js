@@ -368,53 +368,73 @@ const dItems = m => MBD.filter(x => x.w === 'me' || x.w === m || x.w === 'd');
 const dKey = m => 'dh2-' + today() + '-' + m;
 const dState = m => store.get(dKey(m), {});
 let dMode = mode;
+// user 2 Dec: the adhkar open by themselves one after the other, like the pages of the Qur'an: one page per dhikr,
+// counter on the page, when its count is reached the page turns to the next; plus "U krye", back / next and swipe.
+let dPage = -1;
+const dGet = i => { const d0 = dItems(dMode)[i]; if (!d0) return null; const E = dMode === 'e' && (window.MB_EVE || {})[d0.id];
+  return E ? Object.assign({}, d0, E, { lead: (E.sq.replace(/^[(\s]+/, '').match(/^[^.!?]+[.!?]/) || [E.sq])[0] }) : d0; };
 function dhikr() {
   $('#segM').setAttribute('aria-pressed', dMode === 'm'); $('#segE').setAttribute('aria-pressed', dMode === 'e');
   const W = dMode === 'm' ? 'MËNGJESIT' : 'MBRËMJES';
   $('#dhTitle').textContent = W; $('#dhEcho').textContent = W;
   $('#v-dhikri').classList.toggle('eve', dMode === 'e');
   const items = dItems(dMode), st = dState(dMode);
-  $('#dl').innerHTML = items.map((d0, i) => { const E = dMode === 'e' && (window.MB_EVE || {})[d0.id], d = E ? Object.assign({}, d0, E, { lead: (E.sq.replace(/^[(\s]+/, '').match(/^[^.!?]+[.!?]/) || [E.sq])[0] }) : d0;
-    const n = st[d.id] || 0, left = Math.max(0, d.x - n), done = left === 0;
-    return `<article class="dk${done ? ' done' : ''}" data-i="${i}">
-      <button class="dk-h" data-dko="${i}"><span class="dk-ic">${dMode === 'm' ? ICON.sun : ICON.moon}</span><span class="dk-no">(${String(i + 1).padStart(2, '0')})</span>
-      <b class="dk-t">${esc(d.ti)}</b><span class="dk-d">${TS(d.lead)}</span>
-      <span class="dk-go">${done ? 'U KRYE ✓' : d.x > 1 ? `LEXO · ${d.x} HERË` : 'LEXO'} <i>↗</i></span></button>
-      <div class="dk-b">
-        <span class="eyebrow">${esc(d.no)}</span>
-        <p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p><p class="tr">${esc(d.tr)}</p><p class="sq">${TS(d.sq.replace(/\s*\((Thuhet katër herë\. )?Kur (të )?ngrysemi, themi:[\s\S]*$/, ''))}</p>
-        <p class="src"><b>Burimi:</b> ${TS(d.src)}</p>
-        <div class="foot">${d.w === 'd' ? '<span class="chip">Çdo ditë</span>' : '<span></span>'}
-        <button class="tap" data-tap="${i}" aria-label="Lexova, mbeten ${left}"><span class="num">${done ? ICON.check.replace('<svg', '<svg width="20" height="20"') : left}</span>${done ? 'U krye' : d.x > 1 ? `Lexova · ${d.x} herë` : 'Lexova'}</button></div>
+  if (dPage < 0 || dPage >= items.length) { dPage = items.findIndex(x => (st[x.id] || 0) < x.x); if (dPage < 0) dPage = 0; }
+  dRender(0); dProgress();
+}
+function dRender(dir) {
+  const items = dItems(dMode), st = dState(dMode), i = dPage, d = dGet(i); if (!d) return;
+  const n = st[d.id] || 0, left = Math.max(0, d.x - n), done = left === 0;
+  $('#dl').innerHTML = `<div class="dkp-top"><button class="dkp-nav" data-dnav="-1" ${i ? '' : 'disabled'} aria-label="Dhikri para">‹</button>
+      <span class="dkp-pg"><b>${i + 1}</b> / ${items.length}</span>
+      <button class="dkp-nav" data-dnav="1" ${i < items.length - 1 ? '' : 'disabled'} aria-label="Dhikri pas">›</button></div>
+    <div class="dkp-dots">${items.map((x, k) => `<i class="${(st[x.id] || 0) >= x.x ? 'ok' : ''}${k === i ? ' on' : ''}"></i>`).join('')}</div>
+    <article class="dk dkpg${done ? ' done' : ''}${dir ? (dir > 0 ? ' turn-n' : ' turn-p') : ''}">
+      <div class="dkpg-h"><span class="dk-ic">${dMode === 'm' ? ICON.sun : ICON.moon}</span><span class="eyebrow">${esc(d.no)}</span></div>
+      <h3 class="dk-t">${esc(d.ti)}</h3>
+      <p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p><p class="tr">${esc(d.tr)}</p>
+      <p class="sq">${TS(d.sq.replace(/\s*\((Thuhet katër herë\. )?Kur (të )?ngrysemi, themi:[\s\S]*$/, ''))}</p>
+      <p class="src"><b>Burimi:</b> ${TS(d.src)}</p>
+      <div class="dkpg-foot">
+        <button class="dkp-tap" data-tap="${i}" ${done ? 'disabled' : ''} aria-label="Lexova, mbeten ${left}"><span class="num">${done ? '✓' : left}</span><span>${done ? 'U lexua' : d.x > 1 ? `Prek pas çdo leximi · ${d.x} herë` : 'Prek kur ta lexosh'}</span></button>
+        <button class="dkp-done" data-ddone="${i}">${done ? 'Tjetri →' : 'U krye ✓'}</button>
       </div>
     </article>`;
-  }).join('');
-  dProgress();
 }
 function dProgress() {
   const items = dItems(dMode), st = dState(dMode), done = items.filter(x => (st[x.id] || 0) >= x.x).length;
   $('#dhCount').textContent = `${done} / ${items.length}`; $('#dhBar').style.width = (items.length ? 100 * done / items.length : 0) + '%';
 }
+function dGo(to) {
+  const items = dItems(dMode); if (to < 0 || to >= items.length || to === dPage) return;
+  const dir = to > dPage ? 1 : -1; dPage = to; dRender(dir);
+  const top = $('#dl').getBoundingClientRect().top; if (top < 60 || top > innerHeight * .5) $('#dl').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function dFinish(i) {
+  const d = dGet(i), st = dState(dMode); st[d.id] = d.x; store.set(dKey(dMode), st); dProgress(); homeDhikrTile();
+  if (i < dItems(dMode).length - 1) setTimeout(() => dGo(i + 1), 420); else { dRender(0); toast('Elhamdulilah, i përfundove të gjitha dhikret!'); }
+}
 $('#dl').addEventListener('click', e => {
-  const o = e.target.closest('[data-dko]');
-  if (o) { const c = o.closest('.dk'), on = !c.classList.contains('open'); $$('#dl .dk.open').forEach(x => x.classList.remove('open')); c.classList.toggle('open', on);
-    if (on) setTimeout(() => c.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); return; }
+  const nv = e.target.closest('[data-dnav]'); if (nv) { dGo(dPage + +nv.dataset.dnav); return; }
+  const dn = e.target.closest('[data-ddone]');
+  if (dn) { const i = +dn.dataset.ddone, d = dGet(i), st = dState(dMode); if ((st[d.id] || 0) >= d.x) dGo(i + 1); else { navigator.vibrate && navigator.vibrate([20, 40, 30]); dFinish(i); } return; }
   const b = e.target.closest('[data-tap]'); if (!b) return;
-  const i = +b.dataset.tap, d = dItems(dMode)[i], st = dState(dMode);
+  const i = +b.dataset.tap, d = dGet(i), st = dState(dMode);
   if ((st[d.id] || 0) >= d.x) return;
   st[d.id] = (st[d.id] || 0) + 1; store.set(dKey(dMode), st);
-  if (navigator.vibrate) navigator.vibrate(st[d.id] >= d.x ? [20, 40, 30] : 12);
-  const card = b.closest('.dk'), left = d.x - st[d.id];
-  if (left <= 0) { card.classList.add('done'); b.innerHTML = `<span class="num">${ICON.check.replace('<svg', '<svg width="20" height="20"')}</span>U krye`;
-    card.querySelector('.dk-go').innerHTML = 'U KRYE ✓ <i>↗</i>';
-    const nx = card.nextElementSibling; if (nx && nx.classList.contains('dk')) setTimeout(() => { card.classList.remove('open'); nx.classList.add('open'); nx.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 450); }
-  else b.querySelector('.num').textContent = left;
-  dProgress(); homeDhikrTile();
+  const left = d.x - st[d.id];
+  if (navigator.vibrate) navigator.vibrate(left <= 0 ? [20, 40, 30] : 12);
+  if (left <= 0) { b.querySelector('.num').textContent = '✓'; b.closest('.dk').classList.add('done'); dFinish(i); }
+  else { b.querySelector('.num').textContent = left; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); dProgress(); homeDhikrTile(); }
 });
-$('#segM').onclick = () => { dMode = 'm'; dhikr(); };
-$('#segE').onclick = () => { dMode = 'e'; dhikr(); };
-$('#dhReset').onclick = () => { store.set(dKey(dMode), {}); dhikr(); homeDhikrTile(); };
-$('#dhGo').onclick = () => { const f = $('#dl .dk:not(.done)') || $('#dl .dk'); if (f) { f.classList.add('open'); f.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+let dSw = null;
+$('#dl').addEventListener('touchstart', e => { const t = e.touches[0]; dSw = { x: t.clientX, y: t.clientY }; }, { passive: true });
+$('#dl').addEventListener('touchend', e => { if (!dSw) return; const t = e.changedTouches[0], dx = t.clientX - dSw.x, dy = t.clientY - dSw.y; dSw = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) dGo(dPage + (dx < 0 ? 1 : -1)); }, { passive: true });
+$('#segM').onclick = () => { dMode = 'm'; dPage = -1; dhikr(); };
+$('#segE').onclick = () => { dMode = 'e'; dPage = -1; dhikr(); };
+$('#dhReset').onclick = () => { store.set(dKey(dMode), {}); dPage = 0; dhikr(); homeDhikrTile(); };
+$('#dhGo').onclick = () => { const items = dItems(dMode), st = dState(dMode); const f = items.findIndex(x => (st[x.id] || 0) < x.x); dPage = f < 0 ? 0 : f; dRender(0); $('#dl').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
 /* ---------- counter (1 Dec 2026, user rule 3): pinned paper notes on a board, one per dhikr word,
    each shows how many times it was said TODAY; saved on the phone (localStorage), stays after leaving the app ---------- */
