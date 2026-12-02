@@ -388,3 +388,18 @@ b,strong{font-weight:800}
 .dtk-no{font-size:28px}
 /* carousel: 2nd title line on a brown box (was white text on nothing) */
 .cf .pc-title .t2{background:#7a4518;color:#fff}
+/* Dhikri in the hadith-card design (user 2 Dec): light card (also on the dark screen) + text in a black box */
+#dl .dk.dkpg{background:#f4f2ee;color:#111;border:none}
+#dl .dkpg .eyebrow{color:#6b6258}
+#dl .dkpg .dk-t{color:#111}
+#dl .dkpg .dk-ic{background:#111;color:#f4f2ee;border:none}
+.dk-box{background:#0b0b0b;color:#f4f2ee;padding:18px 18px 14px;margin:12px 0 10px;clip-path:polygon(0% 1.5px,6% 0px,13% 2.5px,21% .5px,29% 2px,38% 0px,47% 2.5px,56% 1px,64% 2.5px,73% .5px,82% 2px,91% 0px,100% 2px,calc(100% - 2px) 25%,100% 50%,calc(100% - 1.5px) 75%,100% calc(100% - 2px),92% 100%,83% calc(100% - 2.5px),74% calc(100% - .5px),65% calc(100% - 2px),55% 100%,46% calc(100% - 2.5px),37% calc(100% - 1px),28% calc(100% - 2.5px),19% calc(100% - .5px),10% calc(100% - 2px),0% 100%,1.5px 75%,0px 50%,2px 25%)}
+.dk-box .ar{color:#fff}
+.dk-box .tr{color:#e9b87a}
+.dk-box .sq{color:#f4f2ee}
+.dk-box .sura-h{color:#fff}
+.dk-box .sq-full summary{color:#b9b1a6}
+#dl .dkpg .src{color:#4a4339}
+#dl .dkpg .src b{color:#111}
+#dl .dkpg .dkpg-foot{background:rgba(244,242,238,.94)}
+#dl .dkpg.done{box-shadow:inset 0 0 0 3px #3a7a45}

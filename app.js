@@ -408,7 +408,7 @@ function dhikr() {
       return `<article class="dk dkpg${done ? ' done' : ''}" data-i="${i}" id="dk${i}">
       <div class="dkpg-h"><span class="dk-ic">${dMode === 'm' ? ICON.sun : ICON.moon}</span><span class="eyebrow">${i + 1} nga ${items.length}</span></div>
       <h3 class="dk-t">${/^Lutja Nr\./.test(d.ti) ? 'Dhikri ' + (i + 1) : esc(d.ti)}</h3>
-      ${dBody(d)}
+      <div class="dk-box">${dBody(d)}</div>
       <p class="src"><b>Burimi:</b> ${TS(d.src)}</p>
       <div class="dkpg-foot">
         <button class="rbtn rtap" data-tap="${i}" ${done ? 'disabled' : ''} aria-label="Lexova, mbeten ${left}"><b class="num">${done ? '✓' : left}</b><small>${done ? 'u lexua' : d.x > 1 ? 'prek pas leximit' : 'prek kur ta lexosh'}</small></button>
