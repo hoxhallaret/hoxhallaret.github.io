@@ -422,3 +422,6 @@ b,strong{font-weight:800}
   .pc-hero::after{display:none}
   .dk-box,.hc-box{-webkit-clip-path:none;clip-path:none}
 }
+/* smooth scroll (user 2 Dec): everything that moves stands still while scrolling */
+.is-scrolling .hw-track,.is-scrolling .cf-beam,.is-scrolling .dw-t{animation-play-state:paused}
+.is-scrolling .hcar.anim .cf{transition:none}
