@@ -31,8 +31,8 @@ let built = false, open = '', q = '';
 const cap = s => s.charAt(0) + s.slice(1).toLowerCase();
 // user 1 Dec: "(Lavdërimi dhe paqja e Allahut qofshin me të)" -> the Arabic ﷺ (shorter to read); the rest of the text stays as it is
 const SAW = /\s*\((?:lavdërimi dhe paqja e allahut qofshin me të|paqja dhe bekimet e allahut qofshin mbi të!?|lavdërimi dhe paqja qoftë për të|lavdërimi dhe paqja qofshin për të|s\.a\.u\.s\.?)\)/gi;
-const T = s => esc(s).replace(SAW, ' <span class="saw">ﷺ</span>');
-const TP = s => s.replace(SAW, ' ﷺ');
+const T = s => esc(window.HX.noGdh(s)).replace(SAW, ' <span class="saw">ﷺ</span>');
+const TP = s => window.HX.noGdh(s).replace(SAW, ' ﷺ');
 const nP = g => g[3].reduce((a, i) => a + ((MB[i] && MB[i].p.length) || 0), 0);
 const text = (c, p) => TP(`${c.n}\n\n${p.ar}\n\n${p.tr}\n\n${p.sq}\n\n${p.src}`);
 // user 1 Dec: show / hide the Arabic and the Latin (e.g. keep only Albanian); saved on the phone, same switch on Lutjet + Dhikri

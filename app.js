@@ -363,7 +363,10 @@ const MBD = (() => { const c = (window.MBUROJA || [])[26]; if (!c) return [];
     return { id: p.id, no: p.ti.replace(/\s*\(.*$/, ''), ti: ttl, lead: (l => l.charAt(0).toUpperCase() + l.slice(1))(lead.trim().replace(/[)\s]+$/, '')), ar: p.ar, tr: p.tr, sq: p.sq, src: p.src, x, w };
   }); })();
 const SAW = /\s*\((?:lavdërimi dhe paqja e allahut qofshin me të|paqja dhe bekimet e allahut qofshin mbi të!?|lavdërimi dhe paqja qoftë për të|lavdërimi dhe paqja qofshin për të|s\.a\.u\.s\.?)\)/gi;
-const TS = s => esc(s).replace(SAW, ' <span class="saw">ﷺ</span>');
+// user 2 Dec: never show "u gdhimë / gdhihet …": the simple word "u zgjuam / zgjohet" everywhere (display only)
+window.HX.noGdh = s => String(s).replace(/\b([Uu]) gdhimë/g, '$1 zgjuam').replace(/\bu gdhiva/g, 'u zgjova').replace(/(jam|është|të) gdhirë/g, '$1 zgjuar')
+  .replace(/\b(kur|të) gdhihemi/gi, (m, a) => a + ' zgjohemi').replace(/\b(kur|të) gdhihet/g, '$1 zgjohet').replace(/\b(kur|të) gdhi(jë|në)/g, '$1 zgjohet');
+const TS = s => esc(window.HX.noGdh(s)).replace(SAW, ' <span class="saw">ﷺ</span>');
 const dItems = m => MBD.filter(x => x.w === 'me' || x.w === m || x.w === 'd');
 const dKey = m => 'dh2-' + today() + '-' + m;
 const dState = m => store.get(dKey(m), {});
