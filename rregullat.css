@@ -433,3 +433,30 @@ b,strong{font-weight:800}
 }
 .hc-ph img{background:#2a2622}
 .lv-more{display:block;height:1px}
+
+/* Dhikri: plain reading page (user 2 Dec reference app) — no card, no black box, easy to read */
+#dl .dk.dz{background:none!important;border:none;border-bottom:1px solid var(--line2);box-shadow:none!important;-webkit-clip-path:none!important;clip-path:none!important;
+  padding:28px 2px 34px;margin:0 auto;max-width:760px;color:var(--fg);scroll-margin-top:76px;overflow:visible}
+.dz-top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.dz-no{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);font:600 17px/1 var(--display);color:var(--fg)}
+.dz-name{font:600 14px/1.3 var(--display);color:var(--muted)}
+.dz-x{margin-left:auto;padding:9px 15px;border-radius:14px;background:var(--surface2);color:var(--fg);font:600 14px/1 var(--display);white-space:nowrap}
+.dz-body .ar{font-size:calc(clamp(22px,5.6vw,30px) * var(--tz,1));line-height:2;color:var(--fg);margin:4px 0 14px}
+.dz-body .tr{font:300 calc(17px * var(--tz,1))/1.65 var(--body);color:var(--fg);opacity:.82;margin:0 0 18px;font-style:normal}
+.dz-body .sq,.dz-body .sq-simple{font:700 calc(18.5px * var(--tz,1))/1.6 var(--body);color:var(--fg);margin:0 0 16px}
+.dz-body .sura-h{font:700 calc(20px * var(--tz,1))/1.2 var(--display);color:var(--fg)}
+.dz-body .sq-full summary{color:var(--muted);font:600 13px/1.4 var(--display)}
+.dz-body .sq-full .sq{font-weight:400;font-size:calc(15.5px * var(--tz,1));opacity:.9}
+#dl .dz .dz-src{font:400 14px/1.6 var(--body);color:var(--muted);margin:6px 0 0}
+.dz-foot{display:flex;gap:12px;margin-top:24px}
+.dz-btn{all:unset;box-sizing:border-box;cursor:pointer;height:64px;border-radius:18px;background:var(--surface2);color:var(--fg);display:flex;align-items:center;justify-content:center;gap:10px;
+  font-family:var(--display);-webkit-tap-highlight-color:transparent;transition:transform .1s,background .2s}
+.dz-btn:active{transform:scale(.97)}
+.dz-sq{width:72px;flex:none;flex-direction:column;gap:2px}
+.dz-sq small{font:600 10.5px/1 var(--display);color:var(--muted)}
+.dz-wide{flex:1}
+.dz-wide b{font:700 24px/1 var(--display);font-variant-numeric:tabular-nums}
+.dz-wide small{font:500 13px/1.2 var(--display);color:var(--muted)}
+.dz-wide.hit b{animation:nhitp .25s}
+.dz.done .dz-wide{background:rgba(58,122,69,.22);color:#8fdc9a}
+.dz.done .dz-no{border-color:#3a7a45;color:#8fdc9a}

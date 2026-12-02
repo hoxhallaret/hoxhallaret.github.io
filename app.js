@@ -410,14 +410,15 @@ function dhikr() {
   const items = dItems(dMode), st = dState(dMode);
   $('#dl').innerHTML = `<div class="dkp-dots">${items.map((x, k) => `<i data-dj="${k}" class="${(st[x.id] || 0) >= x.x ? 'ok' : ''}"></i>`).join('')}</div>` +
     items.map((_, i) => { const d = dGet(i), n = st[d.id] || 0, left = Math.max(0, d.x - n), done = left === 0;
-      return `<article class="dk dkpg${done ? ' done' : ''}" data-i="${i}" id="dk${i}">
-      <div class="dkpg-h"><span class="dk-ic">${dMode === 'm' ? ICON.sun : ICON.moon}</span><span class="eyebrow">${i + 1} nga ${items.length}</span></div>
-      <h3 class="dk-t">${/^Lutja Nr\./.test(d.ti) ? 'Dhikri ' + (i + 1) : esc(d.ti)}</h3>
-      <div class="dk-box">${dBody(d)}</div>
-      <p class="src"><b>Burimi:</b> ${TS(d.src)}</p>
-      <div class="dkpg-foot">
-        <button class="rbtn rtap" data-tap="${i}" ${done ? 'disabled' : ''} aria-label="Lexova, mbeten ${left}"><b class="num">${done ? '✓' : left}</b><small>${done ? 'u lexua' : d.x > 1 ? 'prek pas leximit' : 'prek kur ta lexosh'}</small></button>
-        <button class="rbtn rdone" data-ddone="${i}"><b>✓</b><small>${done ? 'tjetri' : 'u krye'}</small></button>
+      // user 2 Dec: plain, light reading page (like his reference app): number, how many times, Latin light, Albanian bold, source small, wide ✓ button
+      const named = !/^Lutja Nr\./.test(d.ti);
+      return `<article class="dk dz${done ? ' done' : ''}" data-i="${i}" id="dk${i}">
+      <div class="dz-top"><span class="dz-no">${i + 1}</span>${named ? `<span class="dz-name">${esc(d.ti)}</span>` : ''}<span class="dz-x">${d.x > 1 ? d.x + ' herë' : '1 herë'}</span></div>
+      <div class="dz-body">${dBody(d)}</div>
+      <p class="src dz-src">${TS(d.src)}</p>
+      <div class="dz-foot">
+        <button class="dz-btn dz-sq rdone" data-ddone="${i}" aria-label="U krye"><b>${ICON.check.replace('<svg', '<svg width="22" height="22"')}</b><small>${done ? 'tjetri' : 'u krye'}</small></button>
+        <button class="dz-btn dz-wide rtap" data-tap="${i}" ${done ? 'disabled' : ''} aria-label="Lexova, mbeten ${left}"><b class="num">${done || d.x === 1 ? '✓' : left}</b><small>${done ? 'u lexua' : d.x > 1 ? 'prek pas çdo leximi' : 'prek kur ta lexosh'}</small></button>
       </div>
     </article>`; }).join('');
   dProgress();
