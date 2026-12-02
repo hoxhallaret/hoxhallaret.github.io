@@ -240,7 +240,8 @@ async function thumbs() {
 }
 function hoxKeys() {
   const P = window.PROFILES || {}, L = window.HOXLOOK || {}, I = new Set(window.HOXIMG || []);
-  return ((window.VID && window.VID.groups) || []).filter(g => !['quran', 'dua', 'komplet', 'others'].includes(g.k) && (P[g.k] || L[g.k] || I.has(g.k))).map(g => g.k);
+  return ((window.VID && window.VID.groups) || []).filter(g => !['quran', 'dua', 'komplet', 'others'].includes(g.k) && (P[g.k] || L[g.k] || I.has(g.k)))
+    .sort((a, b) => { const O = window.HOXORD || []; return ((O.indexOf(a.k) + 1 || 99) - (O.indexOf(b.k) + 1 || 99)) || b.c - a.c; }).map(g => g.k);   // user 2 Dec: same order as everywhere
 }
 function fillPick() {
   $('#pick').innerHTML = `<optgroup label="Hadithe">${C.H.map((h, i) => `<option value="h${i}">${esc(plain(h.t).slice(0, 70))}…</option>`).join('')}</optgroup>
