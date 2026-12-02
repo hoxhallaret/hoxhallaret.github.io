@@ -378,3 +378,11 @@ b,strong{font-weight:800}
 .sura-b:last-child{margin-bottom:1.5em}
 .sura-h{font:800 calc(22px * var(--tz,1))/1.2 var(--display);letter-spacing:-.01em;margin:0 0 8px;color:var(--fg)}
 .mbp .sura-h{color:#24170c}
+
+/* plain Albanian first, full translation on tap (user 2 Dec) */
+.sq-simple{font-weight:300}
+.sq-full{margin:4px 0 10px}
+.sq-full summary{cursor:pointer;color:var(--muted);font:700 12.5px/1.4 var(--display);letter-spacing:.04em;list-style:none}
+.sq-full summary::before{content:"＋ "}
+.sq-full[open] summary::before{content:"－ "}
+.dtk-no{font-size:28px}

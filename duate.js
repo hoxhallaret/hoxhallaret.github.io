@@ -53,14 +53,14 @@ function envelope(g) {
   const [k, n, w, ids] = g, t3 = ids.slice(0, 3);
   return `<button class="env" data-env="${k}" style="--ec:${PAL[k]}" aria-label="${esc(n)}">
     <span class="env-ph"><img loading="lazy" src="img/dua/${k}.webp" alt=""><i class="env-ov"></i><b class="env-w">${esc(w)}</b></span>
-    <span class="env-tk">${t3.map((i, j) => `<span class="tk t${j}"><em>${String(i + 1).padStart(2, '0')}</em><span>${T(cap(MB[i].n))}</span></span>`).join('')}</span>
+    <span class="env-tk">${t3.map((i, j) => `<span class="tk t${j}"><em>${j + 1}</em><span>${T(cap(MB[i].n))}</span></span>`).join('')}</span>
     <span class="env-po"><span class="env-fl"></span><span class="env-tx"><b>${esc(n)}</b><small>${ids.length} tema · ${nP(g)} lutje</small></span><span class="env-go">→</span></span>
   </button>`;
 }
-function ticket(i, openIt) {
+function ticket(i, openIt, no) {
   const c = MB[i];
   return `<article class="dtk${openIt ? ' open' : ''}" data-tk="${i}">
-    <button class="dtk-h" data-tkh="${i}" aria-expanded="${openIt ? 'true' : 'false'}"><span class="dtk-no"><small>TEMA</small>${String(i + 1).padStart(2, '0')}</span><span class="dtk-t"><b>${T(cap(c.n))}</b><small>${c.p.length} ${c.p.length === 1 ? 'lutje' : 'lutje'}</small></span><span class="dtk-ar">⌄</span></button>
+    <button class="dtk-h" data-tkh="${i}" aria-expanded="${openIt ? 'true' : 'false'}"><span class="dtk-no"><small>TEMA</small>${no || i + 1}</span><span class="dtk-t"><b>${T(cap(c.n))}</b><small>${c.p.length} ${c.p.length === 1 ? 'lutje' : 'lutje'}</small></span><span class="dtk-ar">⌄</span></button>
     <div class="dtk-b">${openIt ? prayers(i) : ''}</div>
   </article>`;
 }
@@ -81,7 +81,7 @@ function render() {
   const el = $('#duList'), nq = q.trim().toLowerCase();
   if (nq) {   // search over every topic and dua text
     const hit = MB.map((c, i) => i).filter(i => (MB[i].n + ' ' + MB[i].p.map(p => p.sq + ' ' + p.tr + ' ' + p.src).join(' ')).toLowerCase().includes(nq));
-    el.innerHTML = `<div class="tk-list">${hit.map(i => ticket(i, false)).join('') || '<p class="tkmiss">Nuk u gjet asnjë lutje.</p>'}</div>` + credit;
+    el.innerHTML = `<div class="tk-list">${hit.map((i, k) => ticket(i, true, k + 1)).join('') || '<p class="tkmiss">Nuk u gjet asnjë lutje.</p>'}</div>` + credit;
     return;
   }
   if (open) {
@@ -89,7 +89,7 @@ function render() {
     if (g[0] === 'mengjesi') { location.hash = '#dhikri'; return; }
     el.innerHTML = `<div class="env-open" style="--ec:${PAL[g[0]]}"><button class="act env-back" data-envback>← Të gjitha temat</button>
       <div class="env-ban"><img src="img/dua/${g[0]}.webp" alt=""><i class="env-ov"></i><b class="env-w">${esc(g[2])}</b><span><b>${esc(g[1])}</b><small>${g[3].length} tema · ${nP(g)} lutje</small></span></div>
-      <div class="tk-list">${g[3].map(i => ticket(i, g[3].length === 1)).join('')}</div></div>` + credit;
+      <div class="tk-list">${g[3].map((i, k) => ticket(i, true, k + 1)).join('')}</div></div>` + credit;
     return;
   }
   el.innerHTML = `<div class="envs">${GR.slice().sort((a, b) => Math.min(...a[3]) - Math.min(...b[3])).map(envelope).join('')}</div>` + credit;

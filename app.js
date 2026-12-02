@@ -381,6 +381,14 @@ window.HX.duaBody = (p, TSf, sqClean) => {
   return `<p class="ar" lang="ar" dir="rtl">${esc(p.ar)}</p><p class="tr">${esc(p.tr)}</p><p class="sq">${TSf(sqClean(p.sq))}</p>`;
 };
 const dClean = s => s.replace(/\s*\((Thuhet katër herë\. )?Kur (të )?ngrysemi, themi:[\s\S]*$/, '');
+// user 2 Dec: Albanian in plain, simple words (data/dhikr_thjeshte.js); the full translation stays one tap away
+function dBody(d) {
+  const S = (window.DH_SIMPLE || {})[d.id], simple = S && (dMode === 'e' && S.e ? S.e : S.m);
+  if (!simple) return window.HX.duaBody(d, TS, dClean);
+  if (F_(d.id) && F_(d.id).parts) return window.HX.duaBody(Object.assign({}, d, { sq: simple }), TS, x => x);
+  return `<p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p><p class="tr">${esc(d.tr)}</p><p class="sq sq-simple">${TS(simple)}</p>
+    <details class="sq-full"><summary>Përkthimi i plotë</summary><p class="sq">${TS(dClean(d.sq))}</p></details>`;
+}
 function dhikr() {
   $('#segM').setAttribute('aria-pressed', dMode === 'm'); $('#segE').setAttribute('aria-pressed', dMode === 'e');
   const W = dMode === 'm' ? 'MËNGJESIT' : 'MBRËMJES';
@@ -392,7 +400,7 @@ function dhikr() {
       return `<article class="dk dkpg${done ? ' done' : ''}" data-i="${i}" id="dk${i}">
       <div class="dkpg-h"><span class="dk-ic">${dMode === 'm' ? ICON.sun : ICON.moon}</span><span class="eyebrow">${esc(d.no)} · ${i + 1} / ${items.length}</span></div>
       <h3 class="dk-t">${esc(d.ti)}</h3>
-      ${window.HX.duaBody(d, TS, dClean)}
+      ${dBody(d)}
       <p class="src"><b>Burimi:</b> ${TS(d.src)}</p>
       <div class="dkpg-foot">
         <button class="rbtn rtap" data-tap="${i}" ${done ? 'disabled' : ''} aria-label="Lexova, mbeten ${left}"><b class="num">${done ? '✓' : left}</b><small>${done ? 'u lexua' : d.x > 1 ? 'prek pas leximit' : 'prek kur ta lexosh'}</small></button>
