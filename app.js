@@ -659,7 +659,7 @@ function hoxCarousel() {
     const ci = $('#cfI'); if (ci) ci.textContent = ((Math.round(pos) % N) + N) % N + 1;
   };
   const go = t => { cur = t; el.classList.add('anim'); pos = cur; place(); };
-  const auto = () => { clearInterval(timer); timer = setInterval(() => { if (document.hidden || !el.isConnected || !$('#v-kreu').classList.contains('on')) return; go(cur + 1); }, 2800); };
+  const auto = () => { clearInterval(timer); timer = setInterval(() => { if (document.hidden || !el.isConnected || el.classList.contains('offscreen') || !$('#v-kreu').classList.contains('on')) return; go(cur + 1); }, 2800); };
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-cfm]'); if (b) { e.preventDefault(); go(cur + +b.dataset.cfm); auto(); return; }
     const c = e.target.closest('.cf'); if (!c) return;
@@ -671,7 +671,7 @@ function hoxCarousel() {
   addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) moved = true; pos = drag.p - dx / (Math.min(300, el.clientWidth * 0.62) * 0.62); place(); });
   addEventListener('pointerup', () => { if (!drag) return; drag = null; go(Math.round(pos)); auto(); setTimeout(() => { moved = false; }, 50); });
   stage.addEventListener('mouseenter', () => clearInterval(timer)); stage.addEventListener('mouseleave', auto);
-  addEventListener('resize', place);
+  let cfW = innerWidth; addEventListener('resize', () => { if (innerWidth === cfW) return; cfW = innerWidth; place(); });   // phones fire resize while scrolling (toolbar): ignore height-only changes
   place(); auto();
 }
 
@@ -698,7 +698,7 @@ function fixTags(root) {
   });
 }
 window.HX.fixTags = fixTags;
-addEventListener('resize', () => { clearTimeout(fixTags.t); fixTags.t = setTimeout(() => fixTags(), 300); });
+let ftW = innerWidth; addEventListener('resize', () => { if (innerWidth === ftW) return; ftW = innerWidth; clearTimeout(fixTags.t); fixTags.t = setTimeout(() => fixTags(), 300); });
 
 /* ---------- router ---------- */
 const VIEWS = ['kreu', 'namazi', 'kibla', 'hadithe', 'kuran', 'mushaf', 'duate', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio', 'hoxha'];
@@ -741,7 +741,7 @@ function route() {
 addEventListener('hashchange', route);
 // the prayers (data/duas.js) load after this file: put their number on Kreu as soon as every script has run
 document.addEventListener('DOMContentLoaded', () => { const sd = document.getElementById('statDua'); if (sd && window.DUAS) sd.textContent = window.DUAS.length; });
-let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => cur === 'kreu' && drawSky(), 150); });
+let rz, rzW = innerWidth; addEventListener('resize', () => { if (innerWidth === rzW) return; rzW = innerWidth; clearTimeout(rz); rz = setTimeout(() => cur === 'kreu' && drawSky(), 150); });
 route();
 
 

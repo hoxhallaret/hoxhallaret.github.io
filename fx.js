@@ -1,9 +1,12 @@
-/* Very light parallax (1 Dec 2026, user rule 8: "pak, që mos bëhet e bezdisur"): layers shift a few px with the mouse,
-   or with the finger / tilt on the phone; eased, and off with reduced motion. CSS reads --mx / --my (-1..1). */
+/* Light parallax ONLY with a real mouse (desktop). On phones it is off: updating it while scrolling made the app stutter
+   (user 2 Dec: "kur bëj rolling ka bllokazhe"). Also pauses the Kreu film and the hoxha carousel while they are off screen. */
 (() => {
-  if (!window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const io = window.IntersectionObserver && new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('offscreen', !e.isIntersecting)), { rootMargin: '80px' });
+  const watch = () => ['heroWall', 'hoxCar'].forEach(id => { const el = document.getElementById(id); if (el && io && !el.dataset.io) { el.dataset.io = 1; io.observe(el); } });
+  watch(); addEventListener('hashchange', () => setTimeout(watch, 400)); setTimeout(watch, 1500);
+  if (!window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   const R = document.documentElement.style;
-  let tx = 0, ty = 0, x = 0, y = 0, raf = 0, tilt = false;
+  let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
   const step = () => {
     x += (tx - x) * 0.07; y += (ty - y) * 0.07;
     R.setProperty('--mx', x.toFixed(3)); R.setProperty('--my', y.toFixed(3));
@@ -13,7 +16,4 @@
   const clamp = v => Math.max(-1, Math.min(1, v));
   addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; tx = clamp(e.clientX / innerWidth * 2 - 1); ty = clamp(e.clientY / innerHeight * 2 - 1); kick(); }, { passive: true });
   document.addEventListener('mouseleave', () => { tx = ty = 0; kick(); });
-  addEventListener('deviceorientation', e => { if (e.gamma == null) return; tilt = true; tx = clamp(e.gamma / 35); ty = clamp((e.beta - 45) / 35); kick(); }, { passive: true });
-  addEventListener('touchmove', e => { if (tilt) return; const t = e.touches[0]; tx = clamp((t.clientX / innerWidth * 2 - 1) * 0.6); ty = clamp((t.clientY / innerHeight * 2 - 1) * 0.6); kick(); }, { passive: true });
-  addEventListener('touchend', () => { if (tilt) return; tx = ty = 0; kick(); }, { passive: true });
 })();
