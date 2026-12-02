@@ -186,7 +186,7 @@ const TOPN = C.TOPN;
 function hadithCard(h, i) {   // 1 Dec 2026, user rule 5: white story card, Islamic photo (Qur'an / mosque, no people), pill + script + big topic, black quote box
   const tp = TOPN[h.tp] || 'Hadith', ph = `img/hadith/h${String((i * 7) % 13 + 1).padStart(2, '0')}.webp`;
   return `<article class="card hdc">
-    <div class="hc-ph"><img loading="lazy" src="${ph}" alt=""></div>
+    <div class="hc-ph"><img decoding="async" src="${ph}" alt="" width="560" height="350"></div>
     <div class="hc-mid"><span class="hc-pill"><b>Hadith</b><small>${esc(h.src[0] || '')} · ${esc(h.gr)}</small></span>
       <span class="hc-tt"><i>Rreth</i><b>${esc(tp)}</b></span></div>
     <div class="hc-box"><span class="hc-lead">I Dërguari i Allahut ﷺ ${esc(h.in)}</span><p class="t">“${h.t}”</p>
@@ -232,8 +232,12 @@ function listView({ items, card, listEl, filterEl, searchEl, key }) {
   const idx = items.map(x => norm(plain(x.t) + ' ' + (x.src ? x.src.join(' ') : 'surja ' + x.s + ' ' + x.v)));
   const render = () => {
     const nq = norm(q.trim());
-    const html = items.map((x, i) => (!tp || x.tp === tp) && (!nq || nq.split(/\s+/).every(w => idx[i].includes(w))) ? card(x, i) : '').join('');
-    listEl.innerHTML = html || '<p class="empty">Nuk u gjet asgjë. Provo një fjalë tjetër.</p>';
+    // user 2 Dec (stutter): draw 16 cards first, the next 16 when the reader gets near the end, not all 202 at once
+    const all = []; items.forEach((x, i) => { if ((!tp || x.tp === tp) && (!nq || nq.split(/\s+/).every(w => idx[i].includes(w)))) all.push(i); });
+    let shown = 0; const more = () => { const part = all.slice(shown, shown + 16).map(i => card(items[i], i)).join(''); shown += 16;
+      const sen = listEl.querySelector('.lv-more'); if (sen) sen.remove(); listEl.insertAdjacentHTML('beforeend', part + (shown < all.length ? '<i class="lv-more"></i>' : ''));
+      const ns = listEl.querySelector('.lv-more'); if (ns && window.IntersectionObserver) { const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); more(); } }, { rootMargin: '900px' }); io.observe(ns); } };
+    listEl.innerHTML = all.length ? '' : '<p class="empty">Nuk u gjet asgjë. Provo një fjalë tjetër.</p>'; if (all.length) more();
   };
   filterEl.onclick = e => { const b = e.target.closest('[data-tp]'); if (!b) return; tp = b.dataset.tp; $$('[data-tp]', filterEl).forEach(x => x.setAttribute('aria-pressed', x === b)); render(); };
   searchEl.oninput = () => { q = searchEl.value; render(); };
@@ -650,12 +654,17 @@ function hoxCarousel() {
     <div class="hox" style="margin-top:18px">` + extra.map(g => `<a class="hx" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"><span class="av">${g.k === 'quran' || g.k === 'komplet' ? 'ق' : g.k === 'dua' ? 'د' : '+'}</span><span><b>${esc(g.n)}</b><small>${g.c ? g.c + ' video ↗' : 'Lista ↗'}</small></span></a>`).join('') + `</div>`;
   $$('#hoxCar .torn').forEach((e, i) => torn(e, i + 3)); requestAnimationFrame(() => fixTags(el));
   const cards = $$('#hoxCar .cf'), N = cards.length; let cur = 0, pos = 0, timer = 0, drag = null, moved = false;
+  // user 2 Dec: the carousel must roll smoothly: only the 7 cards around the middle are drawn, width read once, drag in step with the screen
+  let cw = Math.min(300, el.clientWidth * 0.62), dragRaf = 0;
   const place = () => {
-    const w = Math.min(300, el.clientWidth * 0.62);
+    const w = cw;
     cards.forEach((c, i) => { let d = (((i - pos) % N) + N) % N; if (d > N / 2) d -= N;
-      const a = Math.abs(d), s = d === 0 ? 1 : Math.max(0.55, 0.82 - (a - 1) * 0.1);
-      c.style.transform = `translateX(${(d * w * 0.62 + Math.sign(d) * Math.min(a, 1) * w * 0.12).toFixed(1)}px) scale(${s.toFixed(3)}) rotateY(${(-Math.sign(d) * Math.min(a, 3) * 14).toFixed(1)}deg)`;
-      c.style.zIndex = 100 - Math.round(a * 10); c.style.opacity = a > 3.2 ? 0 : (1 - a * 0.16).toFixed(2); c.classList.toggle('on', Math.round(d) === 0 && Math.abs(d) < 0.5);
+      const a = Math.abs(d);
+      if (a > 3.4) { if (c.dataset.far !== '1') { c.dataset.far = '1'; c.style.visibility = 'hidden'; c.style.opacity = 0; c.classList.remove('on'); } return; }
+      if (c.dataset.far === '1') { c.dataset.far = '0'; c.style.visibility = ''; }
+      const sc = d === 0 ? 1 : Math.max(0.55, 0.82 - (a - 1) * 0.1);
+      c.style.transform = `translate3d(${(d * w * 0.62 + Math.sign(d) * Math.min(a, 1) * w * 0.12).toFixed(1)}px,0,0) scale(${sc.toFixed(3)}) rotateY(${(-Math.sign(d) * Math.min(a, 3) * 14).toFixed(1)}deg)`;
+      c.style.zIndex = 100 - Math.round(a * 10); c.style.opacity = (1 - a * 0.16).toFixed(2); c.classList.toggle('on', Math.round(d) === 0 && Math.abs(d) < 0.5);
       c.tabIndex = Math.round(d) === 0 ? 0 : -1; });
     const ci = $('#cfI'); if (ci) ci.textContent = ((Math.round(pos) % N) + N) % N + 1;
   };
@@ -669,10 +678,10 @@ function hoxCarousel() {
   });
   const stage = $('#hoxCar .cf-stage');
   stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, p: pos }; moved = false; el.classList.remove('anim'); clearInterval(timer); });
-  addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) moved = true; pos = drag.p - dx / (Math.min(300, el.clientWidth * 0.62) * 0.62); place(); });
+  addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) moved = true; pos = drag.p - dx / (cw * 0.62); if (!dragRaf) dragRaf = requestAnimationFrame(() => { dragRaf = 0; place(); }); }, { passive: true });
   addEventListener('pointerup', () => { if (!drag) return; drag = null; go(Math.round(pos)); auto(); setTimeout(() => { moved = false; }, 50); });
   stage.addEventListener('mouseenter', () => clearInterval(timer)); stage.addEventListener('mouseleave', auto);
-  let cfW = innerWidth; addEventListener('resize', () => { if (innerWidth === cfW) return; cfW = innerWidth; place(); });   // phones fire resize while scrolling (toolbar): ignore height-only changes
+  let cfW = innerWidth; addEventListener('resize', () => { if (innerWidth === cfW) return; cfW = innerWidth; cw = Math.min(300, el.clientWidth * 0.62); place(); });   // phones fire resize while scrolling (toolbar): ignore height-only changes
   place(); auto();
 }
 

@@ -425,3 +425,11 @@ b,strong{font-weight:800}
 /* smooth scroll (user 2 Dec): everything that moves stands still while scrolling */
 .is-scrolling .hw-track,.is-scrolling .cf-beam,.is-scrolling .dw-t{animation-play-state:paused}
 .is-scrolling .hcar.anim .cf{transition:none}
+/* carousel lighter on phones (user 2 Dec: "mezi bëhen rolling") */
+@media (hover:none),(pointer:coarse){
+  .cf-fr,.cf .pc-hero{-webkit-clip-path:none!important;clip-path:none!important}
+  .cf-bg{display:none}
+  .hcar.anim .cf{transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
+}
+.hc-ph img{background:#2a2622}
+.lv-more{display:block;height:1px}
