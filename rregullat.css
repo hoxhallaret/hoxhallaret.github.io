@@ -460,3 +460,6 @@ b,strong{font-weight:800}
 .dz-wide.hit b{animation:nhitp .25s}
 .dz.done .dz-wide{background:rgba(58,122,69,.22);color:#8fdc9a}
 .dz.done .dz-no{border-color:#3a7a45;color:#8fdc9a}
+
+/* morning dhikr from the user's reference app: the virtue / hadith note under the Albanian (3 Dec) */
+#dl .dz .dz-note{font:400 calc(15px * var(--tz,1))/1.65 var(--body);color:var(--fg);opacity:.9;margin:0 0 14px}

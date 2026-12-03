@@ -371,13 +371,20 @@ const MBD = (() => { const c = (window.MBUROJA || [])[26]; if (!c) return [];
   }); })();
 const SAW = /\s*\((?:lavdërimi dhe paqja e allahut qofshin me të|paqja dhe bekimet e allahut qofshin mbi të!?|lavdërimi dhe paqja qoftë për të|lavdërimi dhe paqja qofshin për të|s\.a\.u\.s\.?)\)/gi;
 // user 2 Dec: never show "u gdhimë / gdhihet …": the simple word "u zgjuam / zgjohet" everywhere (display only)
-window.HX.noGdh = s => String(s).replace(/në të gdhirë/g, 'në mëngjes').replace(/në të ngrysur/g, 'në mbrëmje').replace(/derisa të gdhihet/g, 'deri në mëngjes').replace(/\b([Uu]) gdhimë/g, '$1 zgjuam').replace(/\bu gdhiva/g, 'u zgjova').replace(/(jam|është|të) gdhirë/g, '$1 zgjuar')
+window.HX.noGdh = s => String(s).replace(/kur gdhin\b/g, 'në mëngjes').replace(/në të gdhirë/g, 'në mëngjes').replace(/në të ngrysur/g, 'në mbrëmje').replace(/derisa të gdhihet/g, 'deri në mëngjes').replace(/\b([Uu]) gdhimë/g, '$1 zgjuam').replace(/\bu gdhiva/g, 'u zgjova').replace(/(jam|është|të) gdhirë/g, '$1 zgjuar')
   .replace(/\b(kur|të) gdhihemi/gi, (m, a) => a + ' zgjohemi').replace(/\b(kur|të) gdhihet/g, '$1 zgjohet').replace(/\b(kur|të) gdhi(jë|në)/g, '$1 zgjohet')
   .replace(/([Uu]) ngrysëm/g, (m, u) => u === 'U' ? 'Na erdhi mbrëmja' : 'na erdhi mbrëmja').replace(/[Uu]në u ngrysa/g, 'Mua më erdhi mbrëmja').replace(/u ngrysa/g, 'më erdhi mbrëmja')
   .replace(/unë jam ngrysur/g, 'unë e kam në mbrëmje').replace(/është ngrysur/g, 'e ka në mbrëmje').replace(/jam ngrysur/g, 'e kam në mbrëmje')
   .replace(/(kur të|kur) ngrysemi/gi, 'në mbrëmje').replace(/derisa të ngryset/g, 'deri në mbrëmje').replace(/(kur të|kur) ngryset/g, 'në mbrëmje');
 const TS =s => esc(window.HX.noGdh(s)).replace(SAW, ' <span class="saw">ﷺ</span>');
-const dItems = m => MBD.filter(x => x.w === 'me' || x.w === m || x.w === 'd');
+// user 3 Dec: the MORNING dhikr = his reference app: its order and its words letter by letter (data/dhikr_ref.js);
+// entries without text keep mburoja's text; mburoja's other morning items follow in their own order
+const REFM = (() => { const R = (window.DH_REF || {}).m; if (!R || !MBD.length) return null;
+  const ids = new Set(R.map(e => e.id)), base = id => MBD.find(x => x.id === id);
+  const head = R.map(e => { const b = base(e.id); if (!b && !e.tr) return null;
+    return Object.assign({ w: 'm', x: 1, ti: '' }, b || {}, e, { ref: !!e.tr }); }).filter(Boolean);
+  return head.concat(MBD.filter(x => !ids.has(x.id) && (x.w === 'me' || x.w === 'm' || x.w === 'd'))); })();
+const dItems = m => m === 'm' && REFM ? REFM : MBD.filter(x => x.w === 'me' || x.w === m || x.w === 'd');
 const dKey = m => 'dh2-' + today() + '-' + m;
 const dState = m => store.get(dKey(m), {});
 let dMode = mode;
@@ -396,6 +403,7 @@ window.HX.duaBody = (p, TSf, sqClean) => {
 const dClean = s => s.replace(/\s*\((Thuhet katër herë\. )?Kur (të )?ngrysemi, themi:[\s\S]*$/, '');
 // user 2 Dec: Albanian in plain, simple words (data/dhikr_thjeshte.js); the full translation stays one tap away
 function dBody(d) {
+  if (d.ref) return `${d.ar ? `<p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p>` : ''}<p class="tr">${esc(d.tr)}</p><p class="sq">${TS(d.sq)}</p>${d.note ? `<p class="dz-note">${TS(d.note)}</p>` : ''}`;
   const S = (window.DH_SIMPLE || {})[d.id], simple = S && (dMode === 'e' && S.e ? S.e : S.m);
   if (!simple) return window.HX.duaBody(d, TS, dClean);
   if (F_(d.id) && F_(d.id).parts) return window.HX.duaBody(Object.assign({}, d, { sq: simple }), TS, x => x);
@@ -411,11 +419,11 @@ function dhikr() {
   $('#dl').innerHTML = `<div class="dkp-dots">${items.map((x, k) => `<i data-dj="${k}" class="${(st[x.id] || 0) >= x.x ? 'ok' : ''}"></i>`).join('')}</div>` +
     items.map((_, i) => { const d = dGet(i), n = st[d.id] || 0, left = Math.max(0, d.x - n), done = left === 0;
       // user 2 Dec: plain, light reading page (like his reference app): number, how many times, Latin light, Albanian bold, source small, wide ✓ button
-      const named = !/^Lutja Nr\./.test(d.ti);
+      const named = !!d.ti && !/^Lutja Nr\./.test(d.ti);
       return `<article class="dk dz${done ? ' done' : ''}" data-i="${i}" id="dk${i}">
       <div class="dz-top"><span class="dz-no">${i + 1}</span>${named ? `<span class="dz-name">${esc(d.ti)}</span>` : ''}<span class="dz-x">${d.x > 1 ? d.x + ' herë' : '1 herë'}</span></div>
       <div class="dz-body">${dBody(d)}</div>
-      <p class="src dz-src">${TS(d.src)}</p>
+      ${d.src ? `<p class="src dz-src">${TS(d.src)}</p>` : ''}
       <div class="dz-foot">
         <button class="dz-btn dz-sq rdone" data-ddone="${i}" aria-label="U krye"><b>${ICON.check.replace('<svg', '<svg width="22" height="22"')}</b><small>${done ? 'tjetri' : 'u krye'}</small></button>
         <button class="dz-btn dz-wide rtap" data-tap="${i}" ${done ? 'disabled' : ''} aria-label="Lexova, mbeten ${left}"><b class="num">${done || d.x === 1 ? '✓' : left}</b><small>${done ? 'u lexua' : d.x > 1 ? 'prek pas çdo leximi' : 'prek kur ta lexosh'}</small></button>

@@ -39,7 +39,7 @@ const text = (c, p) => TP(`${c.n}\n\n${p.ar}\n\n${p.tr}\n\n${p.sq}\n\n${p.src}`)
 const VIS = { ar: store.get('showAr', true), tr: store.get('showTr', true) };
 const visApply = () => { document.documentElement.classList.toggle('no-ar', !VIS.ar); document.documentElement.classList.toggle('no-tr', !VIS.tr);
   document.querySelectorAll('[data-vis]').forEach(b => b.setAttribute('aria-pressed', VIS[b.dataset.vis])); };
-const visHTML = `<div class="vis" role="group" aria-label="Çfarë të shfaqet"><span>Shfaq:</span><button class="fchip" data-vis="ar">Arabisht</button><button class="fchip" data-vis="tr">Latinisht</button><button class="fchip" aria-pressed="true" disabled>Shqip</button><span class="tz"><button class="fchip" data-tz="-1" aria-label="Tekst më i vogël">A−</button><button class="fchip" data-tz="1" aria-label="Tekst më i madh">A+</button></span></div>`;
+const visHTML = `<div class="vis" role="group" aria-label="Çfarë të shfaqet"><span>Shfaq:</span><button class="fchip" data-vis="ar">Arabisht</button><button class="fchip" data-vis="tr">Latinisht</button><button class="fchip" aria-pressed="true" disabled>Shqip</button><span class="tz"><button class="fchip" data-tz="1" aria-label="Afro pamjen">Afro pamjen</button><button class="fchip" data-tz="-1" aria-label="Largo pamjen">Largo pamjen</button></span></div>`;
 // user 2 Dec: bigger / smaller text (Arabic, Latin, Albanian) on Lutjet + Dhikri, saved on the phone
 let TZ = store.get('tz', 1);
 const tzApply = () => document.documentElement.style.setProperty('--tz', TZ);
