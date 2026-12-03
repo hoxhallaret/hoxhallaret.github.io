@@ -383,7 +383,7 @@ const REFM = (() => { const R = (window.DH_REF || {}).m; if (!R || !MBD.length) 
   const ids = new Set(R.map(e => e.id)), base = id => MBD.find(x => x.id === id);
   const head = R.map(e => { const b = base(e.id); if (!b && !e.tr) return null;
     return Object.assign({ w: 'm', x: 1, ti: '' }, b || {}, e, { ref: !!e.tr }); }).filter(Boolean);
-  return head.concat(MBD.filter(x => !ids.has(x.id) && (x.w === 'me' || x.w === 'm' || x.w === 'd'))); })();
+  return window.DH_REF.end ? head : head.concat(MBD.filter(x => !ids.has(x.id) && (x.w === 'me' || x.w === 'm' || x.w === 'd'))); })();
 const dItems = m => m === 'm' && REFM ? REFM : MBD.filter(x => x.w === 'me' || x.w === m || x.w === 'd');
 const dKey = m => 'dh2-' + today() + '-' + m;
 const dState = m => store.get(dKey(m), {});
