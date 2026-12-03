@@ -379,19 +379,25 @@ window.HX.noGdh = s => String(s).replace(/kur gdhin\b/g, 'në mëngjes').replace
 const TS =s => esc(window.HX.noGdh(s)).replace(SAW, ' <span class="saw">ﷺ</span>');
 // user 3 Dec: the MORNING dhikr = his reference app: its order and its words letter by letter (data/dhikr_ref.js);
 // entries without text keep mburoja's text; mburoja's other morning items follow in their own order
-const REFM = (() => { const R = (window.DH_REF || {}).m; if (!R || !MBD.length) return null;
+// user 3 Dec: MORNING and EVENING dhikr = his reference app: its order and its words letter by letter (data/dhikr_ref.js, m + e);
+// entries without text keep mburoja's text (evening: mburoja's evening wording)
+const REFX = {};
+const refList = m => { if (m in REFX) return REFX[m]; const D = window.DH_REF || {}, R = D[m]; if (!R || !MBD.length) return (REFX[m] = null);
   const ids = new Set(R.map(e => e.id)), base = id => MBD.find(x => x.id === id);
   const head = R.map(e => { const b = base(e.id); if (!b && !e.tr) return null;
-    return Object.assign({ w: 'm', x: 1, ti: '' }, b || {}, e, { ref: !!e.tr }); }).filter(Boolean);
-  return window.DH_REF.end ? head : head.concat(MBD.filter(x => !ids.has(x.id) && (x.w === 'me' || x.w === 'm' || x.w === 'd'))); })();
-const dItems = m => m === 'm' && REFM ? REFM : MBD.filter(x => x.w === 'me' || x.w === m || x.w === 'd');
+    return Object.assign({ w: m, x: 1, ti: '' }, b || {}, e, { ref: !!e.tr }); }).filter(Boolean);
+  return (REFX[m] = D[m === 'm' ? 'end' : 'eend'] ? head : head.concat(MBD.filter(x => !ids.has(x.id) && (x.w === 'me' || x.w === m || x.w === 'd')))); };
+const dItems = m => refList(m) || MBD.filter(x => x.w === 'me' || x.w === m || x.w === 'd');
 const dKey = m => 'dh2-' + today() + '-' + m;
 const dState = m => store.get(dKey(m), {});
 let dMode = mode;
 // user 2 Dec: the adhkar follow one another DOWNWARDS (rolling): every dhikr is a full page in one long column; when its count
 // is reached (or "U krye") the page rolls down to the next one by itself. Round counter + round "U krye", same size.
+// evening: mburoja's evening wording; reference items (his app's text) take only the evening Arabic, unless they bring their own
 const dGet = i => { const d0 = dItems(dMode)[i]; if (!d0) return null; const E = dMode === 'e' && (window.MB_EVE || {})[d0.id];
-  return E ? Object.assign({}, d0, E, { lead: (E.sq.replace(/^[(\s]+/, '').match(/^[^.!?]+[.!?]/) || [E.sq])[0] }) : d0; };
+  if (!E) return d0;
+  if (d0.ref) return E.ar && !(((window.DH_REF || {}).e || []).some(r => r.id === d0.id && r.ar)) ? Object.assign({}, d0, { ar: E.ar }) : d0;
+  return Object.assign({}, d0, E, { lead: (E.sq.replace(/^[(\s]+/, '').match(/^[^.!?]+[.!?]/) || [E.sq])[0] }); };
 const F_ = id => (window.MB_FULL || {})[id];
 // text of one dua: surahs (Ihlas, Felek, Nas) each as its own block with the name in extra bold and space after it
 window.HX.duaBody = (p, TSf, sqClean) => {
