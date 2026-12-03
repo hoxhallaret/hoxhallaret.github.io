@@ -463,3 +463,6 @@ b,strong{font-weight:800}
 
 /* morning dhikr from the user's reference app: the virtue / hadith note under the Albanian (3 Dec) */
 #dl .dz .dz-note{font:400 calc(15px * var(--tz,1))/1.65 var(--body);color:var(--fg);opacity:.9;margin:0 0 14px}
+
+/* user 3 Dec: count pill like his reference app (4x, 100x), only when more than once; counter 0 / 4 */
+.dz-top .dz-xn{margin-left:0;background:#ef6b55;color:#1a0f0c;font:700 15px/1 var(--display);padding:9px 16px;border-radius:999px}

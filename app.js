@@ -421,12 +421,12 @@ function dhikr() {
       // user 2 Dec: plain, light reading page (like his reference app): number, how many times, Latin light, Albanian bold, source small, wide ✓ button
       const named = !!d.ti && !/^Lutja Nr\./.test(d.ti);
       return `<article class="dk dz${done ? ' done' : ''}" data-i="${i}" id="dk${i}">
-      <div class="dz-top"><span class="dz-no">${i + 1}</span>${named ? `<span class="dz-name">${esc(d.ti)}</span>` : ''}<span class="dz-x">${d.x > 1 ? d.x + ' herë' : '1 herë'}</span></div>
+      <div class="dz-top"><span class="dz-no">${i + 1}</span>${named ? `<span class="dz-name">${esc(d.ti)}</span>` : ''}${d.x > 1 ? `<span class="dz-x dz-xn">${d.x}x</span>` : ''}</div>
       <div class="dz-body">${dBody(d)}</div>
       ${d.src ? `<p class="src dz-src">${TS(d.src)}</p>` : ''}
       <div class="dz-foot">
         <button class="dz-btn dz-sq rdone" data-ddone="${i}" aria-label="U krye"><b>${ICON.check.replace('<svg', '<svg width="22" height="22"')}</b><small>${done ? 'tjetri' : 'u krye'}</small></button>
-        <button class="dz-btn dz-wide rtap" data-tap="${i}" ${done ? 'disabled' : ''} aria-label="Lexova, mbeten ${left}"><b class="num">${done || d.x === 1 ? '✓' : left}</b><small>${done ? 'u lexua' : d.x > 1 ? 'prek pas çdo leximi' : 'prek kur ta lexosh'}</small></button>
+        <button class="dz-btn dz-wide rtap" data-tap="${i}" ${done ? 'disabled' : ''} aria-label="Lexova, mbeten ${left}"><b class="num">${done || d.x === 1 ? '✓' : n + ' / ' + d.x}</b><small>${done ? 'u lexua' : d.x > 1 ? 'prek pas çdo leximi' : 'prek kur ta lexosh'}</small></button>
       </div>
     </article>`; }).join('');
   dProgress();
@@ -454,7 +454,7 @@ $('#dl').addEventListener('click', e => {
   const left = d.x - st[d.id];
   if (navigator.vibrate) navigator.vibrate(left <= 0 ? [20, 40, 30] : 12);
   if (left <= 0) dFinish(i);
-  else { b.querySelector('.num').textContent = left; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); dProgress(); homeDhikrTile(); }
+  else { b.querySelector('.num').textContent = st[d.id] + ' / ' + d.x; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); dProgress(); homeDhikrTile(); }
 });
 $('#segM').onclick = () => { dMode = 'm'; dhikr(); };
 $('#segE').onclick = () => { dMode = 'e'; dhikr(); };
