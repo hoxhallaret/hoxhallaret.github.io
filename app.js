@@ -187,7 +187,7 @@ function hadithCard(h, i) {   // 1 Dec 2026, user rule 5: white story card, Isla
   const tp = TOPN[h.tp] || 'Hadith', ph = `img/hadith/h${String((i * 7) % 13 + 1).padStart(2, '0')}.webp`;
   return `<article class="card hdc">
     <div class="hc-ph"><img decoding="async" src="${ph}" alt="" width="560" height="350"></div>
-    <div class="hc-mid"><span class="hc-pill"><b>Hadith</b><small>${esc(h.src[0] || '')} · ${esc(h.gr)}</small></span>
+    <div class="hc-mid"><span class="hc-pill"><b>Hadith</b><small>${esc(h.src[0] || '')}</small><small class="hc-gr">${esc(h.gr)}</small></span>
       <span class="hc-tt"><i>Rreth</i><b>${esc(tp)}</b></span></div>
     <div class="hc-box"><span class="hc-lead">I Dërguari i Allahut ﷺ ${esc(h.in)}</span><p class="t">“${h.t}”</p>
       <div class="ref">${h.src.map(s => `<span class="chip">${ICON.book}${esc(s)}</span>`).join('')}<span class="chip ok">${ICON.check}${esc(h.gr)}</span></div></div>

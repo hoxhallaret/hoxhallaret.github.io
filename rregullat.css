@@ -466,3 +466,8 @@ b,strong{font-weight:800}
 
 /* user 3 Dec: count pill like his reference app (4x, 100x), only when more than once; counter 0 / 4 */
 .dz-top .dz-xn{margin-left:0;background:#ef6b55;color:#1a0f0c;font:700 15px/1 var(--display);padding:9px 16px;border-radius:999px}
+
+/* user 3 Dec: the grade under 'Hadith' always whole (Hasen · Albani), never cut with '…' */
+.hc-pill{max-width:58%}
+.hc-pill small{white-space:normal;overflow:visible;text-overflow:clip}
+.hc-pill .hc-gr{font-weight:700;color:#3a2a1a}
