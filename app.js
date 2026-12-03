@@ -427,7 +427,7 @@ function dhikr() {
       // user 2 Dec: plain, light reading page (like his reference app): number, how many times, Latin light, Albanian bold, source small, wide ✓ button
       const named = !!d.ti && !/^Lutja Nr\./.test(d.ti);
       return `<article class="dk dz${done ? ' done' : ''}" data-i="${i}" id="dk${i}">
-      <div class="dz-top"><span class="dz-no">${i + 1}</span>${named ? `<span class="dz-name">${esc(d.ti)}</span>` : ''}${d.x > 1 ? `<span class="dz-x dz-xn">${d.x}x</span>` : ''}</div>
+      <div class="dz-top"><span class="dz-no">${i + 1}</span>${named ? `<span class="dz-name">${esc(d.ti)}</span>` : ''}${d.x > 1 ? `<span class="dz-x dz-xn">${d.x} herë</span>` : ''}</div>
       <div class="dz-body">${dBody(d)}</div>
       ${d.src ? `<p class="src dz-src">${TS(d.src)}</p>` : ''}
       <div class="dz-foot">

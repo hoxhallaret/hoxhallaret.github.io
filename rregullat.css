@@ -488,3 +488,7 @@ b,strong{font-weight:800}
 #dl .dz .dz-wide small{color:#333;font-weight:600}
 #dl .dz.done .dz-wide,#dl .dz .dz-wide:disabled{background:#2f9e4f;color:#fff;box-shadow:none}
 #dl .dz.done .dz-wide b,#dl .dz.done .dz-wide small{color:#fff}
+
+/* user 3 Dec: count written in words ("3 herë") and the pill runs to the end of the frame, never outside it */
+.dz-top{min-width:0}
+.dz-top .dz-xn{flex:1 1 auto;min-width:0;box-sizing:border-box;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip;padding:11px 16px;font-size:16px}
