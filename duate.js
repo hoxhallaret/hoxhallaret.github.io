@@ -34,7 +34,7 @@ const SAW = /\s*\((?:lavdërimi dhe paqja e allahut qofshin me të|paqja dhe bek
 const T = s => esc(window.HX.noGdh(s)).replace(SAW, ' <span class="saw">ﷺ</span>');
 const TP = s => window.HX.noGdh(s).replace(SAW, ' ﷺ');
 const nP = g => g[3].reduce((a, i) => a + ((MB[i] && MB[i].p.length) || 0), 0);
-const text = (c, p) => TP(`${c.n}\n\n${p.ar}\n\n${p.tr}\n\n${p.sq}\n\n${p.src}`);
+const text = (c, p) => TP(`${c.n}\n\n${p.ar}\n\n${p.tr}\n\n${p.sq}\n\n${window.HX.vf(p.src)}`);
 // user 1 Dec: show / hide the Arabic and the Latin (e.g. keep only Albanian); saved on the phone, same switch on Lutjet + Dhikri
 const VIS = { ar: store.get('showAr', true), tr: store.get('showTr', true) };
 const visApply = () => { document.documentElement.classList.toggle('no-ar', !VIS.ar); document.documentElement.classList.toggle('no-tr', !VIS.tr);
@@ -72,7 +72,7 @@ function prayers(i) {
       ${F && F.parts ? window.HX.duaBody(p, T, x => x) : `${guide ? '' : `<p class="ar" lang="ar" dir="rtl">${esc(p.ar)}</p>`}
       ${p.tr ? `<p class="tr">${esc(p.tr)}</p>` : ''}
       <p class="sq">${T(p.sq)}</p>`}
-      <p class="src"><b>Burimi:</b> ${T(p.src)}</p>
+      <p class="src"><b>Burimi:</b> ${T(window.HX.vf(p.src))}</p>
       <div class="row-actions"><button class="act" data-mbc="${i}.${j}">Kopjo</button><button class="act" data-mbs="${i}.${j}">Shpërndaj</button></div>
     </div>`; }).join('');
 }

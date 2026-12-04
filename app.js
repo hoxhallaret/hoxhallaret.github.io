@@ -376,6 +376,10 @@ window.HX.noGdh = s => String(s).replace(/kur gdhin\b/g, 'në mëngjes').replace
   .replace(/([Uu]) ngrysëm/g, (m, u) => u === 'U' ? 'Na erdhi mbrëmja' : 'na erdhi mbrëmja').replace(/[Uu]në u ngrysa/g, 'Mua më erdhi mbrëmja').replace(/u ngrysa/g, 'më erdhi mbrëmja')
   .replace(/unë jam ngrysur/g, 'unë e kam në mbrëmje').replace(/është ngrysur/g, 'e ka në mbrëmje').replace(/jam ngrysur/g, 'e kam në mbrëmje')
   .replace(/(kur të|kur) ngrysemi/gi, 'në mbrëmje').replace(/derisa të ngryset/g, 'deri në mbrëmje').replace(/(kur të|kur) ngryset/g, 'në mbrëmje');
+// user 4 Dec: burimet me fjalë, jo me pjerrëz: "4/2071" → "vëllimi 4, faqja 2071", "3/406-407" → "vëllimi 3, faqja 406-407",
+// "fq.26" → "faqja 26", "7/1/495" → "vëllimi 7, pjesa 1, faqja 495". Ajetet [2:255] dhe "nr:" mbeten si janë. Kudo (dhikri, lutjet).
+window.HX.vf = s => String(s).replace(/(\d+)\/(\d+)\/(\d+(?:-\d+)?)/g, 'vëllimi $1, pjesa $2, faqja $3')
+  .replace(/(\d+)\/(\d+(?:-\d+)?)/g, 'vëllimi $1, faqja $2').replace(/\bfq\.\s*(\d+(?:-\d+)?)/g, 'faqja $1');
 const TS =s => esc(window.HX.noGdh(s)).replace(SAW, ' <span class="saw">ﷺ</span>');
 // user 3 Dec: the MORNING dhikr = his reference app: its order and its words letter by letter (data/dhikr_ref.js);
 // entries without text keep mburoja's text; mburoja's other morning items follow in their own order
@@ -429,7 +433,7 @@ function dhikr() {
       return `<article class="dk dz${done ? ' done' : ''}" data-i="${i}" id="dk${i}">
       <div class="dz-top"><span class="dz-no">${i + 1}</span>${named ? `<span class="dz-name">${esc(d.ti)}</span>` : ''}${d.x > 1 ? `<span class="dz-x dz-xn">${d.x} herë</span>` : ''}</div>
       <div class="dz-body">${dBody(d)}</div>
-      ${d.src ? `<p class="src dz-src">${TS(d.src)}</p>` : ''}
+      ${d.src ? `<p class="src dz-src">${TS(window.HX.vf(d.src))}</p>` : ''}
       <div class="dz-foot">
         <button class="dz-btn dz-sq rdone" data-ddone="${i}" aria-label="U krye"><b>${ICON.check.replace('<svg', '<svg width="22" height="22"')}</b><small>${done ? 'tjetri' : 'u krye'}</small></button>
         <button class="dz-btn dz-wide rtap" data-tap="${i}" ${done ? 'disabled' : ''} aria-label="Lexova, mbeten ${left}"><b class="num">${done || d.x === 1 ? '✓' : n + ' / ' + d.x}</b><small>${done ? 'u lexua' : d.x > 1 ? 'prek pas çdo leximi' : 'prek kur ta lexosh'}</small></button>
