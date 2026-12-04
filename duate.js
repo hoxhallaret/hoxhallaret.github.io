@@ -39,11 +39,13 @@ const text = (c, p) => TP(`${c.n}\n\n${p.ar}\n\n${p.tr}\n\n${p.sq}\n\n${window.H
 const VIS = { ar: store.get('showAr', true), tr: store.get('showTr', true) };
 const visApply = () => { document.documentElement.classList.toggle('no-ar', !VIS.ar); document.documentElement.classList.toggle('no-tr', !VIS.tr);
   document.querySelectorAll('[data-vis]').forEach(b => b.setAttribute('aria-pressed', VIS[b.dataset.vis])); };
-const visHTML = `<div class="vis" role="group" aria-label="Çfarë të shfaqet"><span>Shfaq:</span><button class="fchip" data-vis="ar">Arabisht</button><button class="fchip" data-vis="tr">Latinisht</button><button class="fchip" aria-pressed="true" disabled>Shqip</button><span class="tz"><button class="fchip" data-tz="1" aria-label="Afro pamjen">Afro pamjen</button><button class="fchip" data-tz="-1" aria-label="Largo pamjen">Largo pamjen</button></span></div>`;
+const visHTML = `<div class="vis" role="group" aria-label="Çfarë të shfaqet"><span>Shfaq:</span><button class="fchip" data-vis="ar">Arabisht</button><button class="fchip" data-vis="tr">Latinisht</button><button class="fchip" aria-pressed="true" disabled>Shqip</button></div>`;
 // user 2 Dec: bigger / smaller text (Arabic, Latin, Albanian) on Lutjet + Dhikri, saved on the phone
 let TZ = store.get('tz', 1);
 const tzApply = () => document.documentElement.style.setProperty('--tz', TZ);
-document.addEventListener('click', e => { const b = e.target.closest('[data-tz]'); if (!b) return; TZ = Math.max(.8, Math.min(1.8, Math.round((TZ + .15 * +b.dataset.tz) * 100) / 100)); store.set('tz', TZ); tzApply(); });
+// user 4 Dec: the text size is changed ONLY in Cilësimet (no buttons on the pages, no zoom with fingers)
+window.HX.tz = () => TZ;
+window.HX.setTz = v => { TZ = Math.max(.85, Math.min(1.75, Math.round(v * 100) / 100)); store.set('tz', TZ); tzApply(); return TZ; };
 tzApply();
 document.addEventListener('click', e => { const b = e.target.closest('[data-vis]'); if (!b) return; const k = b.dataset.vis; VIS[k] = !VIS[k]; store.set(k === 'ar' ? 'showAr' : 'showTr', VIS[k]); visApply(); });
 document.querySelectorAll('#duQ, #dl').forEach(el => { const box = el.closest('label') || el; box.insertAdjacentHTML('beforebegin', visHTML); });

@@ -42,11 +42,13 @@ if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.ma
    no glass blur, so it never stutters; the look stays the same, only the motion stops. Only very strong phones
    (8 GB+, 8 cores, Chrome 110+) keep the motion. */
 (function(){try{var n=navigator,u=n.userAgent,m=n.deviceMemory||8,c=n.hardwareConcurrency||8,v=+((u.match(/Chrome\/(\d+)/)||[])[1]||0),a=/Android/.test(u);if((a&&!(m>=8&&c>=8&&v>=110))||m<=2||/[?&]lite\b/.test(location.search))document.documentElement.className+=' lite'}catch(e){}})();
-/* user 4 Dec: no zoom with a double tap or two fingers (iPhone ignores user-scalable=no); bigger text only with the buttons Afro pamjen / Largo pamjen */
-(function(){var d=document,s=function(e){e.preventDefault()},o={passive:false};d.addEventListener('gesturestart',s,o);d.addEventListener('gesturechange',s,o);d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},o);})();</script>
+/* user 4 Dec: no zoom with a double tap or two fingers (iPhone ignores user-scalable=no); bigger text only in Cilësimet */
+(function(){var d=document,s=function(e){e.preventDefault()},o={passive:false};d.addEventListener('gesturestart',s,o);d.addEventListener('gesturechange',s,o);d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},o);
+/* 2-3 quick taps on text/empty space: no zoom (buttons, links, fields keep working: the tespih counts every fast tap) */
+var t0=0;d.addEventListener('touchend',function(e){var n=Date.now(),g=e.target&&e.target.closest&&e.target.closest('button,a,input,textarea,select,label,summary,[role=button],[data-tap],[contenteditable]');if(!g&&n-t0<400&&e.cancelable)e.preventDefault();t0=n},o);d.addEventListener('dblclick',s,o);})();</script>
 <link rel="stylesheet" href="style.css?v=75">
 <link rel="stylesheet" href="palettes.css?v=2">
-<link rel="stylesheet" href="rregullat.css?v=40">
+<link rel="stylesheet" href="rregullat.css?v=41">
 </head>
 <body>
 <header class="top">
@@ -329,7 +331,7 @@ if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.ma
 <script src="app.js?v=82"></script>
 <script src="i18n.js?v=5"></script>
 <script src="mushaf.js?v=8"></script>
-<script src="duate.js?v=16"></script>
+<script src="duate.js?v=17"></script>
 <script src="studio.js?v=24"></script>
 <script src="data/places.js?v=20"></script>
 <script src="kibla.js?v=20"></script>
@@ -338,7 +340,7 @@ if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.ma
 <script src="fx.js?v=3"></script>
 <script src="onboarding.js?v=6"></script>
 <script src="stats.js?v=2" defer></script>
-<script src="settings.js?v=6"></script>
+<script src="settings.js?v=7"></script>
 <script src="update.js?v=2"></script>
 </body>
 </html>

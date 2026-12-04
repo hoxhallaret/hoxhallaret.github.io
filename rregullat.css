@@ -510,3 +510,7 @@ html.lite .fr .hn{background:rgba(14,10,6,.94)}
 
 /* user 4 Dec: ekrani nuk zmadhohet me dy prekje ose me dy gishta; tekstin e zmadhojnë vetëm butonat "Afro pamjen / Largo pamjen" */
 html,body{touch-action:pan-x pan-y}
+/* user 4 Dec (2): asnjë element nuk zmadhon ekranin me dy-tri prekje; madhësia e tekstit vetëm te Cilësimet */
+*,*::before,*::after{touch-action:manipulation}
+html,body{touch-action:pan-x pan-y}
+.tzprev{margin-top:12px;font:700 calc(16px * var(--tz,1))/1.5 var(--body);color:var(--fg)}

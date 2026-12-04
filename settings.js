@@ -24,6 +24,9 @@ function open() {
       <p style="margin-top:12px">Kujtesë për dhikrin e mëngjesit (pas Sabahut) dhe të mbrëmjes (30 minuta para Akshamit)</p>
       <div class="setseg" role="group"><button data-dh="1" aria-pressed="${ntf.dhikr !== false}">Po</button><button data-dh="0" aria-pressed="${ntf.dhikr === false}">Jo</button></div></section>
     <section class="setsec"><h4>Ngjyra e aplikacionit</h4>${window.HX.palHTML ? window.HX.palHTML() : ''}</section>
+    <section class="setsec"><h4>Madhësia e tekstit</h4><p>Për lutjet dhe dhikrin. Ekrani nuk zmadhohet me prekje.</p>
+      <div class="setseg" role="group"><button data-tzs="-1">A−  Më i vogël</button><button data-tzs="0">Normal</button><button data-tzs="1">A+  Më i madh</button></div>
+      <p class="tzprev" id="tzPrev"></p></section>
     <section class="setsec"><h4>Pamja</h4>
       <div class="setseg" role="group">
         <button data-t="dark" aria-pressed="${th === 'dark'}">E errët</button>
@@ -56,6 +59,11 @@ function open() {
     if (v === 'auto') { delete root.dataset.theme; store.set('theme', null); } else { root.dataset.theme = v; store.set('theme', v); }
     m.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b));
   });
+  const tzShow = () => { const v = window.HX.tz ? window.HX.tz() : 1; $('#tzPrev').textContent = 'Kështu del teksti · ' + Math.round(v * 100) + '%';
+    m.querySelectorAll('[data-tzs]').forEach(x => x.setAttribute('aria-pressed', x.dataset.tzs === '0' ? String(v === 1) : 'false')); };
+  m.querySelectorAll('[data-tzs]').forEach(b => b.onclick = () => { if (!window.HX.setTz) return; const d = +b.dataset.tzs;
+    window.HX.setTz(d === 0 ? 1 : window.HX.tz() + .15 * d); tzShow(); });
+  tzShow();
   $('#setOnb').onclick = () => { store.set('onb', false); location.href = location.pathname + '?onbtest#kreu'; };
 }
 const btn = document.getElementById('btnSettings'); if (btn) btn.onclick = open;
