@@ -265,6 +265,9 @@ const TCOL = { namazi: ['#f3872e', '#92490c'], ramazani: ['#ffd27a', '#c7801a'],
 const ticon = k => { const [c1, c2] = TCOL[k] || ['#f3872e', '#92490c']; return `<span class="ticon" style="--t1:${c1};--t2:${c2}"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${TICON[k] || ''}</svg></span>`; };
 
 /* ---------- hero film: hoxhas + posters ---------- */
+// user 4 Dec ("të jetë i shpejtë në çdo telefon"): the small frames use small copies (440 px high) of the photos;
+// the full 1100 px photos made weak phones decode ~130 MB of pictures for the Kreu wall
+const SM = u => String(u).replace(/^img\/(profil|hox)\//, 'img/$1/sm/');
 function heroFilm() {
   const names = Object.fromEntries(V.groups.map(g => [g.k, g.n.replace(/^Hoxhë\s+/, '')]));
   // the user's order: these hoxhas in the first view, Erald Krifca at the very back
@@ -277,10 +280,10 @@ function heroFilm() {
     .map(r => r.filter(k => all.includes(k)));
   const frame = k => {
     const PF = (window.PROFILES || {})[k] || (window.HOXLOOK || {})[k];
-    if (!PF) return `<span class="hf"><img src="img/hox/${k}.webp?v=21" alt=""><b>${esc(names[k])}</b></span>`;
+    if (!PF) return `<span class="hf"><img decoding="async" src="img/hox/sm/${k}.webp?v=21" alt=""><b>${esc(names[k])}</b></span>`;
     const tag = PF.tag || 'Hoxhë ' + names[k], ft = (window.FACETOP || {})[k], down = ft && 0.2 + 0.8 * ft.t < 0.25;
     return `<span class="hf pfh${down ? ' tagdown' : ''}" style="--p1:${PF.col[0]};--p2:${PF.col[1]};--p3:${PF.col[2]}"><span class="pc-hero" data-k="${k}"><span class="pc-pn l"></span><span class="pc-pn r"></span><span class="pc-pn m"></span><span class="pc-glow"></span>
-      <img src="${esc(PF.img)}" alt=""><span class="pc-tag torn" style="font-size:${Math.min(8.6, 160 / tag.length).toFixed(2)}cqw">${esc(tag)}</span></span></span>`;
+      <img decoding="async" src="${esc(SM(PF.img))}" alt=""><span class="pc-tag torn" style="font-size:${Math.min(8.6, 160 / tag.length).toFixed(2)}cqw">${esc(tag)}</span></span></span>`;
   };
   const ph = $('#paperHox'); if (ph) ph.innerHTML = ['bekir', 'sadullah', 'jusuf'].filter(k => all.includes(k)).map((k, i) => `<img class="p${i}" src="img/hox/${k}.webp?v=21" alt="">`).join('');
   // user 1 Dec: the film must fill the whole Kreu (no empty orange under it) -> 2 extra rows above and below, same hoxhas shifted
@@ -311,7 +314,10 @@ function home() {
     <div class="row-actions"><a class="act" href="#studio" data-poster="a${ai}">${ICON.img}Bëje foto</a><a class="act" href="#kuran">Më shumë ajete →</a></div>`;
   homeDhikrTile(); homeCountTile(); heroFilm(); heroNext();
   $('#homeTopics').innerHTML = V.topics.filter(t => t.c).map(t => `<a class="tp" href="#video-${t.k}">${ticon(t.k)}<b>${esc(t.n)}</b><small>${t.c} video</small></a>`).join('');
-  hoxCarousel();
+  // user 4 Dec (speed): the carousel is far down the Kreu, so it is built only when the finger comes near it (was ~40% of the start-up work)
+  const hc = $('#hoxCar');
+  if (hc && !hc.dataset.b && window.IntersectionObserver) { if (!hc.dataset.lz) { hc.dataset.lz = 1; const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); hoxCarousel(); } }, { rootMargin: '900px 0px' }); io.observe(hc); } }
+  else hoxCarousel();
 }
 function hoxList() {
   const PAL = [['#5c310d', '#2b1605'], ['#1d3b6e', '#0b1730'], ['#6b3b1d', '#2a160a'], ['#4a2a6b', '#1c0f2e'], ['#683b0c', '#2d1a05'], ['#6b1d3b', '#2c0a18']];
@@ -663,10 +669,10 @@ function hoxCarousel() {
     const href = isP ? `href="#hoxha-${g.k}"` : `href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"`;
     const img = PF ? PF.img : `img/hox/${g.k}.webp?v=22`, ft = (window.FACETOP || {})[g.k], down = ft && 0.2 + 0.8 * ft.t < 0.25 && !(PF && PF.t1);
     return `<a class="cf${down ? ' tagdown' : ''}" data-cf="${i}" ${href} aria-label="${esc(g.n)}"><span class="cf-fr"><span class="pc-hero brown" data-k="${g.k}"><span class="pc-pn l"></span><span class="pc-pn r"></span><span class="pc-pn m"></span><span class="pc-glow"></span>
-      <img loading="lazy" src="${esc(img)}" alt=""><span class="pc-tag torn" style="font-size:${Math.min(8.6, 160 / tag.length).toFixed(2)}cqw">${esc(tag)}</span>${PF && PF.t1 ? `<span class="pc-title"><span class="t1 torn">${esc(PF.t1)}</span><span class="t2">${esc(PF.t2)}</span></span>` : ''}</span></span>
+      <img loading="lazy" decoding="async" src="${esc(img)}" alt=""><span class="pc-tag torn" style="font-size:${Math.min(8.6, 160 / tag.length).toFixed(2)}cqw">${esc(tag)}</span>${PF && PF.t1 ? `<span class="pc-title"><span class="t1 torn">${esc(PF.t1)}</span><span class="t2">${esc(PF.t2)}</span></span>` : ''}</span></span>
       <span class="cf-cap"><b>${esc(nm)}</b><small>${isP ? 'Profili · ' : ''}${g.c} video ${isP ? '→' : '↗'}</small></span></a>`;
   };
-  el.innerHTML = `<div class="cf-bg" aria-hidden="true">${gs.map(g => `<img loading="lazy" src="${esc((P[g.k] || L[g.k] || {}).img || 'img/hox/' + g.k + '.webp?v=22')}" alt="">`).join('')}</div>
+  el.innerHTML = `<div class="cf-bg" aria-hidden="true">${gs.map(g => `<img loading="lazy" decoding="async" src="${esc(SM((P[g.k] || L[g.k] || {}).img || 'img/hox/' + g.k + '.webp?v=22'))}" alt="">`).join('')}</div>
     <span class="cf-echo t" aria-hidden="true">HOXHALLARËT</span><span class="cf-echo b" aria-hidden="true">TANË</span>
     <div class="cf-stage"><i class="cf-beam" aria-hidden="true"></i><div class="cf-track">${gs.map(card).join('')}</div></div>
     <div class="cf-nav"><button class="cf-btn" data-cfm="-1" aria-label="Para">‹</button><span class="cf-cnt"><b id="cfI">1</b> / ${gs.length}</span><button class="cf-btn" data-cfm="1" aria-label="Pas">›</button></div>
