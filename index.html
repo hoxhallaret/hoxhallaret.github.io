@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' hoxhallaret:; script-src 'self' hoxhallaret: 'unsafe-inline' https://gc.zgo.at; style-src 'self' hoxhallaret: 'unsafe-inline'; img-src 'self' hoxhallaret: data: blob: https://i.ytimg.com https://hoxhallaret.goatcounter.com; font-src 'self' hoxhallaret: data:; connect-src 'self' hoxhallaret: data: blob: https://hoxhallaret.github.io https://hoxhallaret.goatcounter.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' hoxhallaret: data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Hoxhallarët Tanë</title>
 <meta name="description" content="Hadithe të sakta, ajete kur'anore, dhikri i mëngjesit dhe i mbrëmjes, numërues për dhikër dhe ligjërata të hoxhallarëve sipas temave. Falas, pa reklama.">
 <meta name="theme-color" content="#130f0b">
@@ -41,10 +41,12 @@ if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.ma
 /* Android phones (user 4 Dec: the app was slow/stuck on a friend's phone): 'lite' = no moving photo wall, no falling leaves,
    no glass blur, so it never stutters; the look stays the same, only the motion stops. Only very strong phones
    (8 GB+, 8 cores, Chrome 110+) keep the motion. */
-(function(){try{var n=navigator,u=n.userAgent,m=n.deviceMemory||8,c=n.hardwareConcurrency||8,v=+((u.match(/Chrome\/(\d+)/)||[])[1]||0),a=/Android/.test(u);if((a&&!(m>=8&&c>=8&&v>=110))||m<=2||/[?&]lite\b/.test(location.search))document.documentElement.className+=' lite'}catch(e){}})();</script>
+(function(){try{var n=navigator,u=n.userAgent,m=n.deviceMemory||8,c=n.hardwareConcurrency||8,v=+((u.match(/Chrome\/(\d+)/)||[])[1]||0),a=/Android/.test(u);if((a&&!(m>=8&&c>=8&&v>=110))||m<=2||/[?&]lite\b/.test(location.search))document.documentElement.className+=' lite'}catch(e){}})();
+/* user 4 Dec: no zoom with a double tap or two fingers (iPhone ignores user-scalable=no); bigger text only with the buttons Afro pamjen / Largo pamjen */
+(function(){var d=document,s=function(e){e.preventDefault()},o={passive:false};d.addEventListener('gesturestart',s,o);d.addEventListener('gesturechange',s,o);d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},o);})();</script>
 <link rel="stylesheet" href="style.css?v=75">
 <link rel="stylesheet" href="palettes.css?v=2">
-<link rel="stylesheet" href="rregullat.css?v=39">
+<link rel="stylesheet" href="rregullat.css?v=40">
 </head>
 <body>
 <header class="top">
