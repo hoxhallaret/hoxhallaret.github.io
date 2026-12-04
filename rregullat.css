@@ -500,3 +500,8 @@ html.lite *,html.lite *::before,html.lite *::after{-webkit-backdrop-filter:none!
 html.lite .hw-track{will-change:auto}
 html.lite .hero-wall,html.lite .board,html.lite .dw-paper,html.lite .dw-echo,html.lite .dw-beam,html.lite .cf-bg,html.lite .cf-echo,html.lite .kb{translate:none!important}
 html.lite .dw-echo,html.lite .cf-beam::after,html.lite .pf-glow{filter:none}
+/* lite pa mjegullim: shiritat (lart, poshtë, numëruesi, Kur'ani) me sfond të plotë, që teksti poshtë të mos duket përmes tyre */
+html.lite .top,html.lite .tabs,html.lite .dkpg-foot{background:#130f0b}
+html.lite #v-mushaf .mbar{background:var(--bg)}
+html.lite .modal{background:rgba(9,7,4,.94)}
+html.lite .fr .hn{background:rgba(14,10,6,.94)}
