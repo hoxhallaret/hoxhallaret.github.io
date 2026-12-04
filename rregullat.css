@@ -514,3 +514,11 @@ html,body{touch-action:pan-x pan-y}
 *,*::before,*::after{touch-action:manipulation}
 html,body{touch-action:pan-x pan-y}
 .tzprev{margin-top:12px;font:700 calc(16px * var(--tz,1))/1.5 var(--body);color:var(--fg)}
+/* user 4 Dec: tekstet e dhikrit pak më të vogla (madhësia e tekstit te Cilësimet i shumëzon këto) */
+.dz-body .ar{font-size:calc(clamp(20px,5vw,27px) * var(--tz,1))}
+.dz-body .tr{font-size:calc(15.5px * var(--tz,1))}
+.dz-body .sq,.dz-body .sq-simple{font-size:calc(16.5px * var(--tz,1))}
+.dz-body .sura-h{font-size:calc(18px * var(--tz,1))}
+#dl .dz .dz-note{font-size:calc(14px * var(--tz,1))}
+/* user 4 Dec: numri i faqes me fjalë: "Faqja 1", "Faqja 2"... */
+#dl .dz .dz-no{width:auto;min-width:52px;padding:0 16px;font-size:16px;white-space:nowrap}
