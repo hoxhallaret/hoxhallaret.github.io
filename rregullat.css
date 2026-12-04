@@ -505,3 +505,5 @@ html.lite .top,html.lite .tabs,html.lite .dkpg-foot{background:#130f0b}
 html.lite #v-mushaf .mbar{background:var(--bg)}
 html.lite .modal{background:rgba(9,7,4,.94)}
 html.lite .fr .hn{background:rgba(14,10,6,.94)}
+/* user 4 Dec: shiriti "10 herë" bardh e zi (jo i kuq): në temën e errët i bardhë me shkrim të zi, në të ndriçuarën i zi me shkrim të bardhë */
+.dz-top .dz-xn{background:var(--fg);color:var(--bg)}
