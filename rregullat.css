@@ -492,3 +492,11 @@ b,strong{font-weight:800}
 /* user 3 Dec: count written in words ("3 herë") and the pill runs to the end of the frame, never outside it */
 .dz-top{min-width:0}
 .dz-top .dz-xn{flex:1 1 auto;min-width:0;box-sizing:border-box;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip;padding:11px 16px;font-size:16px}
+/* user 4 Dec ("blokonte" on some Android phones): weak or older phones get html.lite (set in index.html):
+   nothing moves by itself and no live blur, so scrolling and taps stay instant. Colours and layout are unchanged. */
+html.lite .hw-track,html.lite .cf-beam,html.lite .dw-t,html.lite .leaves .lf{animation:none!important}
+html.lite .leaves{display:none}
+html.lite *,html.lite *::before,html.lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lite .hw-track{will-change:auto}
+html.lite .hero-wall,html.lite .board,html.lite .dw-paper,html.lite .dw-echo,html.lite .dw-beam,html.lite .cf-bg,html.lite .cf-echo,html.lite .kb{translate:none!important}
+html.lite .dw-echo,html.lite .cf-beam::after,html.lite .pf-glow{filter:none}
