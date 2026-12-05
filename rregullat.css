@@ -662,3 +662,12 @@ html.lite .hw-it{animation:none!important;will-change:auto}
 .kl-months{align-items:flex-start}
 .kl-ar{bottom:60px}
 .kl-et b{font-size:19px}.kl-er{display:block;max-width:none;text-align:left;margin-top:4px}
+
+/* user 5 Dec: live countdowns with seconds */
+.np-c{font:800 13px/1 var(--display);font-style:normal;font-variant-numeric:tabular-nums;color:var(--oc19,#f3872e);margin-left:2px}
+.kl-rc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 6px}
+.kl-rc span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px 10px;border-radius:16px;background:var(--surface2);border:1px solid var(--line)}
+.kl-rc b{font:800 30px/1 var(--display);font-variant-numeric:tabular-nums;color:var(--sun)}
+.kl-rc small{font:700 10.5px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kl-er span{font-variant-numeric:tabular-nums}
+.htitle .np-c{display:inline-block;margin:0 2px;padding:3px 7px 2px;border-radius:7px;background:#24170f;color:#fff;font:800 14px/1 var(--display);letter-spacing:.02em;font-variant-numeric:tabular-nums;vertical-align:1px}

@@ -644,6 +644,18 @@ $('#btnSearch').onclick = () => {
 
 
 /* next prayer pill on the Kreu paper (data from namazi.js) */
+// user 5 Dec: the time left to the next prayer, with seconds, on Kreu (paints only while Kreu is on screen)
+let npAt = 0;
+function npPaint() {
+  const c = document.getElementById('npC'); if (!c || !npAt) return;
+  let s = Math.floor((npAt - Date.now()) / 1000);
+  if (s < 0) { npAt = 0; window.HX.homeTimes && window.HX.homeTimes(); return; }   // the prayer came in: show the next one
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); s %= 60;
+  const t = (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  if (c.textContent !== t) c.textContent = t;
+}
+window.HX.npSet = t => { npAt = t; npPaint(); };
+setInterval(() => { if (!document.hidden && cur === 'kreu') npPaint(); }, 1000);
 function heroNext() {
   // runs once every script has loaded (namazi.js comes after this file): on fast phones a fixed 80 ms was too early
   // and the prayer-times strip on Kreu stayed hidden (Android 13-15, 30 Nov)

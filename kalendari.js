@@ -81,8 +81,10 @@ async function open() {
     const left = dd(now, ram.s), inR = now >= ram.s && now <= ram.e, k = window.HX.prayer ? window.HX.prayer.city() : '';
     const cityN = k && window.HX.prayer ? (window.HX.prayer.cities()[k] || {}).n || '' : '';
     $('#klRamHead').innerHTML = inR ? `<span class="kl-k">Ramazani ${ramY}</span><b class="kl-big">Dita ${dd(ram.s, now) + 1}</b><span class="kl-sm">${esc(cityN)} · imsaku dhe iftari për çdo ditë</span>`
-      : `<span class="kl-k">Ramazani ${ramY} · ${ram.s.getFullYear()}</span><b class="kl-big">${left > 0 ? left : 0} <small>ditë</small></b>
-        <span class="kl-sm">Fillon ${DAYS[ram.s.getDay()]}, ${gs(ram.s, 1)} · Bajrami ${shev ? DAYS[shev.s.getDay()] + ', ' + gs(shev.s, 1) : ''}</span>`;
+      : `<span class="kl-k">Ramazani ${ramY} · ${ram.s.getFullYear()} · In sha' Allah</span>
+        <div class="kl-rc" data-rc="box">${[['D', 'ditë'], ['H', 'orë'], ['M', 'minuta'], ['S', 'sekonda']].map(([u, l]) => `<span><b data-u="${u}">--</b><small>${l}</small></span>`).join('')}</div>
+        <span class="kl-sm" id="klRamWhen">Nata e parë e Ramazanit hyn më ${gs(add(ram.s, -1), 1)} (${DAYS[add(ram.s, -1).getDay()]}) me akshamin · agjërimi i parë më ${gs(ram.s, 1)} (${DAYS[ram.s.getDay()]}) · Bajrami më ${shev ? gs(shev.s, 1) + ' (' + DAYS[shev.s.getDay()] + ')' : ''}</span>`;
+    rcPaint();
     const cards = [];
     for (let i = 0; i < ram.len; i++) {
       const d = add(ram.s, i), t = window.HX.prayer && window.HX.prayer.times ? await window.HX.prayer.times(k, d) : null;
@@ -120,10 +122,35 @@ function kreuCard() {
   const el = document.getElementById('tKl'); if (!el) return;
   const now = day0(new Date()), h = hOf(now); if (!h) return;
   const ry = h.m > 9 ? h.y + 1 : h.y, rs = startOf(ry, 9), re = startOf(ry, 10), l = rs ? dd(now, rs) : null;
-  const ram = rs && now >= rs && now < re ? `Dita ${dd(rs, now) + 1} e Ramazanit` : l != null ? `Ramazani pas ${l} ditësh` : '';
+  const ram = rs && now >= rs && now < re ? `Dita ${dd(rs, now) + 1} e Ramazanit` : l != null ? `Ramazani pas <span data-rc="t">${l} ditë</span>` : '';
   el.innerHTML = `<span class="kl-eic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M14.6 13.2a2.6 2.6 0 1 0 1.2 4.2 3 3 0 0 1-1.2-4.2z"/></svg></span>
     <span class="kl-et"><small>Kalendari islam</small><b>${h.day} ${esc(MON[h.m - 1][0])} ${h.y}</b><span class="kl-er">${ram}</span></span><span class="mcta-go" aria-hidden="true">→</span>`;
 }
 kreuCard();
+/* user 5 Dec: count down to Ramadan with days, hours, minutes and seconds. Ramadan starts (its first night)
+   with the Akshami of the evening before the first fast, in the user's city (takvim). */
+let rT = null;
+async function rcTarget() {
+  const now = day0(new Date()), h = hOf(now); if (!h) return null;
+  const ry = h.m > 9 ? h.y + 1 : h.y, rs = startOf(ry, 9); if (!rs) return null;
+  const eve = add(rs, -1); let hh = 17, mm = 0;
+  try { const t = await window.HX.prayer.times(null, eve); if (t && t.akshami) [hh, mm] = t.akshami.split(':').map(Number); } catch (e) {}
+  const at = new Date(eve); at.setHours(hh, mm, 0, 0);
+  return { at: at.getTime(), time: `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}` };
+}
+const p2 = n => String(n).padStart(2, '0');
+function rcPaint() {
+  if (!rT) return;
+  let s = Math.max(0, Math.floor((rT.at - Date.now()) / 1000));
+  const D = Math.floor(s / 86400); s %= 86400; const v = { D, H: p2(Math.floor(s / 3600)), M: p2(Math.floor(s % 3600 / 60)), S: p2(s % 60) };
+  document.querySelectorAll('[data-rc]').forEach(e => {
+    if (e.offsetParent === null) return;                        // hidden page: nothing to do
+    if (e.dataset.rc === 'box') e.querySelectorAll('[data-u]').forEach(b => { const x = String(v[b.dataset.u]); if (b.textContent !== x) b.textContent = x; });
+    else e.textContent = `${D} ditë ${v.H}:${v.M}:${v.S}`;
+  });
+  const w = document.getElementById('klRamWhen'); if (w && !w.dataset.t) { w.dataset.t = 1; w.textContent = w.textContent.replace('me akshamin', `me akshamin (${rT.time})`); }
+}
+rcTarget().then(t => { rT = t; rcPaint(); });
+setInterval(() => { if (!document.hidden) rcPaint(); }, 1000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') kreuCard(); });
 })();

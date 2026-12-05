@@ -235,11 +235,17 @@ setTimeout(() => { if (ntf().on && store.get('onb', false)) scheduleNotifs(); },
 
 // user 1 Dec 22:15: keyboard look rejected for the Kreu -> back to the original design
 // today's times as sky-coloured cards on the Kreu (29 Nov)
+const T = s => (window.HX.t ? window.HX.t(s) : s);
 async function homeTimes() {
   const el = document.getElementById('heroTimes'); if (!el) return;
   const k = city || defaultCity(), now = new Date(), t = await timesFor(k, now); if (!t) { el.hidden = true; return; }
   const n = await nextPrayer(k), nk = n && n.day.toDateString() === now.toDateString() ? n.key : '';
-  el.innerHTML = `<div class="htitle"><span>Kohët e namazit · ${esc(IDX[k].n)}</span><a href="#namazi">Të gjitha →</a></div><div class="hgrid">` +
+  // user 5 Dec: "deri në Aksham 08:26" with seconds (app.js npPaint counts it down every second)
+  const mk = window.HX.lang === 'mk', fri = n && n.day.getDay() === 5;
+  const nm = n ? (mk ? { sabah: 'Сабах', dreka: fri ? 'Џума' : 'Пладне', ikindia: 'Икиндија', akshami: 'Акшам', jacia: 'Јација' }
+    : { sabah: 'Sabah', dreka: fri ? 'Xhuma' : 'Drekë', ikindia: 'Ikindi', akshami: 'Aksham', jacia: 'Jaci' })[n.key] : '';
+  if (n) { const d0 = new Date(); d0.setHours(0, 0, 0, 0); window.HX.npSet && window.HX.npSet(d0.getTime() + n.at * 60000); }
+  el.innerHTML = `<div class="htitle"><span class="hx-keep">${n ? `${mk ? 'До' : 'Deri në'} ${esc(nm)} <em class="np-c" id="npC"></em> · ` : ''}${esc(T(IDX[k].n))}</span><a href="#namazi">Të gjitha →</a></div><div class="hgrid">` +
     NAMES.map(([key]) => `<a href="#namazi" class="hcard s-${key}${key === nk ? ' next' : ''}"><span class="hc-i">${icon(key)}</span><span class="hc-n">${esc(key === "lindja" ? "Lindja" : label(key, now))}</span><b class="hc-t">${t[key] || '—'}</b></a>`).join('') + '</div>';
   el.hidden = false;
 }
