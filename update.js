@@ -6,6 +6,23 @@
    android.json: "apk" = APK-ja e fundit (aplikacionet e reja), "play" = versioni i fundit në Google Play,
    "code" = vetëm për aplikacionet e vjetra (≤ 92, pa HX_ANDROID_SRC), që e lexojnë vetëm atë. */
 (() => {
+  /* user 5 Dec: the Android app takes every change of the site by itself (LiveWeb.kt). When the new page is saved
+     on the phone: right after opening it just reloads; later (the user is reading) a small bar with one button. */
+  const t0 = Date.now(); let touched = false;
+  addEventListener('pointerdown', () => { touched = true; }, { once: true, passive: true });
+  window.HX.liveNew = () => {
+    if (!touched && Date.now() - t0 < 8000) { location.reload(); return; }
+    if (document.getElementById('updLive')) return;
+    const M = window.HX.lang === 'mk', el = document.createElement('div');
+    el.id = 'updLive'; el.className = 'upd'; el.setAttribute('role', 'status');
+    el.innerHTML = `<div class="upd-t"><b>${M ? 'Апликацијата е ажурирана' : 'Aplikacioni u përditësua'}</b><span>${M ? 'Притисни за да ги видиш новостите.' : 'Shtyp për t’i parë të rejat.'}</span></div>` +
+      `<div class="upd-b"><button type="button" class="upd-go">${M ? 'Освежи' : 'Rifresko'}</button><button type="button" class="upd-no">${M ? 'Подоцна' : 'Më vonë'}</button></div>`;
+    el.querySelector('.upd-go').onclick = () => location.reload();
+    el.querySelector('.upd-no').onclick = () => el.remove();
+    document.body.appendChild(el);
+  };
+})();
+(() => {
   const have = Number(window.HX_ANDROID_VER || 0);
   if (!have) return;
   const { store } = window.HX;
