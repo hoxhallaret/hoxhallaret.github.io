@@ -441,8 +441,8 @@ function dhikr() {
       <div class="dz-body">${dBody(d)}</div>
       ${d.src ? `<p class="src dz-src">${TS(window.HX.vf(d.src))}</p>` : ''}
       <div class="dz-foot">
-        <button class="dz-btn dz-sq rdone" data-ddone="${i}" aria-label="U krye"><b>${ICON.check.replace('<svg', '<svg width="22" height="22"')}</b><small>${done ? 'tjetri' : 'u krye'}</small></button>
-        <button class="dz-btn dz-wide rtap" data-tap="${i}" ${done ? 'disabled' : ''} aria-label="Lexova, mbeten ${left}"><b class="num">${done || d.x === 1 ? '✓' : n + ' / ' + d.x}</b><small>${done ? 'u lexua' : d.x > 1 ? 'prek pas çdo leximi' : 'prek kur ta lexosh'}</small></button>
+        <button class="dz-btn dz-sq rdone" data-ddone="${i}" aria-label="U krye"><b>${done ? 'Tjetri' : 'U krye'}</b><small>${done ? 'kalo poshtë' : 'e lexova krejt'}</small></button>
+        <button class="dz-btn dz-wide rtap" data-tap="${i}" ${done ? 'disabled' : ''} aria-label="Lexova, mbeten ${left}"><b class="num">${done || d.x === 1 ? '✓' : n + ' / ' + d.x}</b><small>${done ? 'u lexua' : d.x > 1 ? 'shtyp pas çdo leximi' : 'shtyp kur ta lexosh'}</small></button>
       </div>
     </article>`; }).join('');
   dProgress();
@@ -455,7 +455,7 @@ function dProgress() {
 const dScroll = i => { const el = document.getElementById('dk' + i); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 function dFinish(i) {
   const d = dGet(i), st = dState(dMode); st[d.id] = d.x; store.set(dKey(dMode), st);
-  const card = document.getElementById('dk' + i); if (card) { card.classList.add('done'); const b = card.querySelector('.rtap'); b.disabled = true; b.querySelector('.num').textContent = '✓'; b.querySelector('small').textContent = 'u lexua'; card.querySelector('.rdone small').textContent = 'tjetri'; }
+  const card = document.getElementById('dk' + i); if (card) { card.classList.add('done'); const b = card.querySelector('.rtap'); b.disabled = true; b.querySelector('.num').textContent = '✓'; b.querySelector('small').textContent = 'u lexua'; card.querySelector('.rdone b').textContent = 'Tjetri'; card.querySelector('.rdone small').textContent = 'kalo poshtë'; }
   dProgress(); homeDhikrTile();
   if (i < dItems(dMode).length - 1) setTimeout(() => dScroll(i + 1), 450); else toast('Elhamdulilah, i përfundove të gjitha dhikret!');
 }
@@ -508,8 +508,6 @@ function counter() {
 function tbPaint(n) {
   const p = PHR[cPh], big = cGoal ? (n % cGoal || (n ? cGoal : 0)) : n;
   $('#tbW').textContent = p.l; $('#tbA').textContent = p.a; $('#tbN').textContent = big;
-  $('#tbG').textContent = cGoal ? `nga ${cGoal} · sot ${n}` : `sot ${n} herë`;
-  $('#tbR').style.strokeDasharray = RC; $('#tbR').style.strokeDashoffset = cGoal ? RC * (1 - big / cGoal) : RC;
   $('#tbBtn').setAttribute('aria-label', `${p.l}: ${n} herë sot. Prek për të numëruar`);
   const c = $(`#phr [data-ph="${cPh}"] small`); if (c) c.textContent = n;
   $('#nbTotal').textContent = store.get('cnt-' + today(), 0);
