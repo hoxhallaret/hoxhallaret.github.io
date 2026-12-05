@@ -735,6 +735,8 @@ function hoxCarousel() {
   const FIRST = window.HOXORD, ord = k => { const i = FIRST.indexOf(k); return i < 0 ? 99 : i; };
   const gs = V.groups.filter(g => (g.pl || P[g.k]) && !['quran', 'dua', 'komplet', 'others'].includes(g.k) && (P[g.k] || L[g.k] || imgs.has(g.k)))
     .sort((a, b) => (ord(a.k) - ord(b.k)) || ((!!P[b.k]) - (!!P[a.k])) || b.c - a.c);
+  // user 5 Dec: a hoxha with a profile but no video on our channel (Shefqet Krasniqi) is still in the carousel
+  Object.keys(P).filter(k => !gs.some(g => g.k === k)).forEach(k => gs.push({ k, n: 'Hoxhë ' + P[k].name, pl: '', c: 0 }));
   const extra = V.groups.filter(g => g.pl && ['quran', 'dua', 'komplet', 'others'].includes(g.k));
   const card = (g, i) => {
     const PF = P[g.k] || L[g.k], nm = g.n.replace(/^Hoxhë\s+/, ''), tag = (PF && PF.tag) || 'Hoxhë ' + nm, isP = !!P[g.k];
@@ -742,7 +744,7 @@ function hoxCarousel() {
     const img = PF ? PF.img : `img/hox/${g.k}.webp?v=22`, ft = (window.FACETOP || {})[g.k], down = ft && 0.2 + 0.8 * ft.t < 0.25 && !(PF && PF.t1);
     return `<a class="cf${down ? ' tagdown' : ''}" data-cf="${i}" ${href} aria-label="${esc(g.n)}"><span class="cf-fr"><span class="pc-hero brown" data-k="${g.k}"><span class="pc-pn l"></span><span class="pc-pn r"></span><span class="pc-pn m"></span><span class="pc-glow"></span>
       <img loading="lazy" decoding="async" src="${esc(img)}" alt=""><span class="pc-tag torn" style="font-size:${Math.min(8.6, 160 / tag.length).toFixed(2)}cqw">${esc(tag)}</span>${PF && PF.t1 ? `<span class="pc-title"><span class="t1 torn">${esc(PF.t1)}</span><span class="t2">${esc(PF.t2)}</span></span>` : ''}</span></span>
-      <span class="cf-cap"><b>${esc(nm)}</b><small>${isP ? 'Profili · ' : ''}${g.c} video ${isP ? '→' : '↗'}</small></span></a>`;
+      <span class="cf-cap"><b>${esc(nm)}</b><small>${g.c ? `${isP ? 'Profili · ' : ''}${g.c} video ${isP ? '→' : '↗'}` : 'Profili →'}</small></span></a>`;
   };
   el.innerHTML = `<div class="cf-bg" aria-hidden="true">${gs.map(g => `<img loading="lazy" decoding="async" src="${esc(SM((P[g.k] || L[g.k] || {}).img || 'img/hox/' + g.k + '.webp?v=22'))}" alt="">`).join('')}</div>
     <span class="cf-echo t" aria-hidden="true">HOXHALLARËT</span><span class="cf-echo b" aria-hidden="true">TANË</span>
