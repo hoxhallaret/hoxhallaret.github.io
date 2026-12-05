@@ -344,14 +344,18 @@ function hoxList() {
     `<div class="hox" style="margin-top:18px">` + extra.map(g => `<a class="hx" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"><span class="av">${g.k === 'quran' || g.k === 'komplet' ? 'ق' : g.k === 'dua' ? 'د' : '+'}</span><span><b>${esc(g.n)}</b><small>${g.c ? g.c + ' video ↗' : 'Lista ↗'}</small></span></a>`).join('') + `</div>`;
 }
 function homeDhikrTile() {
-  const items = dItems(mode), st = dState(mode), done = items.filter(x => (st[x.id] || 0) >= x.x).length;
-  const pct = items.length ? done / items.length : 0;
+  // user 5 Dec: two SQUARE buttons (morning / evening) to enter whichever you want; words like "Dhikret e ditës"
+  const one = m => { const items = dItems(m), st = dState(m), done = items.filter(x => (st[x.id] || 0) >= x.x).length;
+    return `<button class="hd-b${m === mode ? ' now' : ''}" type="button" data-dm="${m}">${m === 'm' ? ICON.sun : ICON.moon}<b>Dhikri</b><span>${m === 'm' ? 'i mëngjesit' : 'i mbrëmjes'}</span><small>${done === items.length ? 'u krye sot ✓' : done + ' / ' + items.length}</small></button>`; };
   $('#tDhikr').innerHTML = `<span class="eyebrow">${mode === 'm' ? ICON.sun : ICON.moon}Tani</span>
-    <h3>${mode === 'm' ? 'Dhikri i mëngjesit' : 'Dhikri i mbrëmjes'}</h3>
-    <div class="hd-prog"><div class="hd-num"><b>${done}</b><small>/ ${items.length}</small></div><span>${done === items.length ? '<b>U krye</b> për sot.' : '<b>Lexo</b> me radhë, me numërues për secilin.'}</span></div>
-    <div class="hd-bar"><i style="width:${Math.round(pct * 100)}%"></i></div>
-    <a class="btn btn-sun hd-go" href="#dhikri" style="align-self:flex-start;margin-top:auto">${done ? 'Vazhdo' : 'Fillo tani'} →</a>`;
+    <h3 class="hd-t">Dhikret <em>e ditës</em></h3>
+    <div class="hd-two">${one('m')}${one('e')}</div>`;
 }
+$('#tDhikr').addEventListener('click', e => {
+  const b = e.target.closest('[data-dm]'); if (!b) return;
+  dMode = b.dataset.dm; location.hash = '#dhikri';
+  setTimeout(() => { dhikr(); $('#dhGo').click(); }, 350);
+});
 function homeCountTile() {
   const t = store.get('cnt-' + today(), 0);
   $('#tCount').innerHTML = `<span class="eyebrow">Numëruesi</span>
@@ -442,8 +446,8 @@ function dhikr() {
       <div class="dz-body">${dBody(d)}</div>
       ${d.src ? `<p class="src dz-src">${TS(window.HX.vf(d.src))}</p>` : ''}
       <div class="dz-foot">
-        <button class="dz-btn dz-sq rdone" data-ddone="${i}" aria-label="U krye"><b>${done ? 'Tjetri' : 'U krye'}</b><small>${done ? 'kalo poshtë' : 'e lexova krejt'}</small></button>
-        <button class="dz-btn dz-wide rtap" data-tap="${i}" ${done ? 'disabled' : ''} aria-label="Lexova, mbeten ${left}"><b class="num">${done || d.x === 1 ? '✓' : n + ' / ' + d.x}</b><small>${done ? 'u lexua' : d.x > 1 ? 'shtyp pas çdo leximi' : 'shtyp kur ta lexosh'}</small></button>
+        <button class="dz-btn dz-sq rdone" data-ddone="${i}" aria-label="U krye"><b>${ICON.check.replace('<svg', '<svg width="22" height="22"')}</b><small>${done ? 'tjetri' : 'u krye'}</small></button>
+        <button class="dz-btn dz-wide rtap" data-tap="${i}" ${done ? 'disabled' : ''} aria-label="Lexova, mbeten ${left}"><b class="num">${done || d.x === 1 ? '✓' : n + ' / ' + d.x}</b><small>${done ? 'u lexua' : d.x > 1 ? 'prek pas çdo leximi' : 'prek kur ta lexosh'}</small></button>
       </div>
     </article>`; }).join('');
   dProgress();
@@ -456,7 +460,7 @@ function dProgress() {
 const dScroll = i => { const el = document.getElementById('dk' + i); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 function dFinish(i) {
   const d = dGet(i), st = dState(dMode); st[d.id] = d.x; store.set(dKey(dMode), st);
-  const card = document.getElementById('dk' + i); if (card) { card.classList.add('done'); const b = card.querySelector('.rtap'); b.disabled = true; b.querySelector('.num').textContent = '✓'; b.querySelector('small').textContent = 'u lexua'; card.querySelector('.rdone b').textContent = 'Tjetri'; card.querySelector('.rdone small').textContent = 'kalo poshtë'; }
+  const card = document.getElementById('dk' + i); if (card) { card.classList.add('done'); const b = card.querySelector('.rtap'); b.disabled = true; b.querySelector('.num').textContent = '✓'; b.querySelector('small').textContent = 'u lexua'; card.querySelector('.rdone small').textContent = 'tjetri'; }
   dProgress(); homeDhikrTile();
   if (i < dItems(dMode).length - 1) setTimeout(() => dScroll(i + 1), 450); else toast('Elhamdulilah, i përfundove të gjitha dhikret!');
 }

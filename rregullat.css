@@ -580,28 +580,21 @@ a.env-back{text-decoration:none;display:inline-flex}
 /* user 5 Dec: "MBUROJA JOTE" higher on the Dhikri wall, never under the paper */
 .dw-side.r{top:30px;z-index:3;color:rgba(220,232,255,.8)}
 
-/* user 5 Dec: dhikr of morning/evening = TWO equal SQUARE buttons (no rounded corners),
-   words written like the "Dhikret e ditës" title: bold word + upright Poppins Regular */
-#dl .dz .dz-foot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#dl .dz .dz-btn{border-radius:0!important;height:auto;min-height:84px;padding:12px 8px;flex-direction:column;gap:6px;text-align:center;width:auto}
-#dl .dz .dz-btn b{font:800 22px/1 var(--display)!important;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-#dl .dz .dz-btn small{font:400 13.5px/1.2 PoppinsReg,Poppins,sans-serif!important;font-style:normal}
-#dl .dz .rdone{background:#e0622a;color:#fff}
-#dl .dz .rdone small{color:rgba(255,255,255,.9)}
-#dl .dz.done .rdone{background:#2a211a;color:#fff}
 /* user 5 Dec: counter = only the number, no circle / ring; "Shtyp për të numëruar" */
 .tb-btn{border-radius:0!important;width:100%;max-width:420px;aspect-ratio:auto;min-height:min(62vw,280px);padding:22px 12px}
 .tb-btn em{font:400 15px/1.2 PoppinsReg,Poppins,sans-serif!important;letter-spacing:0!important;opacity:.92!important;margin-top:16px!important;text-transform:none}
 .tb-btn em b{font-family:var(--display);font-weight:800}
 .tb-n{font-size:clamp(84px,28vw,130px)!important}
 
-/* user 5 Dec: Kreu "Dhikri i mëngjesit/mbrëmjes" card = no circle; square number box + straight bar + square button */
-.hd-prog{display:flex;align-items:center;gap:16px;margin:18px 0 12px}
-.hd-num{flex:none;display:flex;align-items:baseline;gap:4px;padding:12px 14px;background:rgba(0,0,0,.28);border-radius:0;color:#fff}
-.hd-num b{font:800 34px/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.hd-num small{font:400 16px/1 PoppinsReg,Poppins,sans-serif;opacity:.85}
-.hd-prog span{font:400 16px/1.35 PoppinsReg,Poppins,sans-serif;color:#fff}
-.hd-prog span b{font-family:var(--display);font-weight:800}
-.hd-bar{height:6px;background:rgba(255,255,255,.2);margin:0 0 18px}
-.hd-bar i{display:block;height:100%;background:var(--sun)}
-.btn.hd-go{border-radius:0!important}
+/* user 5 Dec: Kreu dhikr card = two SQUARE buttons (morning / evening), title like "Dhikret e ditës" */
+.hd-t{font:800 clamp(30px,8vw,44px)/1.05 var(--display);letter-spacing:-.03em;margin:8px 0 18px}
+.hd-t em{font:400 1em/1 PoppinsReg,Poppins,sans-serif;font-style:normal;letter-spacing:-.02em}
+.hd-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.hd-b{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 14px 13px;min-height:118px;border-radius:0;
+  background:rgba(0,0,0,.28);color:#fff;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .1s}
+.hd-b:active{transform:scale(.97)}
+.hd-b svg{width:22px;height:22px;margin-bottom:8px;opacity:.95}
+.hd-b b{font:800 20px/1.05 var(--display);letter-spacing:-.02em}
+.hd-b span{font:400 15px/1.2 PoppinsReg,Poppins,sans-serif}
+.hd-b small{font:700 13px/1 var(--display);opacity:.85;margin-top:auto;padding-top:10px;font-variant-numeric:tabular-nums}
+.hd-b.now{background:var(--sun);color:#1a0f08}
