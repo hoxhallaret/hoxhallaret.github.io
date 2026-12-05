@@ -581,8 +581,12 @@ const fmt = s => { s = +s || 0; const h = Math.floor(s / 3600), m = Math.floor(s
 function vFiltered() {
   const nq = norm(vQ.trim()).split(/\s+/).filter(Boolean);
   const l = V.videos.filter((v, i) => (!vTp || v.tp.includes(vTp)) && (!vHx || v.g === vHx) && nq.every(w => vIdx[i].includes(w)));
-  // user 5 Dec: with "Të gjithë hoxhallarët" the first video is Hoxhë Bekir Halimi's newest one, then all as before
-  if (!vHx && !nq.length) { const i = l.findIndex(v => v.g === 'bekir'); if (i > 0) l.unshift(l.splice(i, 1)[0]); }
+  // user 5 Dec: with "Të gjithë hoxhallarët" the first videos are the newest one of each hoxha in the order
+  // Bekir Halimi, Sadullah, Omer, Zekerija … (HOXORD), then all the others by date as before
+  if (!vHx && !nq.length) {
+    const top = HOXORD.map(k => l.find(v => v.g === k)).filter(Boolean), set = new Set(top);
+    return top.concat(l.filter(v => !set.has(v)));
+  }
   return l;
 }
 function videoCard(v) {
