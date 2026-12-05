@@ -21,8 +21,7 @@ function open() {
         <button data-n="silent" aria-pressed="${ntf.on && !ntf.vib}">Pa zë</button>
         <button data-n="vib" aria-pressed="${ntf.on && ntf.vib}">Me zë e vibrim</button>
         <button data-n="off" aria-pressed="${!ntf.on}">Fikur</button></div>
-      <p style="margin-top:12px">Kujtesë për dhikrin e mëngjesit (pas Sabahut) dhe të mbrëmjes (30 minuta para Akshamit)</p>
-      <div class="setseg" role="group"><button data-dh="1" aria-pressed="${ntf.dhikr !== false}">Po</button><button data-dh="0" aria-pressed="${ntf.dhikr === false}">Jo</button></div></section>
+      <div class="setnx">${(window.HX.NX || []).map(([k, b, sm]) => `<label class="ntfrow ntfsm"><span><b>${b}</b><small>${sm}</small></span><input type="checkbox" data-nx="${k}" ${ntf[k] !== false ? 'checked' : ''}><i></i></label>`).join('')}</div></section>
     <section class="setsec"><h4>Ngjyra e aplikacionit</h4>${window.HX.palHTML ? window.HX.palHTML() : ''}</section>
     <section class="setsec"><h4>Madhësia e tekstit</h4><p>Për lutjet dhe dhikrin. Ekrani nuk zmadhohet me prekje.</p>
       <div class="setseg" role="group"><button data-tzs="-1">A−  Më i vogël</button><button data-tzs="0">Normal</button><button data-tzs="1">A+  Më i madh</button></div>
@@ -49,11 +48,7 @@ function open() {
     toast(v === 'off' ? 'Njoftimet u fikën' : v === 'vib' ? 'Njoftime me zë dhe vibrim' : 'Njoftime pa zë dhe pa vibrim');
   });
   m.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { if (b.dataset.lang !== (window.HX.lang || 'sq')) window.HX.setLang(b.dataset.lang); });
-  m.querySelectorAll('[data-dh]').forEach(b => b.onclick = () => {
-    const v = b.dataset.dh === '1'; P && P.setDhikr && P.setDhikr(v);
-    m.querySelectorAll('[data-dh]').forEach(x => x.setAttribute('aria-pressed', x === b));
-    toast(v ? 'Kujtesa për dhikrin u ndez' : 'Kujtesa për dhikrin u fik');
-  });
+  m.querySelectorAll('[data-nx]').forEach(c => c.onchange = () => { P && P.setNx && P.setNx(c.dataset.nx, c.checked); toast(c.checked ? 'Kujtesa u ndez' : 'Kujtesa u fik'); });
   m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
     const v = b.dataset.t;
     if (v === 'auto') { delete root.dataset.theme; store.set('theme', null); } else { root.dataset.theme = v; store.set('theme', v); }

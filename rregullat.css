@@ -608,3 +608,57 @@ a.env-back{text-decoration:none;display:inline-flex}
 #heroWall.offscreen .hw-it{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.hw-it{animation:none!important}}
 html.lite .hw-it{animation:none!important;will-change:auto}
+
+/* user 5 Dec: Kalendari islam — modern, everything long scrolls sideways (snap), not many buttons in one place */
+.kl-hero{position:relative;padding:22px 22px 20px;border-radius:28px;color:#1d0e02;overflow:hidden;display:flex;flex-direction:column;gap:3px;
+  background:linear-gradient(160deg,var(--oc22,#ffa04a),var(--oc23,#f07d1f) 55%,var(--oc24,#d9650f));box-shadow:0 24px 48px -22px rgba(70,25,0,.65),inset 0 2px 0 rgba(255,255,255,.4)}
+.kl-k{font:700 12px/1.25 var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.72}
+.kl-big{font:800 44px/1.02 var(--display);letter-spacing:-.02em;margin-top:6px}
+.kl-big small{font-size:.42em;font-weight:700;letter-spacing:0}
+.kl-y{font:700 16px/1.2 var(--body)}
+.kl-ar{position:absolute;right:20px;top:18px;font:400 30px/1.3 var(--arabic);opacity:.4;direction:rtl}
+.kl-bar{height:6px;border-radius:9px;background:rgba(0,0,0,.15);margin-top:14px;overflow:hidden}.kl-bar i{display:block;height:100%;border-radius:9px;background:#1d0e02}
+.kl-sm{font:600 13px/1.4 var(--body);opacity:.8;margin-top:4px}
+.kl-h{font:800 22px/1.1 var(--display);margin:30px 0 12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.kl-h small{font:600 12.5px var(--body);color:var(--muted)}
+.kl-ram{border-radius:26px;background:var(--surface);border:1px solid var(--line);padding:18px 0 12px;overflow:hidden}
+.kl-ramhead{padding:0 18px 14px;display:flex;flex-direction:column;gap:2px}.kl-ramhead .kl-big{color:var(--sun)}.kl-ramhead .kl-k,.kl-ramhead .kl-sm{opacity:1;color:var(--muted)}
+.kl-scroll{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 18px;padding:2px 18px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.kl-scroll::-webkit-scrollbar{display:none}
+.kl-rd{flex:none;width:116px;scroll-snap-align:start;border-radius:18px;background:var(--surface2);border:1px solid var(--line);padding:12px;display:grid;gap:7px}
+.kl-rd.now{background:linear-gradient(150deg,var(--oc22,#ffa04a),var(--oc23,#f07d1f));color:#1d0e02;border-color:transparent}
+.kl-rn{font:800 28px/1 var(--display)}
+.kl-rg{font:600 12px/1.3 var(--body);color:var(--muted)}.kl-rd.now .kl-rg{color:inherit;opacity:.8}
+.kl-rt{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font:600 11.5px var(--body)}.kl-rt b{font:800 16px/1 var(--display);font-variant-numeric:tabular-nums}
+.kl-months{margin:0 -18px;padding:4px 18px 12px}
+.kl-m{flex:none;width:78%;max-width:320px;scroll-snap-align:center;border-radius:26px;background:var(--surface);border:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:5px;position:relative}
+.kl-m.haram{background:linear-gradient(170deg,rgba(var(--ocr35,240,125,31),.13),var(--surface) 45%)}
+.kl-m.now{border-color:var(--sun);box-shadow:inset 0 0 0 1.5px var(--sun)}
+.kl-m.now::after{content:"Tani";position:absolute;left:52px;top:17px;font:800 10.5px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:99px;background:var(--sun);color:var(--sun-ink)}
+.kl-mn{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font:800 14px/1 var(--body);background:var(--surface2);color:var(--sun)}
+.kl-ma{position:absolute;right:16px;top:12px;font:400 25px/1.4 var(--arabic);opacity:.6;direction:rtl}
+.kl-mt{font:800 27px/1.05 var(--display);margin-top:6px}
+.kl-md{font:600 13px/1.3 var(--body);color:var(--muted)}
+.kl-m ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.kl-m li{padding:10px 12px;border-radius:14px;background:var(--surface2)}.kl-m li b{display:block;font:700 14px/1.3 var(--body)}.kl-m li small{display:block;margin-top:3px;color:var(--muted);font:600 12px/1.3 var(--body)}
+.kl-mx{color:var(--muted);font:500 13px/1.4 var(--body);margin:10px 0 0}
+.kl-days{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.kl-days li{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.kl-dd{flex:none;width:52px;height:56px;border-radius:14px;background:var(--surface2);display:grid;place-content:center;text-align:center;font:700 11px/1.2 var(--body);text-transform:uppercase;color:var(--muted)}.kl-dd b{display:block;font:800 22px/1 var(--display);color:var(--fg)}
+.kl-dt{flex:1;min-width:0}.kl-dt b{display:block;font:700 15px/1.25 var(--body)}.kl-dt small{display:block;margin-top:3px;color:var(--muted);font:600 12px/1.35 var(--body)}
+.kl-dl{flex:none;font:700 12px/1.2 var(--body);color:var(--sun);text-align:right;max-width:74px}
+.kl-note{margin-top:22px}
+.kl-entry{display:flex;align-items:center;gap:14px;margin:14px 0 0;padding:16px 18px;border-radius:24px;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line)}
+.kl-eic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;color:#1d0e02;background:linear-gradient(150deg,var(--oc22,#ffa04a),var(--oc23,#f07d1f))}.kl-eic svg{width:24px;height:24px}
+.kl-et{flex:1;min-width:0}.kl-et small{display:block;font:700 11.5px/1.2 var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}.kl-et b{display:block;margin-top:3px;font:800 20px/1.15 var(--display)}
+.kl-er{flex:none;font:700 12.5px/1.25 var(--body);color:var(--sun);text-align:right;max-width:110px}
+.kl-entry .mcta-go{font-size:20px;margin-left:0;color:var(--muted)}
+.tkkal{margin-top:-4px}
+/* notification switches: the extra reminders, smaller rows under the main switch */
+.ntfmore,.setnx{display:grid;gap:8px;margin-top:10px}
+.ntfrow.ntfsm{padding:11px 14px;border-radius:15px}.ntfrow.ntfsm b{font-size:14px}.ntfrow.ntfsm small{font-size:12px}
+.ntfrow.ntfsm i{width:44px;height:26px}.ntfrow.ntfsm i::after{width:20px;height:20px}.ntfrow.ntfsm input:checked+i::after{left:21px}
+.kl-big{font-size:38px}.kl-hero .kl-big{padding-right:4px;overflow-wrap:anywhere}
+.kl-ar{top:auto;bottom:44px;right:18px;font-size:24px;opacity:.45}
+.kl-months{align-items:flex-start}
+.kl-ar{bottom:60px}
+.kl-et b{font-size:19px}.kl-er{display:block;max-width:none;text-align:left;margin-top:4px}

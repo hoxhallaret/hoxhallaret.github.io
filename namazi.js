@@ -111,7 +111,35 @@ function build() {
 }
 window.HX.nextPrayer = nextPrayer;
 /* ---------- prayer-time notifications (iPhone + Android app): scheduled on the phone, works offline ---------- */
-const ntf = () => Object.assign({ on: true, vib: false, dhikr: true }, store.get('ntf', {}));   // ON by default, SILENT (no sound, no vibration) — user 29 Nov
+const ntf = () => Object.assign({ on: true, vib: false, dhikr: true, d16: true, sal: true, kehf: true }, store.get('ntf', {}));   // ON by default, SILENT (no sound, no vibration) — user 29 Nov
+/* user 5 Dec: 3 new reminders. Texts are ONLY Qur'an (Nahi, from the app's own data) and hadiths with their reference
+   and grade (no own wording). 16:00 every day: one ayah or hadith about dhikr, a different one each day. */
+const D16_AY = [[33, [41, 42]], [13, [28]], [2, [152]], [76, [25]], [7, [205]], [63, [9]], [87, [14, 15]]];
+let d16pool = null;
+async function d16Pool() {
+  if (d16pool) return d16pool;
+  const QM = (window.QM && window.QM.s) || [], out = [];
+  for (const [n, vs] of D16_AY) {
+    try {
+      const r = await fetch(`data/quran/sq/${n}.json`); const a = await r.json();
+      let t = vs.map(v => a[v - 1]).join(' ').replace(/[”"]\s*$/, '').trim(); t = t[0].toUpperCase() + t.slice(1);
+      const sq = (QM.find(x => x.n === n) || {}).sq || '';
+      out.push({ t: `«${t}»`, r: `${sq} ${vs.length > 1 ? vs[0] + '–' + vs[vs.length - 1] : vs[0]}`, hash: `mushaf-${(QM.find(x => x.n === n) || {}).p || 1}`, ay: 1 });
+    } catch (e) {}
+  }
+  ((window.C && window.C.H) || []).filter(h => h.tp === 'dhikri' && h.id !== 'buhariu-6410').forEach(h => out.push({
+    t: `I Dërguari i Allahut ﷺ ${h.in} «${h.t.replace(/<[^>]+>/g, '')}»`, r: `${h.src.join(', ')} · ${h.gr}`, hash: 'hadithe' }));
+  // ayah, hadith, ayah, hadith … so two days in a row are never the same kind
+  const ay = out.filter(x => x.ay), ha = out.filter(x => !x.ay), mix = [];
+  for (let i = 0; i < Math.max(ay.length, ha.length); i++) { if (ay[i]) mix.push(ay[i]); if (ha[i]) mix.push(ha[i]); }
+  return (d16pool = mix);
+}
+// Thursday night (20 min after Akshami): salavat + El-Ahzab 56 (Nahi). Friday 09:00: El-Kehf + the hadith in Arabic
+// (no published Albanian translation found, so no own wording), Albani: Sahih el-Xhami 6470, Irwa 626.
+const JUM = window.HX_JUM = {
+  sal: { t: '«Vërtet, Allahu e bekon të Dërguarin dhe engjëjt e Tij luten për atë. O besimtarë, lutuni për atë dhe përshëndeteni me “selam”!»', r: 'El-Ahzab 56' },
+  kehf: { t: '«مَنْ قَرَأَ سُورَةَ الْكَهْفِ فِي يَوْمِ الْجُمُعَةِ أَضَاءَ لَهُ مِنَ النُّورِ مَا بَيْنَ الْجُمُعَتَيْنِ»', r: 'Hakimi, Bejhakiu · Sahih sipas Albanit, Sahih el-Xhami 6470' },
+};
 async function scheduleNotifs() {
   if (!window.HX_APP || !window.webkit || !window.webkit.messageHandlers || !window.webkit.messageHandlers.hx) return;
   const st = ntf(), k = city || defaultCity();
@@ -120,10 +148,27 @@ async function scheduleNotifs() {
   for (let i = 0; i < 13 && items.length < 60; i++) {
     const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i);
     const t = await timesFor(k, d); if (!t) continue;
+    const mk = window.HX.lang === 'mk', dn = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5);
+    const add = (dt, o) => { if (dt.getTime() > now + 30000) items.push(Object.assign({ at: Math.floor(dt.getTime() / 1000) }, o)); };
+    if (st.d16 !== false) {
+      const pool = await d16Pool();
+      if (pool.length) { const x = pool[dn % pool.length], at = new Date(d); at.setHours(16, 0, 0, 0);
+        add(at, { title: mk ? 'Спомни го Аллах' : 'Përmende Allahun', body: `${x.t}\n(${x.r})`, hash: x.hash, icon: 'dhikre' }); }
+    }
+    if (st.sal !== false && d.getDay() === 4 && t.akshami) {
+      const [h, m] = t.akshami.split(':').map(Number), at = new Date(d); at.setHours(h, m + 20, 0, 0);
+      add(at, { title: mk ? 'Ноќта на џума: салават' : 'Nata e xhuma: dërgo salavat',
+        body: `اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ\nAllahum-me sal-li ala Muhamedin ﷺ\n\n${JUM.sal.t}\n(${JUM.sal.r})`, hash: 'numeruesi-salavat', icon: 'dhikrm' });
+    }
+    if (st.kehf !== false && d.getDay() === 5) {
+      const at = new Date(d); at.setHours(9, 0, 0, 0);
+      add(at, { title: mk ? 'Џума: прочитај ја сурата Ел-Кехф' : 'Xhuma: lexo suren El-Kehf',
+        body: `${JUM.kehf.t}\n(${JUM.kehf.r})`, hash: 'mushaf-293', icon: 'logo' });
+    }
     for (const p of PRAY) {
       if (!t[p]) continue;
       const [h, m] = t[p].split(':').map(Number), at = new Date(d); at.setHours(h, m, 0, 0);
-      const mk = window.HX.lang === 'mk', T = window.HX.t || (x => x);
+      const T = window.HX.t || (x => x);
       const fri = d.getDay() === 5;
       const name = (mk ? { sabah: 'Сабах', dreka: fri ? 'Џума' : 'Пладне', ikindia: 'Икиндија', akshami: 'Акшам', jacia: 'Јација' }
         : { sabah: 'Sabahu', dreka: fri ? 'Xhumaja' : 'Dreka', ikindia: 'Ikindia', akshami: 'Akshami', jacia: 'Jacia' })[p];
@@ -154,14 +199,22 @@ async function scheduleNotifs() {
         body: `${mk ? 'Езанот повикува' : 'Ezani po thërret'} · ${place}`, kicker, big: name, sub: `${t[p]} · ${place}`, icon: p });
     }
   }
+  items.sort((a, b) => a.at - b.at);   // the phone keeps at most 64 waiting notifications: the nearest 60 go first
   window.webkit.messageHandlers.hx.postMessage({ t: 'notif', on: true, vib: st.vib, items: items.slice(0, 60) });
 }
+const NX = [['dhikr', 'Dhikri i mëngjesit dhe i mbrëmjes', 'Pas Sabahut dhe 30 minuta para Akshamit'],
+  ['d16', 'Kujtesë për dhikër në ora 16:00', 'Çdo ditë një ajet ose hadith tjetër'],
+  ['sal', 'Salavat natën e xhuma', 'Të enjten, 20 minuta pas Akshamit'],
+  ['kehf', 'Sureja El-Kehf ditën e xhuma', 'Të premten në ora 09:00']];
+window.HX.NX = NX;
 function ntfUI() {
   const box = document.getElementById('tkNtf'); if (!box) return;
   if (!window.HX_APP) { box.innerHTML = '<p class="tknote">Njoftimet për kohën e namazit punojnë në aplikacion (iPhone dhe Android).</p>'; return; }
   const st = ntf();
   box.innerHTML = `<label class="ntfrow"><span><b>Më njofto kur hyn koha e namazit</b><small>${esc(IDX[city || defaultCity()].n)} · Sabahu, Dreka, Ikindia, Akshami, Jacia</small></span><input type="checkbox" id="ntfOn" ${st.on ? 'checked' : ''}><i></i></label>
-    <div class="seg ntfseg" ${st.on ? '' : 'hidden'}><button data-vib="0" aria-pressed="${!st.vib}">Pa zë, pa vibrim</button><button data-vib="1" aria-pressed="${st.vib}">Me zë dhe vibrim</button></div>`;
+    <div class="seg ntfseg" ${st.on ? '' : 'hidden'}><button data-vib="0" aria-pressed="${!st.vib}">Pa zë, pa vibrim</button><button data-vib="1" aria-pressed="${st.vib}">Me zë dhe vibrim</button></div>
+    <div class="ntfmore" ${st.on ? '' : 'hidden'}>${NX.map(([k, b, sm]) => `<label class="ntfrow ntfsm"><span><b>${b}</b><small>${sm}</small></span><input type="checkbox" data-nx="${k}" ${st[k] !== false ? 'checked' : ''}><i></i></label>`).join('')}</div>`;
+  box.querySelectorAll('[data-nx]').forEach(c => c.onchange = () => { const s2 = ntf(); s2[c.dataset.nx] = c.checked; store.set('ntf', s2); scheduleNotifs(); });
   box.querySelector('#ntfOn').onchange = e => { const s2 = ntf(); s2.on = e.target.checked; store.set('ntf', s2); ntfUI(); scheduleNotifs(); window.HX.toast(s2.on ? 'Njoftimet u ndezën' : 'Njoftimet u fikën'); };
   box.querySelectorAll('[data-vib]').forEach(b => b.onclick = () => { const s2 = ntf(); s2.vib = b.dataset.vib === '1'; store.set('ntf', s2); ntfUI(); scheduleNotifs(); });
 }
@@ -171,8 +224,11 @@ window.HX.prayer = {
   city: () => city || defaultCity(),
   setCity: k => { if (!IDX[k]) return; city = k; store.set('tkCity', k); if (built) { render(); tick(); ntfUI(); } },
   nearest: (lat, lon) => nearestCity(lat, lon),
+  times: (k, d) => timesFor(k || city || defaultCity(), d),
   setNotif: (on, vib) => { store.set('ntf', Object.assign(ntf(), { on, vib })); if (built) ntfUI(); return scheduleNotifs(); },
   setDhikr: v => { store.set('ntf', Object.assign(ntf(), { dhikr: v })); return scheduleNotifs(); },
+  setNx: (k, v) => { store.set('ntf', Object.assign(ntf(), { [k]: v })); if (built) ntfUI(); return scheduleNotifs(); },
+  ntf,
 };
 // refresh the schedule every time the app opens
 setTimeout(() => { if (ntf().on && store.get('onb', false)) scheduleNotifs(); }, 1500);   // after the first-run steps

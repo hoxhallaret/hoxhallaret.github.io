@@ -1,0 +1,129 @@
+/* Kalendari islam (user 5 Dec 2026): data hixhri e sotme, 12 muajt që rrëshqasin anash, Ramazani 2027 me 30 ditët
+   (imsaku dhe iftari nga takvimi i qytetit) dhe ditët e rëndësishme. Shënimet e muajve: vetëm Kur'an dhe hadithe
+   me referencë (pa Mevlud, Regaib, Miraxh e të ngjashme). */
+(() => {
+const { $, esc } = window.HX;
+const H = window.HIXHRI || { m: [] };
+const MON = [
+  ['Muharrem', 'المُحَرَّم'], ['Safer', 'صَفَر'], ['Rebiul-evel', 'رَبِيع الأَوَّل'], ['Rebiul-ahir', 'رَبِيع الآخِر'],
+  ['Xhumadel-ula', 'جُمَادَى الأُولَى'], ['Xhumadel-ahire', 'جُمَادَى الآخِرَة'], ['Rexheb', 'رَجَب'], ['Shaban', 'شَعْبَان'],
+  ['Ramazan', 'رَمَضَان'], ['Sheval', 'شَوَّال'], ['Dhul-ka’de', 'ذُو القَعْدَة'], ['Dhul-hixhe', 'ذُو الحِجَّة']];
+const HARAM = 'Muaj i shenjtë · Et-Tevbe 36 · Buhariu 4662';
+// [muaji, dita (0 = gjithë muaji), teksti, referenca]
+const NOTES = [
+  [1, 0, 'Muaj i shenjtë', 'Et-Tevbe 36 · Buhariu 4662'],
+  [1, 0, 'Agjërimi më i mirë pas Ramazanit', 'Muslimi 1163 · Sahih'],
+  [1, 9, 'Agjërimi i ditës së 9 (Tasua)', 'Muslimi 1134 · Sahih'],
+  [1, 10, 'Agjërimi i Ashures', 'Muslimi 1162 · Sahih'],
+  [7, 0, 'Muaj i shenjtë', 'Et-Tevbe 36 · Buhariu 4662'],
+  [8, 0, 'Agjërimi i shpeshtë në Shaban', 'Buhariu 1969 · Muslimi 1156'],
+  [9, 1, 'Fillon agjërimi i Ramazanit', 'El-Bekare 183–185'],
+  [9, 21, 'Nata e Kadrit: në netët tek të dhjetë të fundit', 'Buhariu 2017 · Sahih'],
+  [10, 1, 'Bajrami i Ramazanit', 'Buhariu 1990 · Muslimi 1137'],
+  [10, 0, 'Gjashtë ditë agjërim në Sheval', 'Muslimi 1164 · Sahih'],
+  [11, 0, 'Muaj i shenjtë', 'Et-Tevbe 36 · Buhariu 4662'],
+  [12, 0, 'Muaj i shenjtë', 'Et-Tevbe 36 · Buhariu 4662'],
+  [12, 1, 'Dhjetë ditët e para', 'Buhariu 969 · Sahih'],
+  [12, 9, 'Dita e Arafatit: agjërimi', 'Muslimi 1162 · Sahih'],
+  [12, 10, 'Kurban Bajrami', 'Buhariu 1990 · Muslimi 1137'],
+  [12, 11, 'Ditët e teshrikut (11, 12, 13)', 'Muslimi 1141 · Sahih']];
+const DAYS = ['e diel', 'e hënë', 'e martë', 'e mërkurë', 'e enjte', 'e premte', 'e shtunë'];
+const GM = ['janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor', 'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor'];
+const day0 = d => { const x = new Date(d); x.setHours(12, 0, 0, 0); return x; };
+const P = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+const dd = (a, b) => Math.round((day0(b) - day0(a)) / 864e5);
+const add = (d, n) => { const x = day0(d); x.setDate(x.getDate() + n); return x; };
+const gs = (d, y) => `${d.getDate()} ${GM[d.getMonth()]}${y ? ' ' + d.getFullYear() : ''}`;
+// table of months (from data/hixhri.js), otherwise the phone's Umm al-Qura calendar
+const T = H.m.map(([y, m, s]) => ({ y, m, d: P(s) }));
+let UQF = null;
+function uq(d) {
+  try { UQF = UQF || new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' });
+    const p = UQF.formatToParts(d), g = k => +((p.find(x => x.type === k) || {}).value || 0);
+    return { y: g('year') || g('relatedYear'), m: g('month'), day: g('day') }; } catch (e) { return null; }
+}
+const uqC = {};
+function uqStarts(y) {   // first day of every month of year y in the phone's Umm al-Qura calendar (only when our table has no date)
+  if (uqC[y]) return uqC[y]; const r = {}; let d = add(new Date(), -420);
+  for (let i = 0; i < 1300; i++, d = add(d, 1)) { const u = uq(d); if (u && u.y === y && u.day === 1) r[u.m] = d; if (u && u.y > y) break; }
+  return (uqC[y] = r);
+}
+const startOf = (y, m) => { if (m > 12) { y++; m = 1; } const t = T.find(x => x.y === y && x.m === m); return t ? t.d : uqStarts(y)[m]; };
+function monthsOf(y) {
+  const out = [];
+  for (let m = 1; m <= 12; m++) { const s = startOf(y, m), n = startOf(y, m + 1); if (!s) continue;
+    out.push({ y, m, s, e: n ? add(n, -1) : add(s, 29), len: n ? dd(s, n) : 30 }); }
+  return out;
+}
+function hOf(d) {
+  d = day0(d);
+  for (let i = 0; i < T.length - 1; i++) if (T[i].d <= d && d < T[i + 1].d) return { y: T[i].y, m: T[i].m, day: dd(T[i].d, d) + 1, src: 1 };
+  const u = uq(d); return u ? Object.assign(u, { src: 0 }) : null;
+}
+window.HX.hijri = hOf;
+window.HX.hijriText = d => { const h = hOf(d || new Date()); return h ? `${h.day} ${MON[h.m - 1][0]} ${h.y}` : ''; };
+
+let built = false;
+async function open() {
+  const root = $('#v-kalendari .wrap'); if (!root) return;
+  const now = day0(new Date()), h = hOf(now); if (!h) return;
+  const ms = monthsOf(h.y), cm = ms.find(x => x.m === h.m) || ms[0];
+  const ramY = h.m > 9 ? h.y + 1 : h.y;
+  const ram = (ramY === h.y ? ms : monthsOf(ramY)).find(x => x.m === 9), shev = (ramY === h.y ? ms : monthsOf(ramY)).find(x => x.m === 10);
+  // hero: today
+  $('#klToday').innerHTML = `<span class="kl-k">Sot · ${DAYS[now.getDay()]}, ${gs(now, 1)}</span>
+    <b class="kl-big">${h.day} ${esc(MON[h.m - 1][0])}</b><span class="kl-y">${h.y} sipas hixhretit</span>
+    <span class="kl-ar" lang="ar">${MON[h.m - 1][1]}</span>
+    <span class="kl-bar"><i style="width:${Math.round(100 * h.day / (cm ? cm.len : 30))}%"></i></span>
+    <span class="kl-sm">Dita ${h.day} nga ${cm ? cm.len : 30} e muajit</span>`;
+  // Ramadan
+  if (ram) {
+    const left = dd(now, ram.s), inR = now >= ram.s && now <= ram.e, k = window.HX.prayer ? window.HX.prayer.city() : '';
+    const cityN = k && window.HX.prayer ? (window.HX.prayer.cities()[k] || {}).n || '' : '';
+    $('#klRamHead').innerHTML = inR ? `<span class="kl-k">Ramazani ${ramY}</span><b class="kl-big">Dita ${dd(ram.s, now) + 1}</b><span class="kl-sm">${esc(cityN)} · imsaku dhe iftari për çdo ditë</span>`
+      : `<span class="kl-k">Ramazani ${ramY} · ${ram.s.getFullYear()}</span><b class="kl-big">${left > 0 ? left : 0} <small>ditë</small></b>
+        <span class="kl-sm">Fillon ${DAYS[ram.s.getDay()]}, ${gs(ram.s, 1)} · Bajrami ${shev ? DAYS[shev.s.getDay()] + ', ' + gs(shev.s, 1) : ''}</span>`;
+    const cards = [];
+    for (let i = 0; i < ram.len; i++) {
+      const d = add(ram.s, i), t = window.HX.prayer && window.HX.prayer.times ? await window.HX.prayer.times(k, d) : null;
+      cards.push(`<div class="kl-rd${dd(now, d) === 0 ? ' now' : ''}"><span class="kl-rn">${i + 1}</span><span class="kl-rg">${DAYS[d.getDay()]}<br>${gs(d)}</span>
+        <span class="kl-rt"><small>Imsaku</small><b>${t ? t.imsak : '--:--'}</b></span><span class="kl-rt"><small>Iftari</small><b>${t ? t.akshami : '--:--'}</b></span></div>`);
+    }
+    $('#klRam').innerHTML = cards.join('');
+    const on = $('#klRam .now'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  // 12 months
+  $('#klMonths').innerHTML = ms.map(x => {
+    const ns = NOTES.filter(n => n[0] === x.m);
+    return `<article class="kl-m${x.m === h.m ? ' now' : ''}${[1, 7, 11, 12].includes(x.m) ? ' haram' : ''}" data-m="${x.m}">
+      <span class="kl-mn">${x.m}</span><span class="kl-ma" lang="ar">${MON[x.m - 1][1]}</span>
+      <b class="kl-mt">${esc(MON[x.m - 1][0])}</b>
+      <span class="kl-md">${gs(x.s)} – ${gs(x.e, 1)} · ${x.len} ditë</span>
+      ${ns.length ? `<ul>${ns.map(n => `<li><b>${n[1] ? n[1] + ' ' + MON[x.m - 1][0] + ': ' : ''}${esc(n[2])}</b><small>${esc(n[3])}</small></li>`).join('')}</ul>` : '<p class="kl-mx">Pa ditë të veçanta në Sunet.</p>'}
+    </article>`;
+  }).join('');
+  const cur = $('#klMonths .now'); if (cur) $('#klMonths').scrollLeft = cur.offsetLeft - 16;
+  // important days that still come (this year and the next)
+  const ev = [];
+  [h.y, h.y + 1].forEach(y => { const M = y === h.y ? ms : monthsOf(y);
+    NOTES.filter(n => n[1]).forEach(n => { const mo = M.find(x => x.m === n[0]); if (!mo) return; const d = add(mo.s, n[1] - 1), l = dd(now, d);
+      if (l >= 0) ev.push({ d, l, t: n[2], r: n[3], h: `${n[1]} ${MON[n[0] - 1][0]} ${y}` }); }); });
+  ev.sort((a, b) => a.d - b.d);
+  $('#klDays').innerHTML = ev.slice(0, 10).map(e => `<li><span class="kl-dd"><b>${e.d.getDate()}</b>${GM[e.d.getMonth()].slice(0, 3)}</span>
+    <span class="kl-dt"><b>${esc(e.t)}</b><small>${esc(e.h)} · ${esc(e.r)}</small></span><span class="kl-dl">${e.l === 0 ? 'sot' : e.l === 1 ? 'nesër' : 'pas ' + e.l + ' ditësh'}</span></li>`).join('');
+  $('#klSrc').textContent = H.SRC && H.SRC[0] !== '_' ? H.SRC : '';
+  built = true;
+}
+window.HX.kalendariOpen = open;
+// one card on Kreu: today's hijri date + days until Ramadan
+function kreuCard() {
+  const el = document.getElementById('tKl'); if (!el) return;
+  const now = day0(new Date()), h = hOf(now); if (!h) return;
+  const ry = h.m > 9 ? h.y + 1 : h.y, rs = startOf(ry, 9), re = startOf(ry, 10), l = rs ? dd(now, rs) : null;
+  const ram = rs && now >= rs && now < re ? `Dita ${dd(rs, now) + 1} e Ramazanit` : l != null ? `Ramazani pas ${l} ditësh` : '';
+  el.innerHTML = `<span class="kl-eic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M14.6 13.2a2.6 2.6 0 1 0 1.2 4.2 3 3 0 0 1-1.2-4.2z"/></svg></span>
+    <span class="kl-et"><small>Kalendari islam</small><b>${h.day} ${esc(MON[h.m - 1][0])} ${h.y}</b><span class="kl-er">${ram}</span></span><span class="mcta-go" aria-hidden="true">→</span>`;
+}
+kreuCard();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') kreuCard(); });
+})();

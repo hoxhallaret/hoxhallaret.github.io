@@ -10,6 +10,9 @@ window.HX.setLang = l => { store.set('lang', l); location.reload(); };
 
 const D = {
   // menyja
+  'Kalendari islam': 'Исламски календар', 'Kalendari hixhri': 'Хиџретски календар', 'Ramazani': 'Рамазан', 'Ditët që vijnë': 'Наредни важни денови',
+  'Kujtesë për dhikër në ora 16:00': 'Потсетник за зикр во 16:00', 'Salavat natën e xhuma': 'Салават ноќта на џума', 'Sureja El-Kehf ditën e xhuma': 'Сурата Ел-Кехф на џума',
+  'Dhikri i mëngjesit dhe i mbrëmjes': 'Утрински и вечерен зикр', 'Të premten në ora 09:00': 'Петок во 09:00', 'Të enjten, 20 minuta pas Akshamit': 'Четврток, 20 минути по Акшам',
   'Kreu': 'Почетна', 'Kreu.': 'Почетна.', 'Namazi': 'Намаз', 'Hadithe': 'Хадиси', "Kur'an": 'Куран', 'Kur’an': 'Куран', 'Dhikri': 'Зикр', 'Video': 'Видео',
   'Kibla': 'Кибла', 'Thënie': 'Изреки', 'Numëruesi': 'Бројач', 'Foto': 'Слика', 'Ligjërata': 'Предавања', 'Ligjëratat': 'Предавања', 'Lutjet': 'Дови',
   'Cilësimet': 'Поставки', 'Kërko': 'Барај', 'Menyja': 'Мени', 'Mbyll': 'Затвори', 'Kryesore': 'Главно', 'Pamja': 'Изглед', 'Hoxhallarët Tanë, kreu': 'Хоџалар Тане, почетна',

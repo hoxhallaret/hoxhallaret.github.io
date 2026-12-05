@@ -788,7 +788,7 @@ function kuResume() {
   el.innerHTML = p ? `<a class="mcta mcta-go2" href="#mushaf-${p}"><span class="mcta-ic" aria-hidden="true">↺</span><span><b>${mk ? 'Продолжи со читање' : 'Vazhdo leximin'}</b><small>${L && L.n ? esc(L.n) + ' · ' : ''}${mk ? 'страница' : 'faqja'} ${p}</small></span><span class="mcta-go" aria-hidden="true">→</span></a>` : '';
 }
 /* ---------- router ---------- */
-const VIEWS = ['kreu', 'namazi', 'kibla', 'hadithe', 'kuran', 'mushaf', 'duate', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio', 'hoxha'];
+const VIEWS = ['kreu', 'namazi', 'kalendari', 'kibla', 'hadithe', 'kuran', 'mushaf', 'duate', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio', 'hoxha'];
 const built = {};
 let cur = '';
 function route() {
@@ -797,10 +797,11 @@ function route() {
   if (h.startsWith('mushaf-')) { sub = h.slice(7); h = 'mushaf'; }
   if (h.startsWith('hoxha-')) { sub = h.slice(6); h = 'hoxha'; }
   if (h.startsWith('duate-')) { sub = h.slice(6); h = 'duate'; }
+  if (h === 'numeruesi-salavat') { h = 'numeruesi'; cPh = 6; store.set('cph', 6); if (built.numeruesi) counter(); }
   if (!VIEWS.includes(h)) h = 'kreu';
   cur = h;
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + h));
-  const navH = h === 'mushaf' ? 'kuran' : h === 'duate' || h === 'numeruesi' ? 'dhikri' : h === 'kibla' ? 'namazi' : h === 'hoxha' ? 'video' : h;
+  const navH = h === 'mushaf' ? 'kuran' : h === 'duate' || h === 'numeruesi' ? 'dhikri' : h === 'kibla' || h === 'kalendari' ? 'namazi' : h === 'hoxha' ? 'video' : h;
   $$('.nav a, .tabs a').forEach(a => a.getAttribute('href') === '#' + navH ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (!built[h]) {
     built[h] = 1;
@@ -822,6 +823,7 @@ function route() {
   if (h === 'studio' && window.HX.studioOpen) window.HX.studioOpen();
   if (h === 'kibla' && window.HX.kiblaOpen) window.HX.kiblaOpen();
   if (h === 'namazi' && window.HX.namaziOpen) window.HX.namaziOpen();
+  if (h === 'kalendari' && window.HX.kalendariOpen) window.HX.kalendariOpen();
   if (h === 'mushaf' && window.HX.mushafOpen) window.HX.mushafOpen(sub);
   if (h === 'duate' && window.HX.duateOpen) window.HX.duateOpen(sub);
   if (h === 'dhikri' && window.HX.duQuickPaint) window.HX.duQuickPaint();
