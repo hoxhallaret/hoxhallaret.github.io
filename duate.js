@@ -27,6 +27,32 @@ const GR = [
 const PAL = { gjumi: '#1f3a6b', veshja: '#7a5a3a', pastertia: '#2f6f7a', shtepia: '#8a4a22', xhamia: '#a8732a', namazi: '#6b3a1d', mengjesi: '#c9701e',
   brenga: '#2b3f55', shoqeria: '#5a6b2a', gjynahu: '#4a2a2a', familja: '#a0523a', semundja: '#5e5e6e', natyra: '#2f5a6b', ushqimi: '#8a3a1a',
   udhetimi: '#24406e', dhikri: '#8a6a1a', haxhi: '#2a2a2a' };
+// user 5 Dec: quick duas on the Dhikri wall (travel, WC, leaving / entering home, joy … all of them), each opens its own page
+// [key, label, photo (img/dua/<photo>.webp), mburoja category indexes]
+const QK = [
+  ['udhetimi', 'Udhëtimi', 'udhetimi', [93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103]],
+  ['tualeti', 'Tualeti (WC)', 'pastertia', [5, 6]],
+  ['dalja', 'Dalja nga shtëpia', 'shtepia', [9]],
+  ['hyrja', 'Hyrja në shtëpi', 'shtepia', [10]],
+  ['gezimi', 'Gëzimi', 'natyra', [104, 120, 121]],
+  ['gjumi', 'Gjumi', 'gjumi', [0, 27, 28, 29]],
+  ['ushqimi', 'Ushqimi', 'ushqimi', [66, 67, 68]],
+  ['abdesi', 'Abdesi', 'pastertia', [7, 8]],
+  ['xhamia', 'Xhamia', 'xhamia', [11, 12, 13]],
+  ['veshja', 'Veshja', 'veshja', [1, 2, 4]],
+  ['brenga', 'Brenga', 'brenga', [32, 33, 41, 44]],
+  ['frika', 'Frika', 'brenga', [28, 37, 124]],
+  ['semundja', 'Sëmundja', 'semundja', [47, 122]],
+  ['borxhi', 'Borxhi', 'shoqeria', [39, 89]],
+  ['zemerimi', 'Zemërimi', 'shoqeria', [80]],
+  ['shiu', 'Shiu dhe era', 'natyra', [59, 60, 62, 63]],
+  ['pendimi', 'Pendimi', 'gjynahu', [127]],
+  ['teshtima', 'Teshtima', 'shoqeria', [75]],
+];
+const qk = k => QK.find(x => x[0] === k);
+// user 5 Dec: remember the last readings (topic + the dua you stopped at), saved on the phone
+const recent = () => store.get('duRecent', []);
+function remember(k, n) { store.set('duRecent', [{ k, n }].concat(recent().filter(r => r.k !== k)).slice(0, 6)); }
 let built = false, open = '', q = '';
 const cap = s => s.charAt(0) + s.slice(1).toLowerCase();
 // user 1 Dec: "(Lavdërimi dhe paqja e Allahut qofshin me të)" -> the Arabic ﷺ (shorter to read); the rest of the text stays as it is
@@ -87,25 +113,29 @@ function render() {
     return;
   }
   if (open) {
-    const g = GR.find(x => x[0] === open);
+    const C1 = open.startsWith('c:') && +open.slice(2), G1 = C1 !== false && GR.find(x => x[3].includes(C1));
+    const Q = open.startsWith('q:') ? qk(open.slice(2)) : G1 ? [open, cap(MB[C1].n), G1[0], [C1]] : null;
+    const g = Q ? [Q[0], Q[1], G1 ? G1[2] : Q[1].toUpperCase(), Q[3]] : GR.find(x => x[0] === open), ph = Q ? Q[2] : g[0];
     if (g[0] === 'mengjesi') { location.hash = '#dhikri'; return; }
-    el.innerHTML = `<div class="env-open" style="--ec:${PAL[g[0]]}"><button class="act env-back" data-envback>← Të gjitha temat</button>
-      <div class="env-ban"><img src="img/dua/${g[0]}.webp" alt=""><i class="env-ov"></i><b class="env-w">${esc(g[2])}</b><span><b>${esc(g[1])}</b><small>${g[3].length} tema · ${nP(g)} lutje</small></span></div>
+    el.innerHTML = `<div class="env-open" style="--ec:${PAL[ph]}"><a class="act env-back" href="#duate">← Të gjitha temat</a>
+      <div class="env-ban"><img src="img/dua/${ph}.webp" alt=""><i class="env-ov"></i><b class="env-w">${esc(g[2])}</b><span><b>${esc(g[1])}</b><small>${g[3].length} tema · ${nP(g)} lutje</small></span></div>
       <div class="tk-list">${g[3].map((i, k) => ticket(i, true, k + 1)).join('')}</div></div>` + credit;
     return;
   }
-  el.innerHTML = `<div class="envs">${GR.slice().sort((a, b) => Math.min(...a[3]) - Math.min(...b[3])).map(envelope).join('')}</div>` + credit;
+  const R = recent();
+  el.innerHTML = (R.length ? `<div class="du-recent"><small>LEXUAT SË FUNDI</small><div class="dq-row one">${R.map((r, i) => `<a class="fchip${i ? '' : ' dq-last'}" href="#duate-r-${r.k}">${i ? '' : '↺ '}${esc(r.n)}</a>`).join('')}</div></div>` : '')
+    + `<div class="envs">${GR.slice().sort((a, b) => Math.min(...a[3]) - Math.min(...b[3])).map(envelope).join('')}</div>` + credit;
 }
 function build() {
   built = true;
   $('#duCats').innerHTML = '';
   $('#duQ').oninput = e => { q = e.target.value; render(); };
   $('#duList').onclick = async e => {
-    const en = e.target.closest('[data-env]'); if (en) { open = en.dataset.env; render(); $('#v-duate').scrollIntoView({ behavior: 'smooth' }); return; }
-    if (e.target.closest('[data-envback]')) { open = ''; render(); return; }
+    const en = e.target.closest('[data-env]'); if (en) { location.hash = '#duate-g-' + en.dataset.env; return; }
     const h = e.target.closest('[data-tkh]');
     if (h) { const t = h.closest('.dtk'), on = !t.classList.contains('open'), i = +h.dataset.tkh;
-      t.classList.toggle('open', on); h.setAttribute('aria-expanded', on); if (on && !t.querySelector('.mbp')) t.querySelector('.dtk-b').innerHTML = prayers(i); return; }
+      t.classList.toggle('open', on); h.setAttribute('aria-expanded', on); if (on && !t.querySelector('.mbp')) t.querySelector('.dtk-b').innerHTML = prayers(i);
+      if (on && q.trim()) remember('c-' + i, cap(MB[i].n)); return; }
     const c = e.target.closest('[data-mbc]'), s = e.target.closest('[data-mbs]'); if (!c && !s) return;
     const [i, j] = (c || s).dataset[c ? 'mbc' : 'mbs'].split('.').map(Number), p0 = MB[i].p[j], F = (window.MB_FULL || {})[p0.id], t = text(MB[i], F ? Object.assign({}, p0, F) : p0);
     if (c || !navigator.share) { try { await navigator.clipboard.writeText(t); toast(c ? 'U kopjua' : 'U kopjua, ngjite ku të duash'); } catch (_) { toast('Kopjimi nuk u lejua'); } }
@@ -113,7 +143,35 @@ function build() {
   };
   render();
 }
-window.HX.duateOpen = () => { if (!built) build(); };
+// #duate = all envelopes · #duate-<quick> · #duate-g-<envelope> · #duate-c-<topic> · #duate-r-<any of these> = continue where you stopped
+const keyOpen = k => k.startsWith('g-') ? (GR.some(x => x[0] === k.slice(2)) ? k.slice(2) : '') : k.startsWith('c-') ? (MB[+k.slice(2)] ? 'c:' + (+k.slice(2)) : '') : qk(k) ? 'q:' + k : '';
+const keyName = k => k.startsWith('g-') ? GR.find(x => x[0] === k.slice(2))[1] : k.startsWith('c-') ? cap(MB[+k.slice(2)].n) : qk(k)[1];
+let curKey = '';
+window.HX.duateOpen = sub => {
+  if (!built) build();
+  sub = sub || ''; const resume = sub.startsWith('r-'); if (resume) sub = sub.slice(2);
+  const o = sub === 'g-mengjesi' ? 'mengjesi' : keyOpen(sub); curKey = o ? sub : '';
+  if (o && q) { q = ''; $('#duQ').value = ''; open = ''; }
+  if (o !== open || !o) { open = o; if (!q.trim()) render(); }
+  if (!o || o === 'mengjesi') return;
+  remember(sub, keyName(sub));
+  const tk = store.get('duPos2', {})[sub];
+  if (resume && tk != null) setTimeout(() => { const t = document.querySelector(`#duList .dtk[data-tk="${tk}"]`); if (t) t.scrollIntoView({ block: 'start', behavior: 'instant' }); }, 60);
+};
+// the dua you stopped at inside a topic (checked a moment after scrolling stops, passive: scrolling never waits for it)
+let posT = 0;
+addEventListener('scroll', () => { if (!curKey) return; clearTimeout(posT); posT = setTimeout(() => {
+  if (!curKey || !location.hash.startsWith('#duate-')) return;
+  for (const t of document.querySelectorAll('#duList .dtk')) { if (t.getBoundingClientRect().bottom > 150) { const P = store.get('duPos2', {}); P[curKey] = t.dataset.tk; store.set('duPos2', P); break; } }
+}, 400); }, { passive: true });
+// quick duas on the Dhikri wall (the red box in the user's photo); the topic read last comes first, in orange
+function quickPaint() {
+  const el = document.getElementById('dhQuick'); if (!el) return;
+  const r = recent()[0];
+  el.innerHTML = `<small>LUTJET E SHPEJTA</small><div class="dq-row">${r ? `<a class="fchip dq-last" href="#duate-r-${r.k}">↺ ${esc(r.n)}</a>` : ''}${QK.map(x => `<a class="fchip" href="#duate-${x[0]}">${esc(x[1])}</a>`).join('')}<a class="fchip dq-all" href="#duate">Të gjitha →</a></div>`;
+}
+window.HX.duQuickPaint = quickPaint;
+quickPaint();
 window.HX.duaCount = () => MB.reduce((a, c) => a + c.p.length, 0);
-if (location.hash === '#duate') window.HX.duateOpen();
+if (location.hash === '#duate' || location.hash.startsWith('#duate-')) window.HX.duateOpen(location.hash.slice(7));
 })();

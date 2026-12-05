@@ -528,3 +528,20 @@ html,body{touch-action:pan-x pan-y}
 @media (hover:none),(pointer:coarse){body::after{mix-blend-mode:normal;opacity:.035}}
 .dw-t{animation-iteration-count:2!important}
 #hoxCar.offscreen .cf-beam,#hoxCar.offscreen .cf-beam::after{animation-play-state:paused}
+/* user 5 Dec: quick duas on the Dhikri wall + last readings (Lutjet, Kur'an) */
+#v-dhikri .dwall{align-content:center;row-gap:0}
+.dw-quick{position:relative;z-index:2;width:min(500px,88vw);margin-top:30px;min-height:118px}
+.dw-quick>small,.du-recent>small{display:block;font:700 10px/1 var(--display);letter-spacing:.3em;margin:0 0 10px 2px}
+.dw-quick>small{color:rgba(220,232,255,.85)}
+.dq-row{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;justify-content:start;gap:9px 8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:3px 2px 6px;scroll-snap-type:x proximity}
+.dq-row.one{grid-template-rows:auto}
+.dq-row::-webkit-scrollbar{display:none}
+.dq-row .fchip{white-space:nowrap;scroll-snap-align:start;padding:10px 14px;font-size:13px;text-decoration:none}
+.dq-row .fchip.dq-last{background:#e0622a!important;color:#fff!important}
+.dq-row .fchip.dq-all{background:#0b1640!important;color:#fff!important}
+.du-recent{margin:4px 0 22px}
+.du-recent>small{color:var(--fg);opacity:.7}
+a.env-back{text-decoration:none;display:inline-flex}
+#kuResume .mcta{margin-bottom:12px}
+.mcta-go2 .mcta-ic{font-size:22px;font-weight:800}
+.dw-quick .dq-row{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:40px}

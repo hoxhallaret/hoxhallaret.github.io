@@ -105,7 +105,7 @@ function setCur(p) {
   const s = surahOfPage(p);
   $('#mTitle').innerHTML = `<b>${esc(sName(s))}</b><small>${MK ? 'Страница' : 'Faqja'} ${p} · ${MK ? 'Џуз' : 'Xhuzi'} ${QM.j[p - 1]}</small>`;
   if (p === page) return;
-  page = p; store.set('mPage', p);
+  page = p; store.set('mPage', p); store.set('mLast', { p, n: sName(s) });
   if (location.hash !== '#mushaf-' + p) history.replaceState(null, '', '#mushaf-' + p);
 }
 // which page is under the reading bar

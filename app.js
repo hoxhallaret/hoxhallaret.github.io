@@ -735,6 +735,12 @@ function fixTags(root) {
 window.HX.fixTags = fixTags;
 let ftW = innerWidth; addEventListener('resize', () => { if (innerWidth === ftW) return; ftW = innerWidth; clearTimeout(fixTags.t); fixTags.t = setTimeout(() => fixTags(), 300); });
 
+/* user 5 Dec: the last Qur'an reading is kept on the phone; the Kur'an page offers to continue it */
+function kuResume() {
+  const el = $('#kuResume'); if (!el) return;
+  const L = store.get('mLast', null), p = (L && L.p) || store.get('mPage', 0), mk = store.get('lang', 'sq') === 'mk';
+  el.innerHTML = p ? `<a class="mcta mcta-go2" href="#mushaf-${p}"><span class="mcta-ic" aria-hidden="true">↺</span><span><b>${mk ? 'Продолжи со читање' : 'Vazhdo leximin'}</b><small>${L && L.n ? esc(L.n) + ' · ' : ''}${mk ? 'страница' : 'faqja'} ${p}</small></span><span class="mcta-go" aria-hidden="true">→</span></a>` : '';
+}
 /* ---------- router ---------- */
 const VIEWS = ['kreu', 'namazi', 'kibla', 'hadithe', 'kuran', 'mushaf', 'duate', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio', 'hoxha'];
 const built = {};
@@ -744,6 +750,7 @@ function route() {
   if (h.startsWith('video-')) { sub = h.slice(6); h = 'video'; }
   if (h.startsWith('mushaf-')) { sub = h.slice(7); h = 'mushaf'; }
   if (h.startsWith('hoxha-')) { sub = h.slice(6); h = 'hoxha'; }
+  if (h.startsWith('duate-')) { sub = h.slice(6); h = 'duate'; }
   if (!VIEWS.includes(h)) h = 'kreu';
   cur = h;
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + h));
@@ -770,7 +777,9 @@ function route() {
   if (h === 'kibla' && window.HX.kiblaOpen) window.HX.kiblaOpen();
   if (h === 'namazi' && window.HX.namaziOpen) window.HX.namaziOpen();
   if (h === 'mushaf' && window.HX.mushafOpen) window.HX.mushafOpen(sub);
-  if (h === 'duate' && window.HX.duateOpen) window.HX.duateOpen();
+  if (h === 'duate' && window.HX.duateOpen) window.HX.duateOpen(sub);
+  if (h === 'dhikri' && window.HX.duQuickPaint) window.HX.duQuickPaint();
+  if (h === 'kuran') kuResume();
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
 }
 addEventListener('hashchange', route);
