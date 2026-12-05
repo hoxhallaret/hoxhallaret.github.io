@@ -356,7 +356,7 @@ function hoxList() {
   const imgs = new Set(window.HOXIMG || []);
   // the user's order (1 Dec 2026): these first, then the rest by photo + number of videos
   const FIRST = window.HOXORD, ord = k => { const i = FIRST.indexOf(k); return i < 0 ? 99 : i; };
-  const gs = V.groups.filter(g => g.pl && !['quran', 'dua', 'komplet', 'others'].includes(g.k)).sort((a, b) => (ord(a.k) - ord(b.k)) || (imgs.has(b.k) - imgs.has(a.k)) || b.c - a.c);
+  const gs = V.groups.filter(g => (g.pl || (window.PROFILES || {})[g.k]) && !['quran', 'dua', 'komplet', 'others'].includes(g.k)).sort((a, b) => (ord(a.k) - ord(b.k)) || (imgs.has(b.k) - imgs.has(a.k)) || b.c - a.c);
   const extra = V.groups.filter(g => g.pl && ['quran', 'dua', 'komplet', 'others'].includes(g.k));
   const frame = (g, i) => {
     const PF = (window.PROFILES || {})[g.k] || (window.HOXLOOK || {})[g.k], has = imgs.has(g.k) || !!PF, [h1, h2] = PAL[i % PAL.length], nm = g.n.replace(/^Hoxhë\s+/, '');
@@ -583,9 +583,14 @@ function vFiltered() {
   const l = V.videos.filter((v, i) => (!vTp || v.tp.includes(vTp)) && (!vHx || v.g === vHx) && nq.every(w => vIdx[i].includes(w)));
   // user 5 Dec: with "Të gjithë hoxhallarët" the first videos are the newest one of each hoxha in the order
   // Bekir Halimi, Sadullah, Omer, Zekerija … (HOXORD), then all the others by date as before
+  // user 5 Dec (later): "Të gjithë hoxhallarët" = ONE video of each hoxha (not all of Jusuf's to the end);
+  // with a topic chosen the hoxhas take turns (1 of each, then the next of each …)
   if (!vHx && !nq.length) {
-    const top = HOXORD.map(k => l.find(v => v.g === k)).filter(Boolean), set = new Set(top);
-    return top.concat(l.filter(v => !set.has(v)));
+    const by = {}; l.forEach(v => (by[v.g] = by[v.g] || []).push(v));
+    const ks = Object.keys(by).sort((a, b) => ((HOXORD.indexOf(a) + 1 || 99) - (HOXORD.indexOf(b) + 1 || 99)) || ((G[b] || {}).c || 0) - ((G[a] || {}).c || 0));
+    if (!vTp) return ks.map(k => by[k][0]);
+    const out = []; for (let r = 0; out.length < l.length; r++) ks.forEach(k => { if (by[k][r]) out.push(by[k][r]); });
+    return out;
   }
   return l;
 }
@@ -605,8 +610,10 @@ function vRender() {
   $('#vl').innerHTML = list.slice(0, vShown).map(videoCard).join('') || '<p class="empty">Nuk u gjet asnjë video.</p>';
   $('#vMore').hidden = list.length <= vShown;
 }
-$('#vtf').onclick = e => { const b = e.target.closest('[data-vtp]'); if (!b) return; vTp = b.dataset.vtp; vShown = 36; $$('[data-vtp]').forEach(x => x.setAttribute('aria-pressed', x === b)); vRender(); };
-$('#vhf').onclick = e => { const b = e.target.closest('[data-vhx]'); if (!b) return; vHx = b.dataset.vhx; vShown = 36; $$('[data-vhx]').forEach(x => x.setAttribute('aria-pressed', x === b)); vRender(); };
+// user 5 Dec: a hoxha must never show "0 video" -> picking a hoxha clears the topic; a topic this hoxha has nothing on goes back to all hoxhas
+const vPress = () => { $$('[data-vtp]').forEach(x => x.setAttribute('aria-pressed', x.dataset.vtp === vTp)); $$('[data-vhx]').forEach(x => x.setAttribute('aria-pressed', x.dataset.vhx === vHx)); };
+$('#vtf').onclick = e => { const b = e.target.closest('[data-vtp]'); if (!b) return; vTp = b.dataset.vtp; vShown = 36; if (vHx && vTp && !V.videos.some(v => v.g === vHx && v.tp.includes(vTp))) vHx = ''; vPress(); vRender(); };
+$('#vhf').onclick = e => { const b = e.target.closest('[data-vhx]'); if (!b) return; vHx = b.dataset.vhx; vShown = 36; if (vHx) vTp = ''; vPress(); vRender(); };
 $('#vq').oninput = e => { vQ = e.target.value; vShown = 36; vRender(); };
 $('#vMore').onclick = () => { vShown += 36; vRender(); };
 function openVideo(id, short, title) {
@@ -726,7 +733,7 @@ function hoxCarousel() {
   const el = $('#hoxCar'); if (!el || el.dataset.b) return; el.dataset.b = '1';
   const imgs = new Set(window.HOXIMG || []), P = window.PROFILES || {}, L = window.HOXLOOK || {};
   const FIRST = window.HOXORD, ord = k => { const i = FIRST.indexOf(k); return i < 0 ? 99 : i; };
-  const gs = V.groups.filter(g => g.pl && !['quran', 'dua', 'komplet', 'others'].includes(g.k) && (P[g.k] || L[g.k] || imgs.has(g.k)))
+  const gs = V.groups.filter(g => (g.pl || P[g.k]) && !['quran', 'dua', 'komplet', 'others'].includes(g.k) && (P[g.k] || L[g.k] || imgs.has(g.k)))
     .sort((a, b) => (ord(a.k) - ord(b.k)) || ((!!P[b.k]) - (!!P[a.k])) || b.c - a.c);
   const extra = V.groups.filter(g => g.pl && ['quran', 'dua', 'komplet', 'others'].includes(g.k));
   const card = (g, i) => {
