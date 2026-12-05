@@ -82,6 +82,7 @@ async function open() {
     const cityN = k && window.HX.prayer ? (window.HX.prayer.cities()[k] || {}).n || '' : '';
     $('#klRamHead').innerHTML = inR ? `<span class="kl-k">Ramazani ${ramY}</span><b class="kl-big">Dita ${dd(ram.s, now) + 1}</b><span class="kl-sm">${esc(cityN)} · imsaku dhe iftari për çdo ditë</span>`
       : `<span class="kl-k">Ramazani ${ramY} · ${ram.s.getFullYear()} · In sha' Allah</span>
+        <b class="kl-start">Fillon ${DAYS[ram.s.getDay()]}, ${gs(ram.s, 1)}</b>
         <div class="kl-rc" data-rc="box">${[['D', 'ditë'], ['H', 'orë'], ['M', 'minuta'], ['S', 'sekonda']].map(([u, l]) => `<span><b data-u="${u}">--</b><small>${l}</small></span>`).join('')}</div>
         <span class="kl-sm" id="klRamWhen">Nata e parë e Ramazanit hyn më ${gs(add(ram.s, -1), 1)} (${DAYS[add(ram.s, -1).getDay()]}) me akshamin · agjërimi i parë më ${gs(ram.s, 1)} (${DAYS[ram.s.getDay()]}) · Bajrami më ${shev ? gs(shev.s, 1) + ' (' + DAYS[shev.s.getDay()] + ')' : ''}</span>`;
     rcPaint();
@@ -122,7 +123,7 @@ function kreuCard() {
   const el = document.getElementById('tKl'); if (!el) return;
   const now = day0(new Date()), h = hOf(now); if (!h) return;
   const ry = h.m > 9 ? h.y + 1 : h.y, rs = startOf(ry, 9), re = startOf(ry, 10), l = rs ? dd(now, rs) : null;
-  const ram = rs && now >= rs && now < re ? `Dita ${dd(rs, now) + 1} e Ramazanit` : l != null ? `Ramazani pas <span data-rc="t">${l} ditë</span>` : '';
+  const ram = rs && now >= rs && now < re ? `Dita ${dd(rs, now) + 1} e Ramazanit` : l != null ? `Ramazani fillon ${DAYS[rs.getDay()]}, ${gs(rs, 1)}<br>pas <span data-rc="t">${l} ditë</span>` : '';
   el.innerHTML = `<span class="kl-eic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M14.6 13.2a2.6 2.6 0 1 0 1.2 4.2 3 3 0 0 1-1.2-4.2z"/></svg></span>
     <span class="kl-et"><small>Kalendari islam</small><b>${h.day} ${esc(MON[h.m - 1][0])} ${h.y}</b><span class="kl-er">${ram}</span></span><span class="mcta-go" aria-hidden="true">→</span>`;
 }

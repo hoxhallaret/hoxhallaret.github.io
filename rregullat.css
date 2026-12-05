@@ -671,3 +671,4 @@ html.lite .hw-it{animation:none!important;will-change:auto}
 .kl-rc small{font:700 10.5px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .kl-er span{font-variant-numeric:tabular-nums}
 .htitle .np-c{display:inline-block;margin:0 2px;padding:3px 7px 2px;border-radius:7px;background:#24170f;color:#fff;font:800 14px/1 var(--display);letter-spacing:.02em;font-variant-numeric:tabular-nums;vertical-align:1px}
+.kl-start{display:block;margin:6px 0 2px;font:800 22px/1.2 var(--display);color:var(--fg)}
