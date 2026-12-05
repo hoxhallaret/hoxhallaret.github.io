@@ -140,12 +140,15 @@ const JUM = window.HX_JUM = {
   sal: { t: '«Vërtet, Allahu e bekon të Dërguarin dhe engjëjt e Tij luten për atë. O besimtarë, lutuni për atë dhe përshëndeteni me “selam”!»', r: 'El-Ahzab 56' },
   kehf: { t: '«مَنْ قَرَأَ سُورَةَ الْكَهْفِ فِي يَوْمِ الْجُمُعَةِ أَضَاءَ لَهُ مِنَ النُّورِ مَا بَيْنَ الْجُمُعَتَيْنِ»', r: 'Hakimi, Bejhakiu · Sahih sipas Albanit, Sahih el-Xhami 6470' },
 };
+// Android: the sound was switched with the button on a notification -> the app follows it (user 5 Dec)
+if (typeof window.HX_NVIB === 'boolean') { const s0 = ntf(); if (s0.vib !== window.HX_NVIB) { s0.vib = window.HX_NVIB; store.set('ntf', s0); } }
 async function scheduleNotifs() {
   if (!window.HX_APP || !window.webkit || !window.webkit.messageHandlers || !window.webkit.messageHandlers.hx) return;
   const st = ntf(), k = city || defaultCity();
   if (!st.on) { window.webkit.messageHandlers.hx.postMessage({ t: 'notif', on: false }); return; }
   const items = [], now = Date.now();
-  for (let i = 0; i < 13 && items.length < 60; i++) {
+  const AND = !!window.HX_ANDROID, DAYS = AND ? 30 : 13, CAP = AND ? 250 : 60;   // Android keeps a month, iPhone at most 64
+  for (let i = 0; i < DAYS && items.length < CAP + 20; i++) {
     const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i);
     const t = await timesFor(k, d); if (!t) continue;
     const mk = window.HX.lang === 'mk', dn = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5);
@@ -200,7 +203,7 @@ async function scheduleNotifs() {
     }
   }
   items.sort((a, b) => a.at - b.at);   // the phone keeps at most 64 waiting notifications: the nearest 60 go first
-  window.webkit.messageHandlers.hx.postMessage({ t: 'notif', on: true, vib: st.vib, items: items.slice(0, 60) });
+  window.webkit.messageHandlers.hx.postMessage({ t: 'notif', on: true, vib: st.vib, items: items.slice(0, CAP) });
 }
 const NX = [['dhikr', 'Dhikri i mëngjesit dhe i mbrëmjes', 'Pas Sabahut dhe 30 minuta para Akshamit'],
   ['d16', 'Kujtesë për dhikër në ora 16:00', 'Çdo ditë një ajet ose hadith tjetër'],
@@ -210,15 +213,20 @@ window.HX.NX = NX;
 function ntfUI() {
   const box = document.getElementById('tkNtf'); if (!box) return;
   if (!window.HX_APP) { box.innerHTML = '<p class="tknote">Njoftimet për kohën e namazit punojnë në aplikacion (iPhone dhe Android).</p>'; return; }
-  const st = ntf();
-  box.innerHTML = `<label class="ntfrow"><span><b>Më njofto kur hyn koha e namazit</b><small>${esc(IDX[city || defaultCity()].n)} · Sabahu, Dreka, Ikindia, Akshami, Jacia</small></span><input type="checkbox" id="ntfOn" ${st.on ? 'checked' : ''}><i></i></label>
+  const st = ntf(), S = window.HX_NTFST;
+  // Android: something stops the notifications (not allowed, battery saving, alarms) -> one clear button
+  const miss = S && window.HX_ANDROID ? [!S.n && 'njoftimet nuk janë lejuar', !S.b && 'kursimi i baterisë mund t’i ndalë', !S.e && 'mund të vonohen disa minuta'].filter(Boolean) : [];
+  if (!S && window.HX_ANDROID && !ntfUI.q) { ntfUI.q = 1; try { window.webkit.messageHandlers.hx.postMessage({ t: 'ntfState' }); } catch (e) {} }
+  box.innerHTML = (st.on && miss.length ? `<div class="ntfwarn"><b>Njoftimet: ${esc(miss.join(' · '))}</b><button class="btn btn-sun" id="ntfFix">Rregulloji njoftimet</button><small>Shtyp «Lejo» në çdo pyetje që del.</small></div>` : '') + `<label class="ntfrow"><span><b>Më njofto kur hyn koha e namazit</b><small>${esc(IDX[city || defaultCity()].n)} · Sabahu, Dreka, Ikindia, Akshami, Jacia</small></span><input type="checkbox" id="ntfOn" ${st.on ? 'checked' : ''}><i></i></label>
     <div class="seg ntfseg" ${st.on ? '' : 'hidden'}><button data-vib="0" aria-pressed="${!st.vib}">Pa zë, pa vibrim</button><button data-vib="1" aria-pressed="${st.vib}">Me zë dhe vibrim</button></div>
     <div class="ntfmore" ${st.on ? '' : 'hidden'}>${NX.map(([k, b, sm]) => `<label class="ntfrow ntfsm"><span><b>${b}</b><small>${sm}</small></span><input type="checkbox" data-nx="${k}" ${st[k] !== false ? 'checked' : ''}><i></i></label>`).join('')}</div>`;
   box.querySelectorAll('[data-nx]').forEach(c => c.onchange = () => { const s2 = ntf(); s2[c.dataset.nx] = c.checked; store.set('ntf', s2); scheduleNotifs(); });
+  const fx = box.querySelector('#ntfFix'); if (fx) fx.onclick = () => { try { window.webkit.messageHandlers.hx.postMessage({ t: 'ntfFix' }); } catch (e) {} };
   box.querySelector('#ntfOn').onchange = e => { const s2 = ntf(); s2.on = e.target.checked; store.set('ntf', s2); ntfUI(); scheduleNotifs(); window.HX.toast(s2.on ? 'Njoftimet u ndezën' : 'Njoftimet u fikën'); };
   box.querySelectorAll('[data-vib]').forEach(b => b.onclick = () => { const s2 = ntf(); s2.vib = b.dataset.vib === '1'; store.set('ntf', s2); ntfUI(); scheduleNotifs(); });
 }
 window.HX.scheduleNotifs = scheduleNotifs;
+window.HX.ntfState = () => { const S = window.HX_NTFST; if (S && typeof S.vib === 'boolean') { const s0 = ntf(); if (s0.vib !== S.vib) { s0.vib = S.vib; store.set('ntf', s0); } } if (built) ntfUI(); };
 window.HX.prayer = {
   cities: () => IDX, countries: () => window.TKC || {},
   city: () => city || defaultCity(),
