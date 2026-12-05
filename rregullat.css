@@ -577,3 +577,5 @@ a.env-back{text-decoration:none;display:inline-flex}
 /* the counter is easy to find: a second button on the Dhikri wall */
 .dw-go.dw-cnt{left:auto;right:16px;text-decoration:none}
 @media (max-width:380px){.dw-go{font-size:9.5px!important;letter-spacing:.12em!important}}
+/* user 5 Dec: "MBUROJA JOTE" higher on the Dhikri wall, never under the paper */
+.dw-side.r{top:30px;z-index:3;color:rgba(220,232,255,.8)}
