@@ -580,7 +580,10 @@ let vTp = '', vHx = '', vQ = '', vShown = 36;
 const fmt = s => { s = +s || 0; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
 function vFiltered() {
   const nq = norm(vQ.trim()).split(/\s+/).filter(Boolean);
-  return V.videos.filter((v, i) => (!vTp || v.tp.includes(vTp)) && (!vHx || v.g === vHx) && nq.every(w => vIdx[i].includes(w)));
+  const l = V.videos.filter((v, i) => (!vTp || v.tp.includes(vTp)) && (!vHx || v.g === vHx) && nq.every(w => vIdx[i].includes(w)));
+  // user 5 Dec: with "Të gjithë hoxhallarët" the first video is Hoxhë Bekir Halimi's newest one, then all as before
+  if (!vHx && !nq.length) { const i = l.findIndex(v => v.g === 'bekir'); if (i > 0) l.unshift(l.splice(i, 1)[0]); }
+  return l;
 }
 function videoCard(v) {
   const g = G[v.g];
