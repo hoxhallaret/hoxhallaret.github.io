@@ -594,3 +594,14 @@ a.env-back{text-decoration:none;display:inline-flex}
 .tb-btn em{font:400 15px/1.2 PoppinsReg,Poppins,sans-serif!important;letter-spacing:0!important;opacity:.92!important;margin-top:16px!important;text-transform:none}
 .tb-btn em b{font-family:var(--display);font-weight:800}
 .tb-n{font-size:clamp(84px,28vw,130px)!important}
+
+/* user 5 Dec: Kreu "Dhikri i mëngjesit/mbrëmjes" card = no circle; square number box + straight bar + square button */
+.hd-prog{display:flex;align-items:center;gap:16px;margin:18px 0 12px}
+.hd-num{flex:none;display:flex;align-items:baseline;gap:4px;padding:12px 14px;background:rgba(0,0,0,.28);border-radius:0;color:#fff}
+.hd-num b{font:800 34px/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.hd-num small{font:400 16px/1 PoppinsReg,Poppins,sans-serif;opacity:.85}
+.hd-prog span{font:400 16px/1.35 PoppinsReg,Poppins,sans-serif;color:#fff}
+.hd-prog span b{font-family:var(--display);font-weight:800}
+.hd-bar{height:6px;background:rgba(255,255,255,.2);margin:0 0 18px}
+.hd-bar i{display:block;height:100%;background:var(--sun)}
+.btn.hd-go{border-radius:0!important}

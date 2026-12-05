@@ -345,11 +345,12 @@ function hoxList() {
 }
 function homeDhikrTile() {
   const items = dItems(mode), st = dState(mode), done = items.filter(x => (st[x.id] || 0) >= x.x).length;
-  const pct = items.length ? done / items.length : 0, c = 2 * Math.PI * 26;
+  const pct = items.length ? done / items.length : 0;
   $('#tDhikr').innerHTML = `<span class="eyebrow">${mode === 'm' ? ICON.sun : ICON.moon}Tani</span>
     <h3>${mode === 'm' ? 'Dhikri i mëngjesit' : 'Dhikri i mbrëmjes'}</h3>
-    <div class="ring-mini"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--sun)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="800" font-family="Brico,sans-serif">${done}/${items.length}</text></svg><span>${done === items.length ? 'I ke përfunduar sot.' : 'Lexo me radhë, me numërues për secilin.'}</span></div>
-    <a class="btn btn-sun" href="#dhikri" style="align-self:flex-start;margin-top:auto">${done ? 'Vazhdo' : 'Fillo tani'} →</a>`;
+    <div class="hd-prog"><div class="hd-num"><b>${done}</b><small>/ ${items.length}</small></div><span>${done === items.length ? '<b>U krye</b> për sot.' : '<b>Lexo</b> me radhë, me numërues për secilin.'}</span></div>
+    <div class="hd-bar"><i style="width:${Math.round(pct * 100)}%"></i></div>
+    <a class="btn btn-sun hd-go" href="#dhikri" style="align-self:flex-start;margin-top:auto">${done ? 'Vazhdo' : 'Fillo tani'} →</a>`;
 }
 function homeCountTile() {
   const t = store.get('cnt-' + today(), 0);
