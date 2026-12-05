@@ -545,3 +545,35 @@ a.env-back{text-decoration:none;display:inline-flex}
 #kuResume .mcta{margin-bottom:12px}
 .mcta-go2 .mcta-ic{font-size:22px;font-weight:800}
 .dw-quick .dq-row{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:40px}
+
+/* user 5 Dec: "e ditës" upright Poppins Regular (not italic) */
+@font-face{font-family:PoppinsReg;src:url(fonts/poppins-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+.dk-head h2 em{font-style:normal!important;font-weight:400!important;font-family:PoppinsReg,Poppins,sans-serif}
+/* user 5 Dec: counter = one big round button, words as chips above (the paper notes are gone) */
+.tb{padding:18px 16px 24px}
+.nb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 4px 0}
+.nb-head .eyebrow{color:#7a3a14}
+.nb-today{font:600 13px/1 var(--display);color:#7a6a5a;white-space:nowrap}.nb-today b{color:#a04a12;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+.tb-words{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:16px 2px 6px}
+.tb-words::-webkit-scrollbar{display:none}
+.tb-words .fchip{flex:none;white-space:nowrap;padding:10px 14px;font-size:13.5px}
+.tb-words .fchip small{margin-left:7px;font-weight:800;opacity:.75;font-variant-numeric:tabular-nums}
+.tb-word{text-align:center;margin:16px 0 4px}
+.tb-word b{display:block;font:800 clamp(26px,7.4vw,40px)/1.05 var(--display);color:#5a2410;letter-spacing:-.02em}
+.tb-word span{display:block;font:400 26px/1.5 AmiriW,"Amiri",serif;color:#7a3a14;margin-top:2px;min-height:1.5em}
+.tb-btn{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;align-content:center;width:min(76vw,310px);aspect-ratio:1;margin:8px auto 20px;border-radius:50%;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  background:radial-gradient(circle at 35% 28%,#c06a2e,#7a3a14 55%,#4a1d08);color:#fff;box-shadow:0 20px 38px -14px rgba(74,29,8,.75),inset 0 2px 0 rgba(255,255,255,.2);transition:transform .07s}
+.tb-btn:active{transform:scale(.96)}
+.tb-btn svg{position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);transform:rotate(-90deg);pointer-events:none}
+.tb-btn .tr0{fill:none;stroke:rgba(255,255,255,.16);stroke-width:3}
+.tb-btn .tr1{fill:none;stroke:#ffb27a;stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .15s}
+.tb-n{font:800 clamp(66px,21vw,100px)/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tb-btn small{font:600 13.5px/1.2 var(--display);opacity:.85;margin-top:8px}
+.tb-btn em{font:700 11px/1 var(--display);letter-spacing:.34em;font-style:normal;opacity:.6;margin-top:14px}
+.tb-btn.hit .tb-n{animation:nhitp .22s}
+.tb .ctl .fchip{padding:10px 15px;font-size:14px}
+.tb .nb-help{margin-top:16px}
+/* the counter is easy to find: a second button on the Dhikri wall */
+.dw-go.dw-cnt{left:auto;right:16px;text-decoration:none}
+@media (max-width:380px){.dw-go{font-size:9.5px!important;letter-spacing:.12em!important}}

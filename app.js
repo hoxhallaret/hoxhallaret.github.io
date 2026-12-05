@@ -494,32 +494,43 @@ const PHI = ['<path d="M12 21s-7-4.6-7-10.2A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7 2
 let cPh = store.get('cph', 0), cGoal = store.get('cgoal', 33), cN = store.get('cn', 0);
 const cpKey = () => 'cp-' + today();
 const cpGet = () => store.get(cpKey(), {});
+// user 5 Dec: the counter is one BIG round button (no paper notes); the word is chosen in the chips above,
+// the big number counts the round (33 / 100) with a ring, the chips show today's count for every word
+const RC = 2 * Math.PI * 46;
 function counter() {
   const st = cpGet(), tot = store.get('cnt-' + today(), 0);
+  if (!PHR[cPh]) cPh = 0;
   $('#nbTotal').textContent = tot;
-  $('#phr').innerHTML = PHR.map((p, i) => { const n = st[i] || 0, g = cGoal ? Math.min(1, (n % cGoal || (n ? cGoal : 0)) / cGoal) : 0;
-    return `<button class="note n${i % 2 ? 'b' : 'a'}" data-ph="${i}" style="--r:${[-4, 3, -2, 4, -3, 2, -1][i]}deg" aria-label="${esc(p.l)}: ${n} herë sot">
-      <i class="pin" aria-hidden="true"></i><span class="no">${String(i + 1).padStart(2, '0')}</span>
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${PHI[i]}</svg>
-      <b class="w">${esc(p.l)}</b><span class="a" lang="ar">${p.a}</span>
-      <span class="c"><b>${n}</b> herë sot</span>${cGoal ? `<span class="g"><i style="width:${(g * 100).toFixed(0)}%"></i></span>` : ''}
-    </button>`; }).join('');
+  $('#phr').innerHTML = PHR.map((p, i) => `<button class="fchip" data-ph="${i}" aria-pressed="${i === cPh}">${esc(p.l)}<small>${st[i] || 0}</small></button>`).join('');
   $$('[data-goal]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.goal === cGoal));
+  tbPaint(st[cPh] || 0);
+}
+function tbPaint(n) {
+  const p = PHR[cPh], big = cGoal ? (n % cGoal || (n ? cGoal : 0)) : n;
+  $('#tbW').textContent = p.l; $('#tbA').textContent = p.a; $('#tbN').textContent = big;
+  $('#tbG').textContent = cGoal ? `nga ${cGoal} · sot ${n}` : `sot ${n} herë`;
+  $('#tbR').style.strokeDasharray = RC; $('#tbR').style.strokeDashoffset = cGoal ? RC * (1 - big / cGoal) : RC;
+  $('#tbBtn').setAttribute('aria-label', `${p.l}: ${n} herë sot. Prek për të numëruar`);
+  const c = $(`#phr [data-ph="${cPh}"] small`); if (c) c.textContent = n;
+  $('#nbTotal').textContent = store.get('cnt-' + today(), 0);
 }
 function tick(i) {
   const st = cpGet(); st[i] = (st[i] || 0) + 1; store.set(cpKey(), st);
   store.set('cnt-' + today(), store.get('cnt-' + today(), 0) + 1);
-  cPh = i; store.set('cph', i);
-  const n = st[i], note = $(`#phr [data-ph="${i}"]`);
+  if (cPh !== i) { cPh = i; store.set('cph', i); }
+  const n = st[i];
   if (cGoal && n % cGoal === 0) { navigator.vibrate && navigator.vibrate([40, 60, 40]); toast(`${n} herë ${PHR[i].l}, elhamdulilah`); }
   else navigator.vibrate && navigator.vibrate(10);
-  if (note) { note.querySelector('.c b').textContent = n; note.setAttribute('aria-label', `${PHR[i].l}: ${n} herë sot`);
-    const g = note.querySelector('.g i'); if (g) g.style.width = ((n % cGoal || cGoal) / cGoal * 100).toFixed(0) + '%';
-    note.classList.remove('hit'); void note.offsetWidth; note.classList.add('hit'); }
-  $('#nbTotal').textContent = store.get('cnt-' + today(), 0);
+  if ($('#tbN')) { tbPaint(n); const b = $('#tbBtn'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); }
+}
+function untick() {
+  const st = cpGet(); if (!(st[cPh] > 0)) return;
+  st[cPh]--; store.set(cpKey(), st); store.set('cnt-' + today(), Math.max(0, store.get('cnt-' + today(), 0) - 1)); tbPaint(st[cPh]);
 }
 function paintDial() { counter(); }
-$('#phr').onclick = e => { const b = e.target.closest('[data-ph]'); if (b) tick(+b.dataset.ph); };
+$('#phr').onclick = e => { const b = e.target.closest('[data-ph]'); if (b) { cPh = +b.dataset.ph; store.set('cph', cPh); counter(); } };
+$('#tbBtn').onclick = () => tick(cPh);
+$('#tbUndo').onclick = untick;
 document.addEventListener('keydown', e => { if (e.code === 'Space' && cur === 'numeruesi' && e.target === document.body) { e.preventDefault(); tick(cPh); } });
 $$('[data-goal]').forEach(b => b.onclick = () => { cGoal = +b.dataset.goal; store.set('cgoal', cGoal); counter(); });
 let cResetArm = 0;
@@ -754,7 +765,7 @@ function route() {
   if (!VIEWS.includes(h)) h = 'kreu';
   cur = h;
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + h));
-  const navH = h === 'mushaf' ? 'kuran' : h === 'duate' ? 'dhikri' : h === 'kibla' ? 'namazi' : h === 'hoxha' ? 'video' : h;
+  const navH = h === 'mushaf' ? 'kuran' : h === 'duate' || h === 'numeruesi' ? 'dhikri' : h === 'kibla' ? 'namazi' : h === 'hoxha' ? 'video' : h;
   $$('.nav a, .tabs a').forEach(a => a.getAttribute('href') === '#' + navH ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (!built[h]) {
     built[h] = 1;
