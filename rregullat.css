@@ -598,3 +598,13 @@ a.env-back{text-decoration:none;display:inline-flex}
 .hd-b span{font:400 15px/1.2 PoppinsReg,Poppins,sans-serif}
 .hd-b small{font:700 13px/1 var(--display);opacity:.85;margin-top:auto;padding-top:10px;font-variant-numeric:tabular-nums}
 .hd-b.now{background:var(--sun);color:#1a0f08}
+
+/* user 5 Dec: Kreu film = a snake that never stops (also while scrolling). The 5 film rows keep their size with an
+   invisible frame; the hoxhas move on one layer above them (one transform animation each, see snakeBuild in app.js). */
+.hw-track.hw-ph{animation:none!important;visibility:hidden;will-change:auto}
+.hero-wall .hw-row.hw-snake{position:absolute;left:0;top:50%;width:0;height:0;padding:0;overflow:visible;background:none!important;box-shadow:none!important;z-index:2}
+.hw-row.hw-snake::before,.hw-row.hw-snake::after{display:none}
+.hw-it{position:absolute;left:0;top:0;display:block;will-change:transform;backface-visibility:hidden}
+#heroWall.offscreen .hw-it{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.hw-it{animation:none!important}}
+html.lite .hw-it{animation:none!important;will-change:auto}

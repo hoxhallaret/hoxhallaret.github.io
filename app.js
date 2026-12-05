@@ -286,14 +286,46 @@ function heroFilm() {
       <img decoding="async" src="${esc(SM(PF.img))}" alt=""><span class="pc-tag torn" style="font-size:${Math.min(8.6, 160 / tag.length).toFixed(2)}cqw">${esc(tag)}</span></span></span>`;
   };
   const ph = $('#paperHox'); if (ph) ph.innerHTML = ['bekir', 'sadullah', 'jusuf'].filter(k => all.includes(k)).map((k, i) => `<img class="p${i}" src="img/hox/${k}.webp?v=21" alt="">`).join('');
-  // user 1 Dec: the film must fill the whole Kreu (no empty orange under it) -> 2 extra rows above and below, same hoxhas shifted
-  const rot = (r, k) => r.length ? r.slice(k % r.length).concat(r.slice(0, k % r.length)) : r;
-  // 5 rows (not 7): the same full look, but 2 fewer moving rows made scrolling 3x smoother on phones (measured 2 Dec)
-  const all7 = [[rot(rows[1], 3), 4], [rows[0], 0], [rows[1], 1], [rows[2], 2], [rot(rows[0], 5), 5]];
-  $('#heroWall').innerHTML = all7.map(([r, i]) => { const html = r.map(frame).join(''); return `<div class="hw-row r${i}"><div class="hw-track">${html}${html}</div></div>`; }).join('');
-  $$('#heroWall .torn').forEach((e, i) => torn(e, i + 11));
-  requestAnimationFrame(() => fixTags($('#heroWall')));
+  // user 5 Dec: the film moves like a SNAKE and never stops while scrolling: row 1 goes left, row 2 right, row 3 left …
+  // A hoxha that leaves one row (fully hidden at the edge) enters the next row, so the hoxhas hidden at the top
+  // come down into view one after another. The 5 film rows stay as they were (same height, same look); the hoxhas
+  // move on one layer above them with ONE css animation each (transform only, runs off the main thread).
+  const wall = $('#heroWall');
+  wall.innerHTML = '<div class="hw-row"><div class="hw-track hw-ph"><span class="hf"></span></div></div>'.repeat(5) + '<div class="hw-row hw-snake"></div>';
+  heroFilm.d = { all, frame }; heroFilm.w = 0;
+  snakeBuild();
 }
+function snakeBuild() {
+  const wall = $('#heroWall'), D = heroFilm.d; if (!wall || !D) return;
+  const rows = [...wall.querySelectorAll('.hw-row:not(.hw-snake)')], R = rows.length, W = wall.clientWidth;
+  if (!W || !rows.length) return;                                   // Kreu hidden right now: built when it shows (ResizeObserver)
+  if (heroFilm.w === W && wall.querySelector('.hw-it')) return; heroFilm.w = W;
+  const ph = rows[0].querySelector('.hf'), w = ph.offsetWidth, h = ph.offsetHeight, s = w + 10;
+  const Lr = W + s, S = Math.max(D.all.length, Math.ceil(R * Lr / s)), L = S * s, T = L / 15;   // 15 px per second
+  // where each row sits, measured from the middle of the wall (rows are centred, so this never changes with the height)
+  const mid = wall.clientHeight / 2, ys = rows.map(r => Math.round(r.offsetTop + (r.offsetHeight - h) / 2 - mid));
+  // which hoxha in which place of the snake: the first ones the user sees stay where they were (2nd and 4th row)
+  const slot = new Array(S).fill(null), mj = i => Math.floor((i * Lr + Lr / 2) / s);
+  const put = (i, ks) => ks.forEach((k, n) => { const j = mj(i) - 1 + n; if (D.all.includes(k) && j < S && !slot[j]) slot[j] = k; });
+  put(1, ['bekir', 'sadullah']); put(3, ['jusuf', 'sabahudin', 'kujtim']);
+  const used = new Set(slot.filter(Boolean)); let q = D.all.filter(k => !used.has(k)), qi = 0;
+  for (let j = 0; j < S; j++) if (!slot[j]) { if (qi >= q.length) { q = D.all.slice(); qi = (j * 7) % q.length; q = q.slice(qi).concat(q.slice(0, qi)); qi = 0; } slot[j] = q[qi++]; }
+  // place on the snake at distance u (px): even rows go right → left, odd rows left → right, then the waiting line (hidden)
+  const at = u => { const i = Math.floor(u / Lr); if (i >= R) return [-3 * s, ys[R - 1]]; const d = u - i * Lr; return [i % 2 ? d - s : W - d, ys[i]]; };
+  const pc = u => (100 * u / L).toFixed(4), tf = ([x, y]) => `transform:translate3d(${Math.round(x)}px,${y}px,0)`;
+  let kf = '';
+  for (let i = 0; i < R && i * Lr < L; i++) {
+    const a = i * Lr, b = Math.min(L, (i + 1) * Lr) - 0.01;
+    kf += `${pc(a)}%{${tf(at(a))}}${pc(b)}%{${tf(at(b))}}`;
+  }
+  if (R * Lr < L) kf += `${pc(R * Lr)}%{${tf(at(R * Lr))}}100%{${tf(at(R * Lr))}}`;
+  let st = document.getElementById('hwSnakeKf'); if (!st) { st = document.createElement('style'); st.id = 'hwSnakeKf'; document.head.appendChild(st); }
+  st.textContent = `@keyframes hwsnake{${kf}}.hw-it{animation:hwsnake ${T.toFixed(1)}s linear infinite}`;
+  wall.querySelector('.hw-snake').innerHTML = slot.map((k, j) => `<span class="hw-it" style="animation-delay:-${(j * s / L * T).toFixed(2)}s;${tf(at(j * s))}">${D.frame(k)}</span>`).join('');
+  $$('#heroWall .hw-snake .torn').forEach((e, i) => torn(e, i + 11));
+  requestAnimationFrame(() => fixTags(wall));
+}
+if (window.ResizeObserver) new ResizeObserver(() => { clearTimeout(snakeBuild.t); snakeBuild.t = setTimeout(snakeBuild, 120); }).observe(document.getElementById('heroWall'));
 
 /* ---------- home ---------- */
 function home() {
