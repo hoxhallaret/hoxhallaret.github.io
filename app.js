@@ -673,11 +673,11 @@ setInterval(() => { if (!document.hidden && cur === 'kreu') npPaint(); }, 1000);
 function heroNext() {
   // runs once every script has loaded (namazi.js comes after this file): on fast phones a fixed 80 ms was too early
   // and the prayer-times strip on Kreu stayed hidden (Android 13-15, 30 Nov)
-  const live = async () => { try { const n = window.HX.nextPrayer && await window.HX.nextPrayer(); const el = $('#heroNext'); if (!n || !el) return;
-    el.innerHTML = `<span>${esc(n.name)} · ${esc(n.place)}</span><b>${esc(n.time)}</b>`; el.hidden = false; } catch (e) {}
-    try { window.HX.homeTimes && await window.HX.homeTimes(); } catch (e) {}
+  const live = async () => { try { window.HX.homeTimes && await window.HX.homeTimes(); } catch (e) {}   // times first (user 5 Dec: they came 2 s late)
+    try { const n = window.HX.nextPrayer && await window.HX.nextPrayer(); const el = $('#heroNext'); if (n && el) {
+    el.innerHTML = `<span>${esc(n.name)} · ${esc(n.place)}</span><b>${esc(n.time)}</b>`; el.hidden = false; } } catch (e) {}
     const sd = document.getElementById('statDua'); if (sd && window.DUAS) sd.textContent = window.DUAS.length; };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(live, 0)); else setTimeout(live, 80);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(live, 0)); else setTimeout(live, 0);
 }
 
 /* ---------- hoxha profile (#hoxha-KEY): thumbnail-style hero + identity + one-click lectures ---------- */
@@ -741,12 +741,14 @@ function hoxCarousel() {
   const card = (g, i) => {
     const PF = P[g.k] || L[g.k], nm = g.n.replace(/^Hoxhë\s+/, ''), tag = (PF && PF.tag) || 'Hoxhë ' + nm, isP = !!P[g.k];
     const href = isP ? `href="#hoxha-${g.k}"` : `href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"`;
-    const img = PF ? PF.img : `img/hox/${g.k}.webp?v=22`, ft = (window.FACETOP || {})[g.k], down = ft && 0.2 + 0.8 * ft.t < 0.25 && !(PF && PF.t1);
+    // user 5 Dec (iPhone: empty cards + stutter with 45 full-size photos): medium photos (760 px) and only for the cards near the middle
+    const img = PF ? String(PF.img).replace(/^img\/profil\//, 'img/profil/md/') : SM(`img/hox/${g.k}.webp?v=22`), ft = (window.FACETOP || {})[g.k], down = ft && 0.2 + 0.8 * ft.t < 0.25 && !(PF && PF.t1);
     return `<a class="cf${down ? ' tagdown' : ''}" data-cf="${i}" ${href} aria-label="${esc(g.n)}"><span class="cf-fr"><span class="pc-hero brown" data-k="${g.k}"><span class="pc-pn l"></span><span class="pc-pn r"></span><span class="pc-pn m"></span><span class="pc-glow"></span>
-      <img loading="lazy" decoding="async" src="${esc(img)}" alt=""><span class="pc-tag torn" style="font-size:${Math.min(8.6, 160 / tag.length).toFixed(2)}cqw">${esc(tag)}</span>${PF && PF.t1 ? `<span class="pc-title"><span class="t1 torn">${esc(PF.t1)}</span><span class="t2">${esc(PF.t2)}</span></span>` : ''}</span></span>
+      <img decoding="async" data-src="${esc(img)}" alt=""><span class="pc-tag torn" style="font-size:${Math.min(8.6, 160 / tag.length).toFixed(2)}cqw">${esc(tag)}</span>${PF && PF.t1 ? `<span class="pc-title"><span class="t1 torn">${esc(PF.t1)}</span><span class="t2">${esc(PF.t2)}</span></span>` : ''}</span></span>
       <span class="cf-cap"><b>${esc(nm)}</b><small>${g.c ? `${isP ? 'Profili · ' : ''}${g.c} video ${isP ? '→' : '↗'}` : 'Profili →'}</small></span></a>`;
   };
-  el.innerHTML = `<div class="cf-bg" aria-hidden="true">${gs.map(g => `<img loading="lazy" decoding="async" src="${esc(SM((P[g.k] || L[g.k] || {}).img || 'img/hox/' + g.k + '.webp?v=22'))}" alt="">`).join('')}</div>
+  const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;   // phones hide .cf-bg anyway -> don't download 45 photos for it
+  el.innerHTML = `<div class="cf-bg" aria-hidden="true">${(fine ? gs : []).map(g => `<img loading="lazy" decoding="async" src="${esc(SM((P[g.k] || L[g.k] || {}).img || 'img/hox/' + g.k + '.webp?v=22'))}" alt="">`).join('')}</div>
     <span class="cf-echo t" aria-hidden="true">HOXHALLARËT</span><span class="cf-echo b" aria-hidden="true">TANË</span>
     <div class="cf-stage"><i class="cf-beam" aria-hidden="true"></i><div class="cf-track">${gs.map(card).join('')}</div></div>
     <div class="cf-nav"><button class="cf-btn" data-cfm="-1" aria-label="Para">‹</button><span class="cf-cnt"><b id="cfI">1</b> / ${gs.length}</span><button class="cf-btn" data-cfm="1" aria-label="Pas">›</button></div>
@@ -761,6 +763,7 @@ function hoxCarousel() {
       const a = Math.abs(d);
       if (a > 3.4) { if (c.dataset.far !== '1') { c.dataset.far = '1'; c.style.visibility = 'hidden'; c.style.opacity = 0; c.classList.remove('on'); } return; }
       if (c.dataset.far === '1') { c.dataset.far = '0'; c.style.visibility = ''; }
+      if (!c.dataset.ld) { c.dataset.ld = '1'; const im = c.querySelector('img[data-src]'); if (im) im.src = im.dataset.src; }
       const sc = d === 0 ? 1 : Math.max(0.55, 0.82 - (a - 1) * 0.1);
       c.style.transform = `translate3d(${(d * w * 0.62 + Math.sign(d) * Math.min(a, 1) * w * 0.12).toFixed(1)}px,0,0) scale(${sc.toFixed(3)}) rotateY(${(-Math.sign(d) * Math.min(a, 3) * 14).toFixed(1)}deg)`;
       c.style.zIndex = 100 - Math.round(a * 10); c.style.opacity = (1 - a * 0.16).toFixed(2); c.classList.toggle('on', Math.round(d) === 0 && Math.abs(d) < 0.5);

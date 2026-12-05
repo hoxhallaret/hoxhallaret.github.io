@@ -36,8 +36,16 @@ function loadCity(k) {
   if (loaded[k]) return loaded[k];
   return loaded[k] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = `data/takvim/${k}.js?v=2`; s.onload = () => ok(window.TK[k]); s.onerror = no; document.head.appendChild(s); });
 }
+// user 5 Dec: on refresh the times came ~2 s late (the city table is a separate script) -> this month + next month of the
+// chosen city are kept on the phone and used at once; the full table still loads for other months
+const tkc = () => store.get('tkc', null);
+function tkcSave(k, tk) { try { const d = new Date(), a = ym(d), d2 = new Date(d.getFullYear(), d.getMonth() + 1, 1), b = ym(d2), o = tkc();
+  if (o && o.k === k && o.m[a] && (o.m[b] || !tk[b])) return; store.set('tkc', { k, m: { [a]: tk[a], [b]: tk[b] } }); } catch (e) {} }
 async function timesFor(k, d) {
-  const tk = await loadCity(k), m = tk && tk[ym(d)], row = m && m[d.getDate() - 1];
+  const cc = tkc(), cm = cc && cc.k === k && cc.m[ym(d)];
+  const tk = cm ? null : await loadCity(k), m = cm || (tk && tk[ym(d)]), row = m && m[d.getDate() - 1];
+  if (tk) tkcSave(k, tk);
+  else if (!loaded[k]) setTimeout(() => loadCity(k).then(t => t && tkcSave(k, t)).catch(() => {}), 2500);
   if (!row) return null;
   const [imsak, lindja, dreka, ikindia, akshami, jacia] = row.split(' ');
   // Sabahu as in the user's app (screenshots 29 Nov): Maqedonia = 30 min before sunrise, Shqipëria = 30 min after Imsak.
@@ -256,6 +264,7 @@ async function homeTimes() {
   el.innerHTML = (n ? `<a class="hnext hx-keep" href="#namazi"><span class="hn-l"><small>${mk ? 'До' : 'Deri në'}</small><b>${esc(nm)}</b></span><em class="hn-c" id="npC"></em><span class="hn-r"><small>${esc(T(IDX[k].n))}</small><span>${mk ? 'Сите →' : 'Të gjitha →'}</span></span></a>` : '') + `<div class="hgrid">` +
     NAMES.map(([key]) => `<a href="#namazi" class="hcard s-${key}${key === nk ? ' next' : ''}"><span class="hc-i">${icon(key)}</span><span class="hc-n">${esc(key === "lindja" ? "Lindja" : label(key, now))}</span><b class="hc-t">${t[key] || '—'}</b></a>`).join('') + '</div>';
   el.hidden = false;
+  try { performance.mark('hx-times'); } catch (e) {}
 }
 window.HX.homeTimes = homeTimes;
 
