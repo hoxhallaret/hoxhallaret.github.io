@@ -672,3 +672,11 @@ html.lite .hw-it{animation:none!important;will-change:auto}
 .kl-er span{font-variant-numeric:tabular-nums}
 .htitle .np-c{display:inline-block;margin:0 2px;padding:3px 7px 2px;border-radius:7px;background:#24170f;color:#fff;font:800 14px/1 var(--display);letter-spacing:.02em;font-variant-numeric:tabular-nums;vertical-align:1px}
 .kl-start{display:block;margin:6px 0 2px;font:800 22px/1.2 var(--display);color:var(--fg)}
+/* user 5 Dec: "deri në Aksham" on Kreu big and clear: name left, the time left in big digits, city right */
+.hnext{display:flex;align-items:center;gap:12px;margin:2px 4px 10px;padding:10px 12px 10px 16px;text-decoration:none;color:#fff;background:#24170f;border-radius:16px;box-shadow:0 10px 22px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+.hn-l{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hn-l small,.hn-r small{font:700 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+.hn-l b{font:800 21px/1 var(--display);color:var(--oc19,#f3872e)}
+.hn-c{flex:1;text-align:center;font:800 38px/1 var(--display);font-style:normal;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:#fff}
+.hn-r{display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right;font:700 12.5px/1 var(--body);opacity:.95}
+@media (max-width:370px){.hn-c{font-size:31px}.hn-l b{font-size:18px}}

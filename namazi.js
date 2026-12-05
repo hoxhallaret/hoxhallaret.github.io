@@ -245,7 +245,7 @@ async function homeTimes() {
   const nm = n ? (mk ? { sabah: 'Сабах', dreka: fri ? 'Џума' : 'Пладне', ikindia: 'Икиндија', akshami: 'Акшам', jacia: 'Јација' }
     : { sabah: 'Sabah', dreka: fri ? 'Xhuma' : 'Drekë', ikindia: 'Ikindi', akshami: 'Aksham', jacia: 'Jaci' })[n.key] : '';
   if (n) { const d0 = new Date(); d0.setHours(0, 0, 0, 0); window.HX.npSet && window.HX.npSet(d0.getTime() + n.at * 60000); }
-  el.innerHTML = `<div class="htitle"><span class="hx-keep">${n ? `${mk ? 'До' : 'Deri në'} ${esc(nm)} <em class="np-c" id="npC"></em> · ` : ''}${esc(T(IDX[k].n))}</span><a href="#namazi">Të gjitha →</a></div><div class="hgrid">` +
+  el.innerHTML = (n ? `<a class="hnext hx-keep" href="#namazi"><span class="hn-l"><small>${mk ? 'До' : 'Deri në'}</small><b>${esc(nm)}</b></span><em class="hn-c" id="npC"></em><span class="hn-r"><small>${esc(T(IDX[k].n))}</small><span>${mk ? 'Сите →' : 'Të gjitha →'}</span></span></a>` : '') + `<div class="hgrid">` +
     NAMES.map(([key]) => `<a href="#namazi" class="hcard s-${key}${key === nk ? ' next' : ''}"><span class="hc-i">${icon(key)}</span><span class="hc-n">${esc(key === "lindja" ? "Lindja" : label(key, now))}</span><b class="hc-t">${t[key] || '—'}</b></a>`).join('') + '</div>';
   el.hidden = false;
 }
