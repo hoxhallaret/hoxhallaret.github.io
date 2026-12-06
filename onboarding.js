@@ -2,10 +2,15 @@
 (() => {
 const { esc, store } = window.HX;
 const standalone = window.HX_APP || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-const test = location.search.includes('onbtest');   // preview the steps in a normal browser
-if (!test && (store.get('onb', false) || !standalone || location.search.includes('noonb'))) return;
+const test = location.search.includes('onbtest');   // 'Shiko hapat e parë' (Settings) / preview in a normal browser
+// user 6 Dec: a refresh or leaving the app must never start the steps again -> drop the flag from the address at once
+if (test) history.replaceState(null, '', location.pathname + location.hash);
+if (store.get('onb', false) || (!test && !standalone) || location.search.includes('noonb')) return;
 const P = window.HX.prayer; if (!P) return;
-let step = 1, country = null, chosen = null, notif = 'silent';   // default: silent notification
+// choices are kept at every step: after leaving (or the language reload) it continues where the user was, not from the start
+const S = store.get('onbS', null) || {};
+let step = S.step || 1, country = S.country || null, chosen = S.chosen || null, notif = S.notif || 'silent';   // default: silent notification
+const keep = () => store.set('onbS', { step, country, chosen, notif });
 const FLAG = { northmacedonia: 'MK', albania: 'AL', kosovo: 'KS' };
 const ov = document.createElement('div'); ov.className = 'onb'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
 document.body.appendChild(ov); document.documentElement.classList.add('onb-on');
@@ -31,6 +36,7 @@ function view() {
   if (step === 5) h = `<span class="onb-step">Hapi 4 nga 4</span><h2>Gati!</h2>
     <p>Kohët e namazit për <b>${esc((P.cities()[chosen] || {}).n || '')}</b>${notif === 'off' ? '.' : ', me njoftim ' + (notif === 'vib' ? 'me zë dhe vibrim.' : 'pa zë dhe pa vibrim.')}</p>
     <p class="onb-small">Qytetin dhe njoftimet mund t’i ndryshoni kurdo te faqja Namazi.</p><button class="btn btn-sun onb-next" id="onbDone">Fillo</button>`;
+  keep();
   ov.innerHTML = `<div class="onb-card">${step > 1 ? dots() : ''}${h}</div>`;
 }
 ov.addEventListener('click', e => {
@@ -46,7 +52,7 @@ ov.addEventListener('click', e => {
       () => { b.textContent = 'Gjej lokacionin tim'; window.HX.toast('Lokacioni nuk u lejua. Zgjidhni shtetin.'); }, { timeout: 15000, maximumAge: 6e5 });
   }
   if (b.id === 'onbDone') {
-    P.setCity(chosen); P.setNotif(notif !== 'off', notif === 'vib'); store.set('onb', true);
+    P.setCity(chosen); P.setNotif(notif !== 'off', notif === 'vib'); store.set('onb', true); store.set('onbS', null);
     ov.classList.add('out'); document.documentElement.classList.remove('onb-on'); setTimeout(() => ov.remove(), 350);
     if (window.HX.homeTimes) window.HX.homeTimes();
     location.hash = 'kreu'; return;

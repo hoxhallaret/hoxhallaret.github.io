@@ -59,7 +59,7 @@ function open() {
   m.querySelectorAll('[data-tzs]').forEach(b => b.onclick = () => { if (!window.HX.setTz) return; const d = +b.dataset.tzs;
     window.HX.setTz(d === 0 ? 1 : window.HX.tz() + .15 * d); tzShow(); });
   tzShow();
-  $('#setOnb').onclick = () => { store.set('onb', false); location.href = location.pathname + '?onbtest#kreu'; };
+  $('#setOnb').onclick = () => { store.set('onb', false); store.set('onbS', null); location.href = location.pathname + '?onbtest#kreu'; };
 }
 const btn = document.getElementById('btnSettings'); if (btn) btn.onclick = open;
 window.HX.openSettings = open;
