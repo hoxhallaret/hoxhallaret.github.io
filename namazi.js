@@ -50,7 +50,7 @@ async function timesFor(k, d) {
   const [imsak, lindja, dreka, ikindia, akshami, jacia] = row.split(' ');
   // Sabahu as in the user's app (screenshots 29 Nov): Maqedonia = 30 min before sunrise, Shqipëria = 30 min after Imsak.
   const c = (IDX[k] && IDX[k].c) || 'northmacedonia';
-  const sabah = c === 'northmacedonia' ? fromMin(toMin(lindja) - 30) : fromMin(toMin(imsak) + 30);   // Shqipëria + Kosova: Imsak + 30 (Prishtina checked 29 Nov)
+  const sabah = c === 'northmacedonia' ? fromMin(toMin(lindja) - 30) : fromMin(toMin(imsak) + 30);   // Shqipëria + Kosova: Imsak + 30 (Prishtina checked 29 Nov); diaspora (7 Dec, ezani tables) also Imsak + 30
   return { imsak, sabah, lindja, dreka, ikindia, akshami, jacia };
 }
 // next prayer from now (today, else tomorrow's Sabahu)
@@ -80,6 +80,7 @@ function arc(t, isToday) {
 }
 async function render() {
   if (!city) city = defaultCity();
+  { const eb = document.querySelector('#v-namazi .eyebrow'), cc = (IDX[city] || {}).c; if (eb && cc && window.TKC) eb.textContent = (window.TKC[cc] || '') + ' · ' + day.getFullYear(); }   // country of the chosen city (7 Dec: diaspora)
   $('#tkCity').value = city;
   const t = await timesFor(city, day), today = new Date(), isToday = day.toDateString() === today.toDateString();
   $('#tkDate').textContent = isToday ? `Sot · ${day.getDate()} ${MO[day.getMonth()]} ${day.getFullYear()}` : `${DY[day.getDay()]}, ${day.getDate()} ${MO[day.getMonth()]} ${day.getFullYear()}`;

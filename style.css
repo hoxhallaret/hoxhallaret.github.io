@@ -719,6 +719,10 @@ html.onb-on,html.onb-on body{overflow:hidden}
 .onb-opt{display:flex;align-items:center;gap:12px;width:100%;padding:16px;border-radius:18px;border:2px solid transparent;background:#f6f1ec;color:#2d211a;font:700 16px/1.2 var(--body);text-align:left}
 .onb-opt b{width:36px;height:26px;border-radius:7px;display:grid;place-items:center;background:#2d211a;color:#fff;font:800 11px/1 var(--body);letter-spacing:.06em}
 .onb-opt.on{border-color:var(--oc23,#f07d1f);background:#fff3e8}
+.onb-dh{margin-top:6px!important;font-weight:700!important;letter-spacing:.04em;text-transform:uppercase;font-size:12px!important}
+.onb-dias{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.onb-dias .onb-opt{padding:11px 10px;gap:8px;font-size:14px;border-radius:14px}
+.onb-dias .onb-opt b{width:30px;height:22px;font-size:10px}
 .onb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-height:44vh;overflow:auto;padding:2px}
 .onb-city{padding:12px 6px;border-radius:14px;border:2px solid transparent;background:#f6f1ec;color:#2d211a;font:700 14px/1.15 var(--body)}
 .onb-city.on{border-color:var(--oc23,#f07d1f);background:#fff3e8}

@@ -11,7 +11,9 @@ const P = window.HX.prayer; if (!P) return;
 const S = store.get('onbS', null) || {};
 let step = S.step || 1, country = S.country || null, chosen = S.chosen || null, notif = S.notif || 'silent';   // default: silent notification
 const keep = () => store.set('onbS', { step, country, chosen, notif });
-const FLAG = { northmacedonia: 'MK', albania: 'AL', kosovo: 'KS' };
+const FLAG = { northmacedonia: 'MK', albania: 'AL', kosovo: 'KS', germany: 'DE', switzerland: 'CH', austria: 'AT', italy: 'IT', greece: 'GR', uk: 'GB', sweden: 'SE',
+  belgium: 'BE', france: 'FR', netherlands: 'NL', croatia: 'HR', slovenia: 'SI', montenegro: 'ME', denmark: 'DK', turkey: 'TR' };
+const HOME = ['northmacedonia', 'albania', 'kosovo'];   // diaspora countries (7 Dec) come below in a small grid
 const ov = document.createElement('div'); ov.className = 'onb'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
 document.body.appendChild(ov); document.documentElement.classList.add('onb-on');
 const dots = () => `<div class="onb-dots">${[1, 2, 3, 4, 5].map(i => `<i class="${i === step ? 'on' : i < step ? 'done' : ''}"></i>`).join('')}</div>`;
@@ -24,8 +26,9 @@ function view() {
     <p class="onb-small" style="margin-top:14px">Ngjyra e aplikacionit</p>${window.HX.palHTML ? window.HX.palHTML() : ''}
     <p class="onb-small">Në 4 hapa të shkurtër e rregullojmë për ju.</p><button class="btn btn-sun onb-next" data-go="2">Vazhdo</button>`;
   if (step === 2) h = `<span class="onb-step">Hapi 1 nga 4</span><h2>Ku jetoni?</h2><p>Zgjidhni shtetin për kohët e namazit.</p>
-    <div class="onb-list">${Object.entries(P.countries()).map(([k, n]) => `<button class="onb-opt${country === k ? ' on' : ''}" data-country="${k}"><b>${FLAG[k] || ''}</b>${esc(n)}</button>`).join('')}</div>
-    <button class="btn btn-line onb-gps" id="onbGps">Gjej lokacionin tim</button>`;
+    <div class="onb-list">${Object.entries(P.countries()).filter(([k]) => HOME.includes(k)).map(([k, n]) => `<button class="onb-opt${country === k ? ' on' : ''}" data-country="${k}"><b>${FLAG[k] || ''}</b>${esc(n)}</button>`).join('')}</div>
+    <button class="btn btn-line onb-gps" id="onbGps">Gjej lokacionin tim</button>
+    ${Object.keys(P.countries()).some(k => !HOME.includes(k)) ? `<p class="onb-small onb-dh">Jashtë vendit</p><div class="onb-dias">${Object.entries(P.countries()).filter(([k]) => !HOME.includes(k)).sort((a, b) => a[1].localeCompare(b[1], 'sq')).map(([k, n]) => `<button class="onb-opt${country === k ? ' on' : ''}" data-country="${k}"><b>${FLAG[k] || ''}</b>${esc(n)}</button>`).join('')}</div>` : ''}`;
   if (step === 3) h = `<span class="onb-step">Hapi 2 nga 4</span><h2>Zgjidhni qytetin</h2><p>${esc(P.countries()[country] || '')}</p>
     <div class="onb-grid">${citiesOf(country).map(([k, c]) => `<button class="onb-city${chosen === k ? ' on' : ''}" data-city="${k}">${esc(c.n)}</button>`).join('')}</div>
     <button class="btn btn-sun onb-next" data-go="4" ${chosen ? '' : 'disabled'}>Vazhdo</button><button class="onb-back" data-go="2">‹ Kthehu</button>`;

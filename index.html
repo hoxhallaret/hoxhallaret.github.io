@@ -45,7 +45,7 @@ if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.ma
 /* user 4 Dec: no zoom with a double tap or two fingers (iPhone ignores user-scalable=no); bigger text only in Cilësimet */
 (function(){var d=document,s=function(e){e.preventDefault()},o={passive:false};d.addEventListener('gesturestart',s,o);d.addEventListener('gesturechange',s,o);/* 2-3 quick taps on text/empty space: no zoom (buttons, links, fields keep working: the tespih counts every fast tap) */
 var t0=0;d.addEventListener('touchend',function(e){var n=Date.now(),g=e.target&&e.target.closest&&e.target.closest('button,a,input,textarea,select,label,summary,[role=button],[data-tap],[contenteditable]');if(!g&&n-t0<400&&e.cancelable)e.preventDefault();t0=n},o);d.addEventListener('dblclick',s,o);})();</script>
-<link rel="stylesheet" href="style.css?v=75">
+<link rel="stylesheet" href="style.css?v=76">
 <link rel="stylesheet" href="palettes.css?v=2">
 <link rel="stylesheet" href="rregullat.css?v=55">
 </head>
@@ -354,12 +354,12 @@ var t0=0;d.addEventListener('touchend',function(e){var n=Date.now(),g=e.target&&
 <script src="studio.js?v=24"></script>
 <script src="data/places.js?v=20"></script>
 <script src="kibla.js?v=20"></script>
-<script src="data/takvim/index.js?v=3"></script>
-<script src="namazi.js?v=26"></script>
+<script src="data/takvim/index.js?v=4"></script>
+<script src="namazi.js?v=27"></script>
 <script src="data/hixhri.js?v=1"></script>
 <script src="kalendari.js?v=4"></script>
 <script src="fx.js?v=3"></script>
-<script src="onboarding.js?v=7"></script>
+<script src="onboarding.js?v=8"></script>
 <script src="stats.js?v=2" defer></script>
 <script src="settings.js?v=9"></script>
 <script src="update.js?v=3"></script>
