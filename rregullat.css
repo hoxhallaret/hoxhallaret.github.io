@@ -693,3 +693,12 @@ html.lite .hw-it{animation:none!important;will-change:auto}
 #dl .dz .dz-sq small{font-size:9.5px}
 #dl .dz .dz-wide b{font-size:17px}
 #dl .dz .dz-wide small{font-size:12.5px}
+/* user 7 Dec (2): te "u krye" shenja dhe fjala afër njëra-tjetrës (në një rresht); butoni i bardhë i vogël sa "Faqja 18"; të dy në mes */
+#dl .dz .dz-foot{justify-content:center;gap:10px}
+#dl .dz .dz-btn{height:44px;border-radius:12px}
+#dl .dz .dz-sq{width:auto;flex-direction:row;gap:5px;padding:0 14px}
+#dl .dz .dz-sq b{display:flex;line-height:0}
+#dl .dz .dz-sq small{font-size:12.5px}
+#dl .dz .dz-wide{flex:0 0 auto;width:auto;padding:0 16px;gap:6px}
+#dl .dz .dz-wide b{font-size:15px}
+#dl .dz .dz-wide small{font-size:13px}
