@@ -702,10 +702,14 @@ html.lite .hw-it{animation:none!important;will-change:auto}
 #dl .dz .dz-wide{flex:0 0 auto;width:auto;padding:0 16px;gap:6px}
 #dl .dz .dz-wide b{font-size:15px}
 #dl .dz .dz-wide small{font-size:13px}
-/* user 7 Dec (3): "Dhikri para gjumit": butoni i gjerë nën dy katrorët në Kreu; tre butona (Mëngjes / Mbrëmje / Gjumi) në letrën e dhikrit */
-.hd-b.hd-s{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:8px;padding:13px 14px}
-.hd-b.hd-s svg{margin:0 4px 0 0}
-.hd-b.hd-s small{margin:0 0 0 auto;padding:0}
-.dw-paper .seg{display:flex!important;flex-wrap:wrap;gap:6px}
-.dw-paper .seg button{padding:10px 10px!important;gap:5px;font-size:13.5px}
-.dw-paper .seg button svg{width:15px;height:15px}
+/* user 7 Dec (3+4): "Dhikri para gjumit" BASHKË me mëngjesin dhe mbrëmjen: tre katrorë në një rresht në Kreu,
+   tre butona në një rresht (Mëngjes / Mbrëmje / Gjumi) në letrën e dhikrit */
+.hd-two{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hd-two .hd-b{padding:12px 10px 11px;min-height:112px}
+.hd-two .hd-b svg{width:20px;height:20px;margin-bottom:6px}
+.hd-two .hd-b b{font-size:17px}
+.hd-two .hd-b span{font-size:13px}
+.hd-two .hd-b small{font-size:12px}
+.dw-paper .seg{display:flex!important;flex-wrap:nowrap;gap:4px;max-width:100%}
+.dw-paper .seg button{flex:none;padding:10px 9px!important;font-size:13px;white-space:nowrap}
+.dw-paper .seg button svg{display:none}

@@ -380,8 +380,8 @@ function homeDhikrTile() {
   // user 5 Dec: two SQUARE buttons (morning / evening) to enter whichever you want; words like "Dhikret e ditës"
   const one = m => { const items = dItems(m), st = dState(m), done = items.filter(x => (st[x.id] || 0) >= x.x).length;
     // user 7 Dec: + "Dhikri para gjumit" (his reference app's chapter), a wide button under the two
-    if (m === 's') return `<button class="hd-b hd-s" type="button" data-dm="s">${ICON_BED}<b>Dhikri</b><span>para gjumit</span><small>${done === items.length ? 'u krye sot ✓' : done + ' / ' + items.length}</small></button>`;
-    return `<button class="hd-b${m === mode ? ' now' : ''}" type="button" data-dm="${m}">${m === 'm' ? ICON.sun : ICON.moon}<b>Dhikri</b><span>${m === 'm' ? 'i mëngjesit' : 'i mbrëmjes'}</span><small>${done === items.length ? 'u krye sot ✓' : done + ' / ' + items.length}</small></button>`; };
+    if (m === 's') return `<button class="hd-b" type="button" data-dm="s">${ICON_BED}<b>Dhikri</b><span>para gjumit</span><small>${done === items.length ? 'u krye sot ✓' : done + ' / ' + items.length}</small></button>`;
+    return `<button class="hd-b${m === mode ? ' now' : ''}" type="button" data-dm="${m}">${m === 'm' ? ICON.sun : ICON.moon}<b>Dhikri</b><span>${m === 'm' ? 'i mëngjesit' : 'i mbrëmjes'}</span><small>${done === items.length ? 'u krye sot ✓' : done + ' / ' + items.length}</small></button>`; };
   $('#tDhikr').innerHTML = `<span class="eyebrow">${mode === 'm' ? ICON.sun : ICON.moon}Tani</span>
     <h3 class="hd-t">Dhikret <em>e ditës</em></h3>
     <div class="hd-two">${one('m')}${one('e')}${one('s')}</div>`;
