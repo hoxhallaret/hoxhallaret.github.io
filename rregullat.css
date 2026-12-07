@@ -702,3 +702,10 @@ html.lite .hw-it{animation:none!important;will-change:auto}
 #dl .dz .dz-wide{flex:0 0 auto;width:auto;padding:0 16px;gap:6px}
 #dl .dz .dz-wide b{font-size:15px}
 #dl .dz .dz-wide small{font-size:13px}
+/* user 7 Dec (3): "Dhikri para gjumit": butoni i gjerë nën dy katrorët në Kreu; tre butona (Mëngjes / Mbrëmje / Gjumi) në letrën e dhikrit */
+.hd-b.hd-s{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:8px;padding:13px 14px}
+.hd-b.hd-s svg{margin:0 4px 0 0}
+.hd-b.hd-s small{margin:0 0 0 auto;padding:0}
+.dw-paper .seg{display:flex!important;flex-wrap:wrap;gap:6px}
+.dw-paper .seg button{padding:10px 10px!important;gap:5px;font-size:13.5px}
+.dw-paper .seg button svg{width:15px;height:15px}

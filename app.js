@@ -375,13 +375,16 @@ function hoxList() {
   return strip(gs.slice(0, half), 0, 'a') + strip(gs.slice(half), half, 'b') +
     `<div class="hox" style="margin-top:18px">` + extra.map(g => `<a class="hx" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"><span class="av">${g.k === 'quran' || g.k === 'komplet' ? 'ق' : g.k === 'dua' ? 'د' : '+'}</span><span><b>${esc(g.n)}</b><small>${g.c ? g.c + ' video ↗' : 'Lista ↗'}</small></span></a>`).join('') + `</div>`;
 }
+const ICON_BED = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>';
 function homeDhikrTile() {
   // user 5 Dec: two SQUARE buttons (morning / evening) to enter whichever you want; words like "Dhikret e ditës"
   const one = m => { const items = dItems(m), st = dState(m), done = items.filter(x => (st[x.id] || 0) >= x.x).length;
+    // user 7 Dec: + "Dhikri para gjumit" (his reference app's chapter), a wide button under the two
+    if (m === 's') return `<button class="hd-b hd-s" type="button" data-dm="s">${ICON_BED}<b>Dhikri</b><span>para gjumit</span><small>${done === items.length ? 'u krye sot ✓' : done + ' / ' + items.length}</small></button>`;
     return `<button class="hd-b${m === mode ? ' now' : ''}" type="button" data-dm="${m}">${m === 'm' ? ICON.sun : ICON.moon}<b>Dhikri</b><span>${m === 'm' ? 'i mëngjesit' : 'i mbrëmjes'}</span><small>${done === items.length ? 'u krye sot ✓' : done + ' / ' + items.length}</small></button>`; };
   $('#tDhikr').innerHTML = `<span class="eyebrow">${mode === 'm' ? ICON.sun : ICON.moon}Tani</span>
     <h3 class="hd-t">Dhikret <em>e ditës</em></h3>
-    <div class="hd-two">${one('m')}${one('e')}</div>`;
+    <div class="hd-two">${one('m')}${one('e')}${one('s')}</div>`;
 }
 $('#tDhikr').addEventListener('click', e => {
   const b = e.target.closest('[data-dm]'); if (!b) return;
@@ -414,7 +417,7 @@ const MBD = (() => { const c = (window.MBUROJA || [])[26]; if (!c) return [];
   }); })();
 const SAW = /\s*\((?:lavdërimi dhe paqja e allahut qofshin me të|paqja dhe bekimet e allahut qofshin mbi të!?|lavdërimi dhe paqja qoftë për të|lavdërimi dhe paqja qofshin për të|s\.a\.u\.s\.?)\)/gi;
 // user 2 Dec: never show "u gdhimë / gdhihet …": the simple word "u zgjuam / zgjohet" everywhere (display only)
-window.HX.noGdh = s => String(s).replace(/kur gdhin\b/g, 'në mëngjes').replace(/në të gdhirë/g, 'në mëngjes').replace(/në të ngrysur/g, 'në mbrëmje').replace(/derisa të gdhihet/g, 'deri në mëngjes').replace(/\b([Uu]) gdhimë/g, '$1 zgjuam').replace(/\bu gdhiva/g, 'u zgjova').replace(/(jam|është|të) gdhirë/g, '$1 zgjuar')
+window.HX.noGdh = s => String(s).replace(/kur gdhin\b/g, 'në mëngjes').replace(/në të gdhirë/g, 'në mëngjes').replace(/në të ngrysur/g, 'në mbrëmje').replace(/derisa të gdhi(het|jë)/g, 'deri në mëngjes').replace(/\b([Uu]) gdhimë/g, '$1 zgjuam').replace(/\bu gdhiva/g, 'u zgjova').replace(/(jam|është|të) gdhirë/g, '$1 zgjuar')
   .replace(/\b(kur|të) gdhihemi/gi, (m, a) => a + ' zgjohemi').replace(/\b(kur|të) gdhihet/g, '$1 zgjohet').replace(/\b(kur|të) gdhi(jë|në)/g, '$1 zgjohet')
   .replace(/([Uu]) ngrysëm/g, (m, u) => u === 'U' ? 'Na erdhi mbrëmja' : 'na erdhi mbrëmja').replace(/[Uu]në u ngrysa/g, 'Mua më erdhi mbrëmja').replace(/u ngrysa/g, 'më erdhi mbrëmja')
   .replace(/unë jam ngrysur/g, 'unë e kam në mbrëmje').replace(/është ngrysur/g, 'e ka në mbrëmje').replace(/jam ngrysur/g, 'e kam në mbrëmje')
@@ -433,7 +436,7 @@ const refList = m => { if (m in REFX) return REFX[m]; const D = window.DH_REF ||
   const ids = new Set(R.map(e => e.id)), base = id => MBD.find(x => x.id === id);
   const head = R.map(e => { const b = base(e.id); if (!b && !e.tr) return null;
     return Object.assign({ w: m, x: 1, ti: '' }, b || {}, e, { ref: !!e.tr }); }).filter(Boolean);
-  return (REFX[m] = D[m === 'm' ? 'end' : 'eend'] ? head : head.concat(MBD.filter(x => !ids.has(x.id) && (x.w === 'me' || x.w === m || x.w === 'd')))); };
+  return (REFX[m] = D[m === 'm' ? 'end' : m === 's' ? 'send' : 'eend'] ? head : head.concat(MBD.filter(x => !ids.has(x.id) && (x.w === 'me' || x.w === m || x.w === 'd')))); };
 const dItems = m => refList(m) || MBD.filter(x => x.w === 'me' || x.w === m || x.w === 'd');
 const dKey = m => 'dh2-' + today() + '-' + m;
 const dState = m => store.get(dKey(m), {});
@@ -456,7 +459,7 @@ window.HX.duaBody = (p, TSf, sqClean) => {
 const dClean = s => s.replace(/\s*\((Thuhet katër herë\. )?Kur (të )?ngrysemi, themi:[\s\S]*$/, '');
 // user 2 Dec: Albanian in plain, simple words (data/dhikr_thjeshte.js); the full translation stays one tap away
 function dBody(d) {
-  if (d.ref) return `${d.ar ? `<p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p>` : ''}<p class="tr">${esc(d.tr)}</p><p class="sq">${TS(d.sq)}</p>${d.note ? `<p class="dz-note">${TS(d.note)}</p>` : ''}`;
+  if (d.ref) return `${d.ar ? `<p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p>` : ''}<p class="tr">${esc(d.tr)}</p>${d.sq ? `<p class="sq">${TS(d.sq)}</p>` : ''}${d.note ? `<p class="dz-note">${TS(d.note)}</p>` : ''}`;
   const S = (window.DH_SIMPLE || {})[d.id], simple = S && (dMode === 'e' && S.e ? S.e : S.m);
   if (!simple) return window.HX.duaBody(d, TS, dClean);
   if (F_(d.id) && F_(d.id).parts) return window.HX.duaBody(Object.assign({}, d, { sq: simple }), TS, x => x);
@@ -464,10 +467,11 @@ function dBody(d) {
     <details class="sq-full"><summary>Përkthimi i plotë</summary><p class="sq">${TS(dClean(d.sq))}</p></details>`;
 }
 function dhikr() {
-  $('#segM').setAttribute('aria-pressed', dMode === 'm'); $('#segE').setAttribute('aria-pressed', dMode === 'e');
-  const W = dMode === 'm' ? 'MËNGJESIT' : 'MBRËMJES';
-  $('#dhTitle').textContent = W; $('#dhEcho').textContent = W;
-  $('#v-dhikri').classList.toggle('eve', dMode === 'e');
+  $('#segM').setAttribute('aria-pressed', dMode === 'm'); $('#segE').setAttribute('aria-pressed', dMode === 'e'); $('#segS').setAttribute('aria-pressed', dMode === 's');
+  const W = dMode === 'm' ? 'MËNGJESIT' : dMode === 's' ? 'GJUMIT' : 'MBRËMJES';
+  $('#dhTitle').textContent = W; $('#dhEcho').textContent = W; $('#v-dhikri .dw-k').textContent = dMode === 's' ? 'Dhikri para' : 'Dhikri i';
+  $('#v-dhikri .dw-s').textContent = dMode === 's' ? 'Mburoja jote çdo natë, me latinisht dhe shqip.' : 'Mburoja jote çdo ditë, me arabisht, latinisht dhe shqip.';
+  $('#v-dhikri').classList.toggle('eve', dMode !== 'm');
   const items = dItems(dMode), st = dState(dMode);
   $('#dl').innerHTML = `<div class="dkp-dots">${items.map((x, k) => `<i data-dj="${k}" class="${(st[x.id] || 0) >= x.x ? 'ok' : ''}"></i>`).join('')}</div>` +
     items.map((_, i) => { const d = dGet(i), n = st[d.id] || 0, left = Math.max(0, d.x - n), done = left === 0;
@@ -511,6 +515,7 @@ $('#dl').addEventListener('click', e => {
 });
 $('#segM').onclick = () => { dMode = 'm'; dhikr(); };
 $('#segE').onclick = () => { dMode = 'e'; dhikr(); };
+$('#segS').onclick = () => { dMode = 's'; dhikr(); };
 $('#dhReset').onclick = () => { store.set(dKey(dMode), {}); dhikr(); homeDhikrTile(); };
 $('#dhGo').onclick = () => { const items = dItems(dMode), st = dState(dMode); const f = items.findIndex(x => (st[x.id] || 0) < x.x); dScroll(f < 0 ? 0 : f); };
 
