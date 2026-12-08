@@ -1,6 +1,7 @@
 /* Gjuha / Јазик: shqip (sq) ose maqedonisht (mk).
    Në maqedonisht përkthehen menytë, kohët e namazit, kibla dhe Kur'ani (përkthimi nga kuran-na-makedonski.net).
-   Hadithet, lutjet dhe dhikri mbeten në shqip derisa të kemi burim të saktë në maqedonisht (vendim i pronarit, 29 Nëntor 2026). */
+   Hadithet mbeten në shqip derisa të kemi burim të saktë në maqedonisht (vendim i pronarit, 29 Nëntor 2026).
+   Dhikri dhe lutjet (8 Dhjetor 2026): nga libri i pronarit "Секојдневен зикр и дови" (data/mk_dua.js). */
 (() => {
 const { store } = window.HX;
 const LANG = store.get('lang', 'sq') === 'mk' ? 'mk' : 'sq';
@@ -109,7 +110,24 @@ Object.assign(D, {
   'Hoxhallarët Tanë · falas, pa reklama. Kohët e namazit: ezani.app. Hadithet dhe lutjet: sunnah.com dhe Kur’ani.':
     'Хоџалар Тане · бесплатно, без реклами. Времиња за намаз: ezani.app. Куранот на македонски: kuran-na-makedonski.net.',
 });
+// dhikri dhe lutjet (8 Dhjetor 2026)
+Object.assign(D, {
+  'Mburoja jote': 'Твојот штит', 'MBUROJA': 'ТВОЈОТ', 'JOTE': 'ШТИТ', 'ÇDO DITË': 'СЕКОЈ ДЕН', 'MËNGJES': 'УТРО', 'DHE MBRËMJE': 'И ВЕЧЕР',
+  'Dhikri i': 'Зикрот', 'Dhikri para': 'Зикрот', 'MËNGJESIT': 'НАУТРО', 'MBRËMJES': 'НАВЕЧЕР', 'GJUMIT': 'ПРЕД СОН', 'Gjumi': 'Сон',
+  'Mburoja jote çdo ditë, me arabisht, latinisht dhe shqip.': 'Секој ден, со арапски, транскрипција и македонски.',
+  'Mburoja jote çdo natë, me latinisht dhe shqip.': 'Секоја ноќ, со арапски, транскрипција и македонски.',
+  'FILLO TANI': 'ПОЧНИ СЕГА', 'ME RADHË': 'ПО РЕД', 'NUMËRUESI': 'БРОЈАЧ', 'I DHIKRIT': 'ЗА ЗИКР', '( LEXO ME RADHË )': '( ЧИТАЈ ПО РЕД )',
+  'Dhikret': 'Зикрови', 'e ditës': 'на денот', 'Fillo nga e para': 'Почни од почеток', 'i mëngjesit': 'наутро', 'i mbrëmjes': 'навечер', 'i mëngjesit': 'наутро', 'i mbrëmjes': 'навечер', 'para gjumit': 'пред сон',
+  'u krye sot ✓': 'готово денес ✓', 'u krye': 'готово', 'U krye': 'Готово', 'tjetri': 'следно', 'u lexua': 'прочитано',
+  'prek pas çdo leximi': 'притисни по секое читање', 'prek kur ta lexosh': 'притисни кога ќе прочиташ',
+  'Elhamdulilah, i përfundove të gjitha dhikret!': 'Елхамдулиллах, ги заврши сите зикрови!',
+  'LUTJET E SHPEJTA': 'БРЗИ ДОВИ', 'LEXUAT SË FUNDI': 'ПОСЛЕДНО ЧИТАНО', '← Të gjitha temat': '← Сите теми', 'TEMA': 'ТЕМА',
+  'Shfaq:': 'Прикажи:', 'Arabisht': 'Арапски', 'Nuk u gjet asnjë lutje.': 'Не е пронајдена ниту една дова.', 'U kopjua, ngjite ku të duash': 'Копирано, залепи каде сакаш',
+  'Çfarë të shfaqet': 'Што да се прикаже', 'Koha': 'Време',
+});
 const P = [
+  [/^Faqja (\d+)$/, (m, a) => `Страница ${a}`], [/^(\d+) herë$/, (m, a) => `${a} пати`],
+  [/^(\d+) tema$/, (m, a) => a === '1' ? '1 тема' : `${a} теми`], [/^(\d+) lutje$/, (m, a) => a === '1' ? '1 дова' : `${a} дови`],
   [/^(\d+) ajete · (Mekë|Medinë) · faqja (\d+)$/, (m, a, p, f) => `${a} ајети · ${p === 'Mekë' ? 'Мека' : 'Медина'} · страница ${f}`],
   [/^(\d+) video( ↗)?$/, (m, a, b) => `${a} видеа${b || ''}`],
   [/^(\d+) ajete$/, (m, a) => `${a} ајети`], [/^(\d+) hadithe$/, (m, a) => `${a} хадиси`],
@@ -158,5 +176,5 @@ new MutationObserver(ms => ms.forEach(m => {
 })).observe(document.body, { childList: true, subtree: true, characterData: true });
 document.title = 'Хоџалар Тане';
 // hadithet, lutjet dhe dhikri mbeten në shqip (pa burim të saktë maqedonisht ende)
-['#v-hadithe', '#v-duate', '#v-dhikri'].forEach(id => { const h = document.querySelector(id + ' .page-head'); if (h) h.insertAdjacentHTML('beforeend', '<p class="mknote hx-keep">Хадисите, довите и зикрот засега се само на албански јазик. Македонски превод ќе додадеме кога ќе имаме проверен извор.</p>'); });
+['#v-hadithe'].concat(window.MK_DUA ? [] : ['#v-duate', '#v-dhikri']).forEach(id => { const h = document.querySelector(id + ' .page-head'); if (h) h.insertAdjacentHTML('beforeend', '<p class="mknote hx-keep">' + (window.MK_DUA ? 'Хадисите засега се само на албански јазик.' : 'Хадисите, довите и зикрот засега се само на албански јазик.') + ' Македонски превод ќе додадеме кога ќе имаме проверен извор.</p>'); });
 })();

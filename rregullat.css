@@ -713,3 +713,6 @@ html.lite .hw-it{animation:none!important;will-change:auto}
 .dw-paper .seg{display:flex!important;flex-wrap:nowrap;gap:4px;max-width:100%}
 .dw-paper .seg button{flex:none;padding:10px 9px!important;font-size:13px;white-space:nowrap}
 .dw-paper .seg button svg{display:none}
+
+/* user 8 Dec: Macedonian duas (his book): the book's short lead-in before a dua ("Потоа ќе кажеме:") */
+.mbp .mk-pre{font-weight:500;font-size:14.5px;color:#6b5a48;margin:6px 0 2px}

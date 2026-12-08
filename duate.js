@@ -3,9 +3,11 @@
    each topic with its own photo + light overlay + the topic word. */
 (() => {
 const { $, esc, toast, store } = window.HX;
-const MB = window.MBUROJA || [];
+// user 8 Dec: in Macedonian the duas come from his book "Секојдневен зикр и дови" (data/mk_dua.js), same envelopes and pages
+const MKL = window.HX.lang === 'mk' && window.MK_DUA;
+const MB = MKL ? MKL.c : window.MBUROJA || [];
 // topic envelopes -> mburoja category indexes (every one of the 131 used exactly once; shown in mburoja's order)
-const GR = [
+const GR = MKL ? MKL.gr : [
   ['gjumi', 'Gjumi dhe zgjimi', 'GJUMI', [0, 27, 28, 29]],
   ['veshja', 'Veshja', 'VESHJA', [1, 2, 3, 4]],
   ['pastertia', 'Tualeti dhe abdesi', 'ABDESI', [5, 6, 7, 8]],
@@ -29,7 +31,7 @@ const PAL = { gjumi: '#1f3a6b', veshja: '#7a5a3a', pastertia: '#2f6f7a', shtepia
   udhetimi: '#24406e', dhikri: '#8a6a1a', haxhi: '#2a2a2a' };
 // user 5 Dec: quick duas on the Dhikri wall (travel, WC, leaving / entering home, joy … all of them), each opens its own page
 // [key, label, photo (img/dua/<photo>.webp), mburoja category indexes]
-const QK = [
+const QK = MKL ? MKL.qk : [
   ['udhetimi', 'Udhëtimi', 'udhetimi', [93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103]],
   ['tualeti', 'Tualeti (WC)', 'pastertia', [5, 6]],
   ['dalja', 'Dalja nga shtëpia', 'shtepia', [9]],
@@ -51,21 +53,22 @@ const QK = [
 ];
 const qk = k => QK.find(x => x[0] === k);
 // user 5 Dec: remember the last readings (topic + the dua you stopped at), saved on the phone
-const recent = () => store.get('duRecent', []);
-function remember(k, n) { store.set('duRecent', [{ k, n }].concat(recent().filter(r => r.k !== k)).slice(0, 6)); }
+const RK = MKL ? 'duRecentMk' : 'duRecent', PK = MKL ? 'duPos2Mk' : 'duPos2';
+const recent = () => store.get(RK, []);
+function remember(k, n) { store.set(RK, [{ k, n }].concat(recent().filter(r => r.k !== k)).slice(0, 6)); }
 let built = false, open = '', q = '';
-const cap = s => s.charAt(0) + s.slice(1).toLowerCase();
+const cap = s => MKL ? s : s.charAt(0) + s.slice(1).toLowerCase();
 // user 1 Dec: "(Lavdërimi dhe paqja e Allahut qofshin me të)" -> the Arabic ﷺ (shorter to read); the rest of the text stays as it is
 const SAW = /\s*\((?:lavdërimi dhe paqja e allahut qofshin me të|paqja dhe bekimet e allahut qofshin mbi të!?|lavdërimi dhe paqja qoftë për të|lavdërimi dhe paqja qofshin për të|s\.a\.u\.s\.?)\)/gi;
 const T = s => esc(window.HX.noGdh(s)).replace(SAW, ' <span class="saw">ﷺ</span>');
 const TP = s => window.HX.noGdh(s).replace(SAW, ' ﷺ');
 const nP = g => g[3].reduce((a, i) => a + ((MB[i] && MB[i].p.length) || 0), 0);
-const text = (c, p) => TP(`${c.n}\n\n${p.ar}\n\n${p.tr}\n\n${p.sq}\n\n${window.HX.vf(p.src)}`);
+const text = (c, p) => MKL ? [c.n, p.pre, p.ar, p.tr, p.sq, p.src && 'Извор: ' + p.src].filter(Boolean).join('\n\n') : TP(`${c.n}\n\n${p.ar}\n\n${p.tr}\n\n${p.sq}\n\n${window.HX.vf(p.src)}`);
 // user 1 Dec: show / hide the Arabic and the Latin (e.g. keep only Albanian); saved on the phone, same switch on Lutjet + Dhikri
 const VIS = { ar: store.get('showAr', true), tr: store.get('showTr', true) };
 const visApply = () => { document.documentElement.classList.toggle('no-ar', !VIS.ar); document.documentElement.classList.toggle('no-tr', !VIS.tr);
   document.querySelectorAll('[data-vis]').forEach(b => b.setAttribute('aria-pressed', VIS[b.dataset.vis])); };
-const visHTML = `<div class="vis" role="group" aria-label="Çfarë të shfaqet"><span>Shfaq:</span><button class="fchip" data-vis="ar">Arabisht</button><button class="fchip" data-vis="tr">Latinisht</button><button class="fchip" aria-pressed="true" disabled>Shqip</button></div>`;
+const visHTML = `<div class="vis" role="group" aria-label="Çfarë të shfaqet"><span>Shfaq:</span><button class="fchip" data-vis="ar">Arabisht</button><button class="fchip" data-vis="tr">${MKL ? 'Транскрипција' : 'Latinisht'}</button><button class="fchip" aria-pressed="true" disabled>${MKL ? 'Македонски' : 'Shqip'}</button></div>`;
 // user 2 Dec: bigger / smaller text (Arabic, Latin, Albanian) on Lutjet + Dhikri, saved on the phone
 let TZ = store.get('tz', 1);
 const tzApply = () => document.documentElement.style.setProperty('--tz', TZ);
@@ -78,9 +81,9 @@ document.querySelectorAll('#duQ, #dl').forEach(el => { const box = el.closest('l
 visApply();
 
 function envelope(g) {
-  const [k, n, w, ids] = g, t3 = ids.slice(0, 3);
-  return `<button class="env" data-env="${k}" style="--ec:${PAL[k]}" aria-label="${esc(n)}">
-    <span class="env-ph"><img loading="lazy" src="img/dua/${k}.webp" alt=""><i class="env-ov"></i><b class="env-w">${esc(w)}</b></span>
+  const [k, n, w, ids] = g, t3 = ids.slice(0, 3), ph = g[4] || k;
+  return `<button class="env" data-env="${k}" style="--ec:${PAL[ph]}" aria-label="${esc(n)}">
+    <span class="env-ph"><img loading="lazy" src="img/dua/${ph}.webp" alt=""><i class="env-ov"></i><b class="env-w">${esc(w)}</b></span>
     <span class="env-tk">${t3.map((i, j) => `<span class="tk t${j}"><em>${j + 1}</em><span>${T(cap(MB[i].n))}</span></span>`).join('')}</span>
     <span class="env-po"><span class="env-fl"></span><span class="env-tx"><b>${esc(n)}</b><small>${ids.length} tema · ${nP(g)} lutje</small></span><span class="env-go">→</span></span>
   </button>`;
@@ -94,6 +97,14 @@ function ticket(i, openIt, no) {
 }
 function prayers(i) {
   const c = MB[i];
+  if (MKL) return c.p.map((p, j) => { const guide = !p.ar, B = t => T(t).replace(/\n/g, '<br>');
+    return `<div class="mbp${guide ? ' guide' : ''}">
+      <span class="eyebrow">${guide ? 'Упатство' : esc(p.ti)}</span>
+      ${p.pre ? `<p class="sq mk-pre">${B(p.pre)}</p>` : ''}${p.ar ? `<p class="ar" lang="ar" dir="rtl">${esc(p.ar).replace(/\n/g, '<br>')}</p>` : ''}
+      ${p.tr ? `<p class="tr">${B(p.tr)}</p>` : ''}${p.sq ? `<p class="sq">${B(p.sq)}</p>` : ''}
+      ${p.src ? `<p class="src"><b>Извор:</b> ${T(p.src)}</p>` : ''}
+      <div class="row-actions"><button class="act" data-mbc="${i}.${j}">Kopjo</button><button class="act" data-mbs="${i}.${j}">Shpërndaj</button></div>
+    </div>`; }).join('');
   return c.p.map((p0, j) => { const F = (window.MB_FULL || {})[p0.id], p = F ? Object.assign({}, p0, F) : p0, guide = p.ar.trim() === '(Tekst udhëzimi)';
     return `<div class="mbp${guide ? ' guide' : ''}">
       <span class="eyebrow">${esc(p.ti.replace(/^Lutja Nr\. \d+/, 'Lutja ' + (j + 1)))}${guide ? ' · Udhëzim' : ''}</span>
@@ -114,8 +125,8 @@ function render() {
   }
   if (open) {
     const C1 = open.startsWith('c:') && +open.slice(2), G1 = C1 !== false && GR.find(x => x[3].includes(C1));
-    const Q = open.startsWith('q:') ? qk(open.slice(2)) : G1 ? [open, cap(MB[C1].n), G1[0], [C1]] : null;
-    const g = Q ? [Q[0], Q[1], G1 ? G1[2] : Q[1].toUpperCase(), Q[3]] : GR.find(x => x[0] === open), ph = Q ? Q[2] : g[0];
+    const Q = open.startsWith('q:') ? qk(open.slice(2)) : G1 ? [open, cap(MB[C1].n), G1[4] || G1[0], [C1]] : null;
+    const g = Q ? [Q[0], Q[1], G1 ? G1[2] : Q[1].toUpperCase(), Q[3]] : GR.find(x => x[0] === open), ph = Q ? Q[2] : g[4] || g[0];
     if (g[0] === 'mengjesi') { location.hash = '#dhikri'; return; }
     el.innerHTML = `<div class="env-open" style="--ec:${PAL[ph]}"><a class="act env-back" href="#duate">← Të gjitha temat</a>
       <div class="env-ban"><img src="img/dua/${ph}.webp" alt=""><i class="env-ov"></i><b class="env-w">${esc(g[2])}</b><span><b>${esc(g[1])}</b><small>${g[3].length} tema · ${nP(g)} lutje</small></span></div>
@@ -155,14 +166,14 @@ window.HX.duateOpen = sub => {
   if (o !== open || !o) { open = o; if (!q.trim()) render(); }
   if (!o || o === 'mengjesi') return;
   remember(sub, keyName(sub));
-  const tk = store.get('duPos2', {})[sub];
+  const tk = store.get(PK, {})[sub];
   if (resume && tk != null) setTimeout(() => { const t = document.querySelector(`#duList .dtk[data-tk="${tk}"]`); if (t) t.scrollIntoView({ block: 'start', behavior: 'instant' }); }, 60);
 };
 // the dua you stopped at inside a topic (checked a moment after scrolling stops, passive: scrolling never waits for it)
 let posT = 0;
 addEventListener('scroll', () => { if (!curKey) return; clearTimeout(posT); posT = setTimeout(() => {
   if (!curKey || !location.hash.startsWith('#duate-')) return;
-  for (const t of document.querySelectorAll('#duList .dtk')) { if (t.getBoundingClientRect().bottom > 150) { const P = store.get('duPos2', {}); P[curKey] = t.dataset.tk; store.set('duPos2', P); break; } }
+  for (const t of document.querySelectorAll('#duList .dtk')) { if (t.getBoundingClientRect().bottom > 150) { const P = store.get(PK, {}); P[curKey] = t.dataset.tk; store.set(PK, P); break; } }
 }, 400); }, { passive: true });
 // quick duas on the Dhikri wall (the red box in the user's photo); the topic read last comes first, in orange
 function quickPaint() {
@@ -173,5 +184,7 @@ function quickPaint() {
 window.HX.duQuickPaint = quickPaint;
 quickPaint();
 window.HX.duaCount = () => MB.reduce((a, c) => a + c.p.length, 0);
+if (MKL) { const h = document.querySelector('#v-duate .page-head p'); if (h) { h.classList.add('hx-keep'); h.textContent = `${window.HX.duaCount()} дови во ${MB.length} теми, со арапски, транскрипција и македонски. Избери плик.`; }
+  const qi = $('#duQ'); if (qi) qi.placeholder = 'Барај: сон, патување, страв, заем…'; }
 if (location.hash === '#duate' || location.hash.startsWith('#duate-')) window.HX.duateOpen(location.hash.slice(7));
 })();

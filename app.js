@@ -437,7 +437,8 @@ const refList = m => { if (m in REFX) return REFX[m]; const D = window.DH_REF ||
   const head = R.map(e => { const b = base(e.id); if (!b && !e.tr) return null;
     return Object.assign({ w: m, x: 1, ti: '' }, b || {}, e, { ref: !!e.tr }); }).filter(Boolean);
   return (REFX[m] = D[m === 'm' ? 'end' : m === 's' ? 'send' : 'eend'] ? head : head.concat(MBD.filter(x => !ids.has(x.id) && (x.w === 'me' || x.w === m || x.w === 'd')))); };
-const dItems = m => refList(m) || MBD.filter(x => x.w === 'me' || x.w === m || x.w === 'd');
+// user 8 Dec: in Macedonian the dhikr comes from his book "Секојдневен зикр и дови" (data/mk_dua.js: morning, evening, before sleep)
+const dItems = m => (LANG === 'mk' && window.DH_MK && window.DH_MK[m]) || refList(m) || MBD.filter(x => x.w === 'me' || x.w === m || x.w === 'd');
 const dKey = m => 'dh2-' + today() + '-' + m;
 const dState = m => store.get(dKey(m), {});
 let dMode = mode;
@@ -459,6 +460,10 @@ window.HX.duaBody = (p, TSf, sqClean) => {
 const dClean = s => s.replace(/\s*\((Thuhet katër herë\. )?Kur (të )?ngrysemi, themi:[\s\S]*$/, '');
 // user 2 Dec: Albanian in plain, simple words (data/dhikr_thjeshte.js); the full translation stays one tap away
 function dBody(d) {
+  if (d.ref && /^mk/.test(d.id)) { const B = t => TS(t).replace(/\n/g, '<br>');   // Macedonian book: intro, Arabic, transcription, meaning, surahs, note
+    return `${d.pre ? `<p class="dz-note">${B(d.pre)}</p>` : ''}${d.ar ? `<p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p>` : ''}${d.tr ? `<p class="tr">${B(d.tr)}</p>` : ''}${d.sq ? `<p class="sq">${B(d.sq)}</p>` : ''}`
+      + (d.parts || []).map(x => `<div class="sura-b"><h4 class="sura-h">${esc(x.n)}</h4><p class="ar" lang="ar" dir="rtl">${esc(x.ar)}</p><p class="sq">${esc(x.sq)}</p></div>`).join('')
+      + `${d.note ? `<p class="dz-note">${B(d.note)}</p>` : ''}`; }
   if (d.ref) return `${d.ar ? `<p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p>` : ''}<p class="tr">${esc(d.tr)}</p>${d.sq ? `<p class="sq">${TS(d.sq)}</p>` : ''}${d.note ? `<p class="dz-note">${TS(d.note)}</p>` : ''}`;
   const S = (window.DH_SIMPLE || {})[d.id], simple = S && (dMode === 'e' && S.e ? S.e : S.m);
   if (!simple) return window.HX.duaBody(d, TS, dClean);
