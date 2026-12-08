@@ -2,7 +2,7 @@
 // user 8 Dec 2026: Kreu waited 2-3 s on every opening (every file was asked from the internet first, one after another).
 // Now everything opens straight from the phone; the internet only refreshes the saved copy in the background.
 // A new version still shows at once: a new sw.js (V below) is found on opening, it saves the new files and the page reloads once.
-const V='hx-v166';
+const V='hx-v167';
 const CORE=['./','index.html','style.css','palettes.css','rregullat.css','fx.js','duate.js','data/mburoja.js','data/mburoja_plus.js','data/dhikr_thjeshte.js','data/dhikr_ref.js','data/mk_dua.js','app.js','studio.js','kibla.js','mushaf.js','namazi.js','onboarding.js','settings.js','update.js','data/takvim/index.js','data/hixhri.js','kalendari.js','data/quran/meta.js','fonts/surah_names.woff','fonts/qcf/bsml.woff','data/places.js','data/content.js','data/videos.js','data/quotes.js','logo.png','icon192.png','fonts/poppins-light.woff2','fonts/poppins-regular.woff2','fonts/poppins-bold.woff2','fonts/brico-800.woff','fonts/brico-600.woff','fonts/brico-300.woff','fonts/jakarta.woff','fonts/amiri.woff'];
 // cache:'reload' = take the files from the site itself, never an old copy from the browser's 10-minute cache
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
@@ -18,7 +18,9 @@ self.addEventListener('fetch',e=>{
   // the main page: open the saved copy at once, refresh it in the background
   const key=home?'index.html':q;
   const net=()=>fetch(home?new Request(u.origin+u.pathname,{cache:'no-cache',credentials:'same-origin'}):q).then(r=>save(key,r));
-  e.respondWith(caches.match(key,home?{ignoreSearch:true}:undefined).then(m=>{
+  // a file asked with ?v= that is not saved yet: the copy saved at install (same version, fetched fresh) is the same file
+  const vx=!home&&u.searchParams.has('v');
+  e.respondWith(caches.match(key,home?{ignoreSearch:true}:undefined).then(m=>m||(vx?caches.open(V).then(c=>c.match(u.origin+u.pathname)):m)).then(m=>{
     if(!m)return net();
     // files with ?v= (and Qur'an fonts/pages) never change under the same name: no need to ask the internet again
     if(!home&&(u.searchParams.has('v')||/\/fonts\/|\/data\/quran\//.test(u.pathname)))return m;

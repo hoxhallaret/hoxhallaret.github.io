@@ -10,7 +10,12 @@ let page = store.get('mPage', 1), mode = store.get('mMode2', 'tr'), showAr = sto
 const face = p => window.HX.qcfFace(p);
 const BSML_U = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
 const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-const loadPage = p => pageCache[p] || (pageCache[p] = getJSON(`data/quran/p/${p}.json`));
+const loadPage = p => pageCache[p] || (pageCache[p] = getJSON(`data/quran/p/${p}.json`).catch(e => { delete pageCache[p]; throw e; }));
+// user 8 Dec 2026 (the Qur'an waited): the next pages are prepared while the reader reads, so they are ready at once
+const warm = (...ps) => ps.forEach(p => { if (p >= 1 && p <= 604) { loadPage(p).catch(() => {}); face(p); } });
+// the surah-name and bismillah fonts: wait only for these two, not for every font of the app
+let fixedF = null;
+const fixedFonts = () => fixedF || (fixedF = Promise.all([document.fonts.load('30px SNames'), document.fonts.load('30px QBsml')]).catch(() => {}));
 // translation: Albanian (Hasan Efendi Nahi) or Macedonian ("Превод на значењето на благородниот Куран", 2024, text only) by the chosen language
 const MK = store.get('lang', 'sq') === 'mk';
 const loadSq = n => sqCache[n] || (sqCache[n] = getJSON(`data/quran/${MK ? 'mk' : 'sq'}/${n}.json${MK ? '?v=2' : ''}`));
@@ -54,7 +59,7 @@ async function makeBlock(p) {
   const [d, ok] = await Promise.all([loadPage(p), face(p)]);
   let U = null;
   if (!ok) { try { U = await window.HX.uthmani(); } catch (e) {} }
-  try { await document.fonts.ready; } catch (e) {}
+  try { await fixedFonts(); } catch (e) {}
   const uni = k => `${esc(U[k] || '')}&nbsp;<span class="qn">﴿${window.HX.arDigits(k.split(':')[1])}﴾</span>`;
   const head = (s, more) => U ? `<small>${W_SURJA} ${s.n} · ${esc(sName(s))}${more || ''}</small>` : `${glyph(s)}<small>${W_SURJA} ${s.n} · ${esc(sName(s))}${more || ''}</small>`;
   const sec = document.createElement('section');
@@ -128,7 +133,7 @@ function track() {
 async function addBottom() {
   if (busyBot || !last || last >= 604) return;
   busyBot = true; const g = gen, q = last + 1;
-  try { const sec = await makeBlock(q); if (g !== gen) return; feed().append(sec); fitBlock(sec); last = q; }
+  try { const sec = await makeBlock(q); if (g !== gen) return; feed().append(sec); fitBlock(sec); last = q; warm(q + 1, q + 2); }
   catch (e) { if (g === gen) toast('Faqja nuk u hap. Kontrollo internetin.'); }
   finally { if (g === gen) { busyBot = false; requestAnimationFrame(ensure); } }
 }
@@ -140,7 +145,7 @@ async function addTop() {
     const anchor = feed().firstElementChild, before = anchor.getBoundingClientRect().top;
     feed().prepend(sec); fitBlock(sec);
     scrollBy({ top: anchor.getBoundingClientRect().top - before, behavior: 'instant' });   // keep what the reader is looking at in place (no smooth scroll)
-    first = q;
+    first = q; warm(q - 1);
   } catch (e) {}
   finally { if (g === gen) { busyTop = false; requestAnimationFrame(ensure); } }
 }
@@ -174,7 +179,7 @@ async function openAt(p) {
   document.querySelectorAll('[data-mm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mm === mode));
   arState();
   page = 0; setCur(p);
-  let sec;
+  let sec; warm(p + 1, p + 2, p - 1);
   try { sec = await makeBlock(p); } catch (e) { if (g === gen) el.innerHTML = '<p class="mmsg">Faqja nuk u hap. Kontrollo internetin dhe provo përsëri.</p>'; return; }
   if (g !== gen) return;
   el.innerHTML = ''; el.append(sec); fitBlock(sec); first = last = p;
