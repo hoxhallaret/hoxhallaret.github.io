@@ -194,7 +194,7 @@ function hadithCard(h, i) {   // 1 Dec 2026, user rule 5: white story card, Isla
     <div class="row-actions"><button class="act" data-copy="h${i}">${ICON.copy}Kopjo</button><button class="act" data-share="h${i}">${ICON.share}Shpërndaj</button><a class="act" href="#studio" data-poster="h${i}">${ICON.img}Bëje foto</a></div>
   </article>`;
 }
-// Macedonian: surah name + translation of the same ayat from kuran-na-makedonski.net (filled after render)
+// Macedonian: surah name + translation of the same ayat (data/quran/mk, "Превод на значењето на благородниот Куран" 2024; filled after render)
 const LANG = store.get('lang', 'sq');
 // user 8 Dec: in Macedonian the dua count is the Macedonian book's (data/mk_dua.js)
 const nDua = () => LANG === 'mk' && window.MK_DUA ? window.MK_DUA.c.reduce((a, c) => a + c.p.length, 0) : (window.DUAS || []).length;
@@ -206,7 +206,7 @@ if (LANG === 'mk') new MutationObserver(() => { if (mkScan) return; mkScan = req
   document.querySelectorAll('.mkfill:not([data-done])').forEach(async el => {
     el.dataset.done = '1';
     const n = +el.dataset.n, [a, b] = el.dataset.v.split('-').map(Number);
-    try { const t = await (mkC[n] || (mkC[n] = fetch(`data/quran/mk/${n}.json`).then(r => r.json())));
+    try { const t = await (mkC[n] || (mkC[n] = fetch(`data/quran/mk/${n}.json?v=2`).then(r => r.json())));
       el.textContent = t.slice(a - 1, (b || a)).join(' '); } catch (e) { el.textContent = ''; }
   }); }); }).observe(document.documentElement, { childList: true, subtree: true });
 function ayahCard(a, i) {

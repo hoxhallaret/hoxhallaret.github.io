@@ -1,5 +1,5 @@
 /* Gjuha / Јазик: shqip (sq) ose maqedonisht (mk).
-   Në maqedonisht përkthehen menytë, kohët e namazit, kibla dhe Kur'ani (përkthimi nga kuran-na-makedonski.net).
+   Në maqedonisht përkthehen menytë, kohët e namazit, kibla dhe Kur'ani (përkthimi "Превод на значењето на благородниот Куран", 2024).
    Hadithet mbeten në shqip derisa të kemi burim të saktë në maqedonisht (vendim i pronarit, 29 Nëntor 2026).
    Dhikri dhe lutjet (8 Dhjetor 2026): nga libri i pronarit "Секојдневен зикр и дови" (data/mk_dua.js). */
 (() => {
@@ -108,7 +108,7 @@ Object.assign(D, {
   'Mbështetja tek Allahu': 'Потпирање на Аллах', 'Lehtësia': 'Олеснување', 'Xheneti': 'Џенет', 'Vëllazëria': 'Братство', 'Zemra': 'Срцето', 'Shpresa': 'Надеж',
   'Morali': 'Морал', 'Përmendja e Allahut': 'Спомнување на Аллах', 'Udhëzimi': 'Упатство', 'Kur’ani dhe dija': 'Куранот и знаењето', 'Këshilla': 'Совети',
   'Hoxhallarët Tanë · falas, pa reklama. Kohët e namazit: ezani.app. Hadithet dhe lutjet: sunnah.com dhe Kur’ani.':
-    'Хоџалар Тане · бесплатно, без реклами. Времиња за намаз: ezani.app. Куранот на македонски: kuran-na-makedonski.net.',
+    'Хоџалар Тане · бесплатно, без реклами. Времиња за намаз: ezani.app. Куранот на македонски: Превод на значењето на благородниот Куран (2024).',
 });
 // dhikri dhe lutjet (8 Dhjetor 2026)
 Object.assign(D, {

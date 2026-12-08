@@ -11,9 +11,9 @@ const face = p => window.HX.qcfFace(p);
 const BSML_U = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
 const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
 const loadPage = p => pageCache[p] || (pageCache[p] = getJSON(`data/quran/p/${p}.json`));
-// translation: Albanian (Hasan Efendi Nahi) or Macedonian (kuran-na-makedonski.net) by the chosen language
+// translation: Albanian (Hasan Efendi Nahi) or Macedonian ("Превод на значењето на благородниот Куран", 2024, text only) by the chosen language
 const MK = store.get('lang', 'sq') === 'mk';
-const loadSq = n => sqCache[n] || (sqCache[n] = getJSON(`data/quran/${MK ? 'mk' : 'sq'}/${n}.json`));
+const loadSq = n => sqCache[n] || (sqCache[n] = getJSON(`data/quran/${MK ? 'mk' : 'sq'}/${n}.json${MK ? '?v=2' : ''}`));
 const sName = s => (MK && window.QMK ? window.QMK[s.n - 1] : s.sq);
 const W_SURJA = MK ? 'Сура' : 'Surja', W_AJETE = MK ? 'ајети' : 'ajete', W_FAQJA = MK ? 'страница' : 'faqja';
 const surahOfPage = p => { let s = QM.s[0]; for (const x of QM.s) if (x.p <= p) s = x; return s; };
@@ -79,14 +79,26 @@ async function makeBlock(p) {
     const ns = [...new Set(ay.filter(a => a.k).map(a => +a.k.split(':')[0]))];
     const tr = {};
     try { (await Promise.all(ns.map(loadSq))).forEach((t, i) => tr[ns[i]] = t); } catch (e) {}
-    sec.className = 'mblk mtr';
-    sec.innerHTML = ay.map(a => {
-      if (a.h) { const s = QM.s[a.h - 1], b = a.h !== 1 && a.h !== 9; return `<div class="mh tr">${head(s, ` · ${s.a} ${W_AJETE} · ${plc(s)}`)}${b ? (U ? `<span class="qu-b">${BSML_U}</span>` : '<span class="bsml">&#xF3;</span>') : ''}</div>`; }
-      const [n, v] = a.k.split(':').map(Number), t = tr[n] && tr[n][v - 1];
-      const ar = U ? `<div class="ar qu">${uni(a.k)}</div>` : `<div class="ar" style="font-family:qcf${p}">${a.w.join(' ')}</div>`;
-      return `<article class="tra"><div class="trh"><span class="vn">${esc(sName(QM.s[n - 1]))} ${n}:${v}</span></div>
-        ${ar}<p>${t ? esc(t) : ''}</p></article>`;
-    }).join('') + `<div class="mno">${p}</div>`;
+    // one framed page like the printed Mushaf: the Arabic of the page flows first, then its translation
+    // with the ayah numbers inside the text (no separate card for every ayah)
+    sec.className = 'mblk mpage mtp';
+    let html = '', run = [];
+    const flush = () => {
+      if (!run.length) return;
+      const arT = U ? run.map(a => uni(a.k)).join(' ') : run.map(a => a.w.join(' ')).join(' ');
+      html += `<div class="tp-ar${U ? ' qu' : ''}"${U ? '' : ` style="font-family:qcf${p}"`}>${arT}</div>`;
+      html += `<p class="tp-tr">${run.map(a => { const [n, v] = a.k.split(':').map(Number), t = tr[n] && tr[n][v - 1]; return `<span class="tn">${v}</span>${t ? esc(t) : ''}`; }).join(' ')}</p>`;
+      run = [];
+    };
+    ay.forEach(a => {
+      if (a.h) {
+        flush();
+        const s = QM.s[a.h - 1], b = a.h !== 1 && a.h !== 9;
+        html += `<div class="mh tp-h">${head(s, ` · ${s.a} ${W_AJETE} · ${plc(s)}`)}${b ? (U ? `<span class="qu-b">${BSML_U}</span>` : '<span class="bsml">&#xF3;</span>') : ''}</div>`;
+      } else run.push(a);
+    });
+    flush();
+    sec.innerHTML = `<div class="mframe tp">${html}</div><div class="mno">${p}</div>`;
   }
   return sec;
 }
@@ -150,7 +162,7 @@ function arState() {
 function toggleAr() {
   // keep the ayah the reader is looking at in the same place
   const y = $('#v-mushaf .mbar').getBoundingClientRect().bottom + 10;
-  const a = [...feed().querySelectorAll('.tra')].find(x => x.getBoundingClientRect().bottom > y);
+  const a = [...feed().querySelectorAll('.tp-tr')].find(x => x.getBoundingClientRect().bottom > y);
   const before = a ? a.getBoundingClientRect().top : 0;
   showAr = !showAr; store.set('mAr', showAr); arState();
   if (a) scrollBy({ top: a.getBoundingClientRect().top - before, behavior: 'instant' });
