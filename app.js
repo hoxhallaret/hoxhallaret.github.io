@@ -196,6 +196,8 @@ function hadithCard(h, i) {   // 1 Dec 2026, user rule 5: white story card, Isla
 }
 // Macedonian: surah name + translation of the same ayat from kuran-na-makedonski.net (filled after render)
 const LANG = store.get('lang', 'sq');
+// user 8 Dec: in Macedonian the dua count is the Macedonian book's (data/mk_dua.js)
+const nDua = () => LANG === 'mk' && window.MK_DUA ? window.MK_DUA.c.reduce((a, c) => a + c.p.length, 0) : (window.DUAS || []).length;
 const mkSura = n => (window.QMK || [])[n - 1] || '';
 const ayahText = a => LANG === 'mk' ? `<p class="ayah-sq mkfill hx-keep" data-n="${a.n}" data-v="${esc(a.v)}">…</p>` : `<p class="ayah-sq">${a.t}</p>`;
 const mkC = {};
@@ -334,7 +336,7 @@ function home() {
   const hd = $('#heroDhikr'); hd.querySelector('span').textContent = mode === 'm' ? 'Dhikri i mëngjesit' : 'Dhikri i mbrëmjes';
   hd.querySelector('svg').outerHTML = mode === 'm' ? ICON.sun : ICON.moon;
   const nHox = V.groups.filter(g => !['quran', 'dua', 'komplet', 'others'].includes(g.k)).length;
-  $('#heroStats').innerHTML = `<span><b>${C.H.length}</b>hadithe</span><span><b id="statDua">${(window.DUAS || []).length || '—'}</b>lutje</span><span><b>${V.videos.length}</b>video</span><span><b>${nHox}</b>hoxhallarë</span>`;
+  $('#heroStats').innerHTML = `<span><b>${C.H.length}</b>hadithe</span><span><b id="statDua">${nDua() || '—'}</b>lutje</span><span><b>${V.videos.length}</b>video</span><span><b>${nHox}</b>hoxhallarë</span>`;
   const d = dayNo(), hi = d % C.H.length, ai = (d * 7 + 3) % C.A.length, h = C.H[hi], a = C.A[ai];
   $('#tHadith').innerHTML = `<span class="eyebrow">${ICON.book}Hadithi i ditës</span>
     <div class="lead" style="color:var(--muted);font-weight:600;font-size:14px">I Dërguari i Allahut ﷺ ${esc(h.in)}</div>
@@ -686,7 +688,7 @@ function heroNext() {
   const live = async () => { try { window.HX.homeTimes && await window.HX.homeTimes(); } catch (e) {}   // times first (user 5 Dec: they came 2 s late)
     try { const n = window.HX.nextPrayer && await window.HX.nextPrayer(); const el = $('#heroNext'); if (n && el) {
     el.innerHTML = `<span>${esc(n.name)} · ${esc(n.place)}</span><b>${esc(n.time)}</b>`; el.hidden = false; } } catch (e) {}
-    const sd = document.getElementById('statDua'); if (sd && window.DUAS) sd.textContent = window.DUAS.length; };
+    const sd = document.getElementById('statDua'); if (sd && window.DUAS) sd.textContent = nDua(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(live, 0)); else setTimeout(live, 0);
 }
 
@@ -873,7 +875,7 @@ function route() {
 }
 addEventListener('hashchange', route);
 // the prayers (data/duas.js) load after this file: put their number on Kreu as soon as every script has run
-document.addEventListener('DOMContentLoaded', () => { const sd = document.getElementById('statDua'); if (sd && window.DUAS) sd.textContent = window.DUAS.length; });
+document.addEventListener('DOMContentLoaded', () => { const sd = document.getElementById('statDua'); if (sd && window.DUAS) sd.textContent = nDua(); });
 let rz, rzW = innerWidth; addEventListener('resize', () => { if (innerWidth === rzW) return; rzW = innerWidth; clearTimeout(rz); rz = setTimeout(() => cur === 'kreu' && drawSky(), 150); });
 route();
 
