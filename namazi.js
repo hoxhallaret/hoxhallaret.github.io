@@ -224,7 +224,7 @@ function ntfUI() {
   if (!window.HX_APP) {
     const s1 = ntf();
     box.innerHTML = `<label class="ntfrow"><span><b>Thirre ezanin kur hyn koha e namazit</b><small>${esc(IDX[city || defaultCity()].n)} · vetëm kur kjo faqe është e hapur</small></span><input type="checkbox" id="ezWeb" ${s1.webEz ? 'checked' : ''}><i></i></label>
-      <div class="ezprev"><button class="btn btn-line" id="ezTry" type="button">${ezOn() ? '⏹ Ndal ezanin' : '▶ Dëgjo ezanin'}</button></div>
+      <div class="ezprev"><button class="btn btn-sun" id="ezTry" type="button">${ezOn() ? '⏹ Ndal ezanin' : '▶ Dëgjo ezanin'}</button></div>
       <p class="tknote">Njoftimet edhe kur telefoni është i mbyllur punojnë në aplikacion (Android).</p>`;
     box.querySelector('#ezWeb').onchange = e => { const s2 = ntf(); s2.webEz = e.target.checked; store.set('ntf', s2); if (s2.webEz) ezUnlock(); window.HX.toast(s2.webEz ? 'Ezani do të thirret kur hyn koha' : 'Ezani u fik'); };
     box.querySelector('#ezTry').onclick = () => { if (ezOn()) ezStop(); else ezPlay('', ''); ntfUI(); };
