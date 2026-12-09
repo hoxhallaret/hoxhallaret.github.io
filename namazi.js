@@ -224,10 +224,10 @@ function ntfUI() {
   if (!window.HX_APP) {
     const s1 = ntf();
     box.innerHTML = `<label class="ntfrow"><span><b>Thirre ezanin kur hyn koha e namazit</b><small>${esc(IDX[city || defaultCity()].n)} · vetëm kur kjo faqe është e hapur</small></span><input type="checkbox" id="ezWeb" ${s1.webEz ? 'checked' : ''}><i></i></label>
-      <div class="ezprev"><button class="btn btn-sun" id="ezTry" type="button">${ezOn() ? '⏹ Ndal ezanin' : '▶ Dëgjo ezanin'}</button></div>
+      <div class="ezprev"><button class="btn btn-sun ezTryBtn" id="ezTry" type="button">${ezOn() ? '⏹ Ndal ezanin' : '▶ Dëgjo ezanin'}</button></div>
       <p class="tknote">Njoftimet edhe kur telefoni është i mbyllur punojnë në aplikacion (Android).</p>`;
     box.querySelector('#ezWeb').onchange = e => { const s2 = ntf(); s2.webEz = e.target.checked; store.set('ntf', s2); if (s2.webEz) ezUnlock(); window.HX.toast(s2.webEz ? 'Ezani do të thirret kur hyn koha' : 'Ezani u fik'); };
-    box.querySelector('#ezTry').onclick = () => { if (ezOn()) ezStop(); else ezPlay('', ''); ntfUI(); };
+    box.querySelector('#ezTry').onclick = window.HX.ezToggle;
     return;
   }
   const st = ntf(), S = window.HX_NTFST;
@@ -237,8 +237,10 @@ function ntfUI() {
   box.innerHTML = (st.on && miss.length ? `<div class="ntfwarn"><b>Njoftimet: ${esc(miss.join(' · '))}</b><button class="btn btn-sun" id="ntfFix">Rregulloji njoftimet</button><small>Shtyp «Lejo» në çdo pyetje që del.</small></div>` : '') + `<label class="ntfrow"><span><b>Më njofto kur hyn koha e namazit</b><small>${esc(IDX[city || defaultCity()].n)} · Sabahu, Dreka, Ikindia, Akshami, Jacia</small></span><input type="checkbox" id="ntfOn" ${st.on ? 'checked' : ''}><i></i></label>
     <div class="seg ntfseg" ${st.on ? '' : 'hidden'}><button data-vib="0" aria-pressed="${!st.vib}">Pa zë, pa vibrim</button><button data-vib="1" aria-pressed="${st.vib}">Me ezan dhe vibrim</button></div>
     <p class="tknote ntfez" ${st.on && st.vib ? '' : 'hidden'}>Kur hyn koha e namazit thirret ezani. Për ta ndalur: «Ndal ezanin» te njoftimi.</p>
+    <div class="ezprev"><button class="btn btn-sun ezTryBtn" id="ezTry" type="button">${ezOn() ? '⏹ Ndal ezanin' : '▶ Dëgjo ezanin'}</button></div>
     <div class="ntfmore" ${st.on ? '' : 'hidden'}>${NX.map(([k, b, sm]) => `<label class="ntfrow ntfsm"><span><b>${b}</b><small>${sm}</small></span><input type="checkbox" data-nx="${k}" ${st[k] !== false ? 'checked' : ''}><i></i></label>`).join('')}</div>`;
   box.querySelectorAll('[data-nx]').forEach(c => c.onchange = () => { const s2 = ntf(); s2[c.dataset.nx] = c.checked; store.set('ntf', s2); scheduleNotifs(); });
+  box.querySelector('#ezTry').onclick = window.HX.ezToggle;
   const fx = box.querySelector('#ntfFix'); if (fx) fx.onclick = () => { try { window.webkit.messageHandlers.hx.postMessage({ t: 'ntfFix' }); } catch (e) {} };
   box.querySelector('#ntfOn').onchange = e => { const s2 = ntf(); s2.on = e.target.checked; store.set('ntf', s2); ntfUI(); scheduleNotifs(); window.HX.toast(s2.on ? 'Njoftimet u ndezën' : 'Njoftimet u fikën'); };
   box.querySelectorAll('[data-vib]').forEach(b => b.onclick = () => { const s2 = ntf(); s2.vib = b.dataset.vib === '1'; store.set('ntf', s2); ntfUI(); scheduleNotifs(); });
@@ -257,9 +259,23 @@ function ezBar(txt) {
   b.innerHTML = `<div class="upd-t"><b>${esc(txt)}</b><span>${mk ? 'Езанот повикува' : 'Ezani po thërret'}</span></div><div class="upd-b"><button type="button" class="upd-go">⏹ ${mk ? 'Запри го езанот' : 'Ndal ezanin'}</button></div>`;
   b.querySelector('button').onclick = ezStop;
 }
-function ezStop() { if (ezA) { ezA.pause(); try { ezA.currentTime = 0; } catch (e) {} } ezBar(''); if (built) ntfUI(); }
+function ezStop() { ezWant = false; if (ezA) { ezA.pause(); try { ezA.currentTime = 0; } catch (e) {} } ezBar(''); ezSync(); }
+// the Android app does not carry audio/ (kept small; the phone has its own copy for the notification):
+// if the app cannot give the file, it comes from the site (the apps allow sound without a second tap)
+const EZ_WEB = 'https://hoxhallaret.github.io/audio/ezan.mp3';
+let ezWant = false;
+function ezMake() {
+  if (ezA) return;
+  ezA = new Audio('audio/ezan.mp3'); ezA.preload = 'auto';
+  ezA.onended = () => { ezWant = false; ezBar(''); ezSync(); };
+  ezA.onerror = () => { if (!window.HX_APP || ezA.src === EZ_WEB) return; ezA.src = EZ_WEB; if (ezWant) { const p = ezA.play(); if (p && p.catch) p.catch(() => {}); } };
+}
+// every "Dëgjo ezanin" button (Namazi page, Cilësimet) shows the same state
+function ezSync() { const mk = window.HX.lang === 'mk', t = ezOn() ? (mk ? '⏹ Запри го езанот' : '⏹ Ndal ezanin') : (mk ? '▶ Слушни го езанот' : '▶ Dëgjo ezanin'); document.querySelectorAll('.ezTryBtn').forEach(b => { b.textContent = t; }); }
+window.HX.ezSync = ezSync;
+window.HX.ezToggle = () => { if (ezOn()) ezStop(); else ezPlay('', ''); ezSync(); };
 function ezPlay(name, time) {
-  if (!ezA) { ezA = new Audio('audio/ezan.mp3'); ezA.preload = 'auto'; ezA.onended = () => { ezBar(''); if (built) ntfUI(); }; }
+  ezMake(); ezWant = true;
   try { ezA.currentTime = 0; } catch (e) {}
   ezA.muted = false;
   const pr = ezA.play(); if (pr && pr.catch) pr.catch(() => {});
@@ -267,7 +283,7 @@ function ezPlay(name, time) {
 }
 // Safari/Chrome play sound only after a tap: the tap on the switch prepares the player for later
 function ezUnlock() {
-  if (!ezA) { ezA = new Audio('audio/ezan.mp3'); ezA.preload = 'auto'; ezA.onended = () => { ezBar(''); if (built) ntfUI(); }; }
+  ezMake();
   ezA.muted = true; const pr = ezA.play(); if (pr && pr.then) pr.then(() => { ezA.pause(); ezA.muted = false; ezA.currentTime = 0; }).catch(() => { ezA.muted = false; });
 }
 async function ezCheck() {
