@@ -953,3 +953,7 @@ html.onb-on,html.onb-on body{overflow:hidden}
 .tp-tr .tn:first-child{margin-left:0}
 .mfeed.no-ar .tp-ar{display:none}
 .mfeed.no-ar .tp-tr{border-top:0;padding-top:0}
+
+/* user 9 Dec 2026: the ezan on the website (Namazi → notifications box) */
+.ezprev{display:flex;justify-content:center;margin-top:12px}
+.ntfez{margin-top:10px}
