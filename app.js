@@ -456,7 +456,7 @@ const F_ = id => (window.MB_FULL || {})[id];
 // text of one dua: surahs (Ihlas, Felek, Nas) each as its own block with the name in extra bold and space after it
 window.HX.duaBody = (p, TSf, sqClean) => {
   const F = F_(p.id);
-  if (F && F.parts) return `<p class="sq">${TSf(sqClean(p.sq.split('\n\n')[0]))}</p>` + F.parts.map(s => `<div class="sura-b"><h4 class="sura-h">${esc(s.n)}</h4>
+  if (F && F.parts) return (p.sq ? `<p class="sq">${TSf(sqClean(p.sq.split('\n\n')[0]))}</p>` : '') + F.parts.map(s => `<div class="sura-b"><h4 class="sura-h">${esc(s.n)}</h4>
       <p class="ar" lang="ar" dir="rtl">${esc(s.ar)}</p><p class="tr">${esc(s.tr)}</p><p class="sq">${esc(s.sq)}</p></div>`).join('');
   return `<p class="ar" lang="ar" dir="rtl">${esc(p.ar)}</p><p class="tr">${esc(p.tr)}</p><p class="sq">${TSf(sqClean(p.sq))}</p>`;
 };
@@ -468,9 +468,10 @@ function dBody(d) {
       + (d.parts || []).map(x => `<div class="sura-b"><h4 class="sura-h">${esc(x.n)}</h4><p class="ar" lang="ar" dir="rtl">${esc(x.ar)}</p><p class="sq">${esc(x.sq)}</p></div>`).join('')
       + `${d.note ? `<p class="dz-note">${B(d.note)}</p>` : ''}`; }
   if (d.ref) return `${d.ar ? `<p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p>` : ''}<p class="tr">${esc(d.tr)}</p>${d.sq ? `<p class="sq">${TS(d.sq)}</p>` : ''}${d.note ? `<p class="dz-note">${TS(d.note)}</p>` : ''}`;
+  // user 11 Dec: Ihlas, Felek, Nas (Dhikri, page 2): no explaining text above the surahs ("s'ka nevojë"), only the three surahs
+  if (F_(d.id) && F_(d.id).parts) return window.HX.duaBody(Object.assign({}, d, { sq: '' }), TS, x => x);
   const S = (window.DH_SIMPLE || {})[d.id], simple = S && (dMode === 'e' && S.e ? S.e : S.m);
   if (!simple) return window.HX.duaBody(d, TS, dClean);
-  if (F_(d.id) && F_(d.id).parts) return window.HX.duaBody(Object.assign({}, d, { sq: simple }), TS, x => x);
   return `<p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p><p class="tr">${esc(d.tr)}</p><p class="sq sq-simple">${TS(simple)}</p>
     <details class="sq-full"><summary>Përkthimi i plotë</summary><p class="sq">${TS(dClean(d.sq))}</p></details>`;
 }
