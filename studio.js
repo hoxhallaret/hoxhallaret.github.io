@@ -219,7 +219,7 @@ const QSTY = [
 ];
 
 async function ensureFonts(it) {
-  const jobs = [document.fonts.load(`800 40px Poppins`), document.fonts.load(`300 40px Poppins`), document.fonts.load(`italic 300 40px Poppins`), document.fonts.load(`700 40px Hand`), document.fonts.load(`40px AmiriW`)];
+  const jobs = [document.fonts.load(`800 40px Poppins`, 'ﷺ'), document.fonts.load(`300 40px Poppins`, 'ﷺ'), document.fonts.load(`800 40px Poppins`), document.fonts.load(`300 40px Poppins`), document.fonts.load(`italic 300 40px Poppins`), document.fonts.load(`700 40px Hand`), document.fonts.load(`40px AmiriW`)];
   if (it && it.k === 'a') [...new Set(it.q.flat().map(w => w[1]))].forEach(p => { window.HX.qcfFace(p); jobs.push(document.fonts.load(`40px qcf${p}`)); });
   if (!logo.complete) jobs.push(new Promise(r => { logo.onload = logo.onerror = r; }));
   if (mode === 'q' && hox) jobs.push(hoxImg(hox).ready);

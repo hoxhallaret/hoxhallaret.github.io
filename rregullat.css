@@ -254,6 +254,17 @@
 /* font (1 Dec 2026, user: "Poppins Light me Extra Bold") */
 @font-face{font-family:Poppins;src:url(fonts/poppins-light.woff2) format("woff2");font-weight:100 500;font-display:swap}
 @font-face{font-family:Poppins;src:url(fonts/poppins-bold.woff2) format("woff2");font-weight:600 900;font-display:swap}
+/* 11 Dec 2026: the sign ﷺ always from our own font (Amiri: "صلى الله عليه وسلم"). iPhone's own font drew it as
+   "صلى الله عليه وآله وسلم" (with "وآله"), which is not our form. Only this one character (unicode-range), 1.6 KB. */
+@font-face{font-family:Poppins;src:url(fonts/saw.woff2) format("woff2");font-weight:100 500;unicode-range:U+FDFA;font-display:block}
+@font-face{font-family:Poppins;src:url(fonts/saw.woff2) format("woff2");font-weight:600 900;unicode-range:U+FDFA;font-display:block}
+@font-face{font-family:PoppinsReg;src:url(fonts/saw.woff2) format("woff2");font-weight:400;unicode-range:U+FDFA;font-display:block}
+@font-face{font-family:Brico;src:url(fonts/saw.woff2) format("woff2");font-weight:300;unicode-range:U+FDFA;font-display:block}
+@font-face{font-family:Brico;src:url(fonts/saw.woff2) format("woff2");font-weight:600;unicode-range:U+FDFA;font-display:block}
+@font-face{font-family:Brico;src:url(fonts/saw.woff2) format("woff2");font-weight:800;unicode-range:U+FDFA;font-display:block}
+@font-face{font-family:Jakarta;src:url(fonts/saw.woff2) format("woff2");font-weight:300 800;unicode-range:U+FDFA;font-display:block}
+@font-face{font-family:Hand;src:url(fonts/saw.woff2) format("woff2");font-weight:700;unicode-range:U+FDFA;font-display:block}
+@font-face{font-family:SAW;src:url(fonts/saw.woff2) format("woff2");unicode-range:U+FDFA;font-display:block}
 :root,:root[data-theme="light"]{--display:Poppins,"Segoe UI",system-ui,sans-serif;--body:Poppins,"Segoe UI",system-ui,sans-serif}
 body{font-family:var(--body);font-weight:300}
 b,strong{font-weight:800}
