@@ -10,6 +10,10 @@ window.HX.lang = LANG;
 window.HX.setLang = l => { store.set('lang', l); location.reload(); };
 
 const D = {
+  // Kreu 12 Dec 2026
+  'Esselamu alejkum.': 'Есселаму алејкум.', 'Lexo': 'Читај', 'çdo ditë': 'секој ден', 'Gjumë': 'Сон', 'Pejgamberi': 'Пратеникот', 'ka thënë': 'рекол',
+  'Hadithi': 'Хадис', 'Ajeti': 'Ајет', 'i ditës': 'на денот', "Kur'ani": 'Куран', 'Njihu me': 'Запознај ги', 'hoxhallarët': 'оџите', 'Hoxhallarët': 'Оџите',
+  'Sipas': 'По', 'temave': 'теми', 'Zgjidh një temë': 'Избери тема', 'Bëje foto me thënie →': 'Направи слика со изрека →',
   // menyja
   'Kalendari islam': 'Исламски календар', 'Kalendari hixhri': 'Хиџретски календар', 'Ramazani': 'Рамазан', 'Ditët që vijnë': 'Наредни важни денови',
   'Kujtesë për dhikër në ora 16:00': 'Потсетник за зикр во 16:00', 'Salavat natën e xhuma': 'Салават ноќта на џума', 'Sureja El-Kehf ditën e xhuma': 'Сурата Ел-Кехф на џума',

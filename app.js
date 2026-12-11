@@ -339,15 +339,20 @@ function home() {
   const nHox = V.groups.filter(g => !['quran', 'dua', 'komplet', 'others'].includes(g.k)).length;
   $('#heroStats').innerHTML = `<span><b>${C.H.length}</b>hadithe</span><span><b id="statDua">${nDua() || '—'}</b>lutje</span><span><b>${V.videos.length}</b>video</span><span><b>${nHox}</b>hoxhallarë</span>`;
   const d = dayNo(), hi = d % C.H.length, ai = (d * 7 + 3) % C.A.length, h = C.H[hi], a = C.A[ai];
-  $('#tHadith').innerHTML = `<span class="eyebrow">${ICON.book}Hadithi i ditës</span>
-    <div class="lead" style="color:var(--muted);font-weight:600;font-size:14px">I Dërguari i Allahut ﷺ ${esc(h.in)}</div>
-    <p class="big-quote">${h.t}</p>
-    <div class="ref">${h.src.map(s => `<span class="chip">${esc(s)}</span>`).join('')}<span class="chip ok">${ICON.check}${esc(h.gr)}</span></div>
-    <div class="row-actions"><button class="act" data-copy="h${hi}">${ICON.copy}Kopjo</button><button class="act" data-share="h${hi}">${ICON.share}Shpërndaj</button><a class="act" href="#studio" data-poster="h${hi}">${ICON.img}Bëje foto</a></div>`;
-  $('#tAyah').innerHTML = `<span class="eyebrow">${ICON.book}${LANG === 'mk' ? 'Ајет на денот · Сура ' + esc(mkSura(a.n)) : 'Ajeti i ditës · Surja ' + esc(a.s)} ${esc(a.v)}</span>
-    <div class="qcf" style="font-size:clamp(24px,2.6vw,30px)">${qcfHTML(a.q, a.n + ':' + a.v)}</div>${ayahText(a)}
-    <div class="row-actions"><a class="act" href="#studio" data-poster="a${ai}">${ICON.img}Bëje foto</a><a class="act" href="#kuran">Më shumë ajete →</a></div>`;
-  homeDhikrTile(); homeCountTile(); heroFilm(); heroNext();
+  // user 12 Dec 2026: Hadithi = poster banner + white paper note, the whole text in ONE size (key words in the app colour), nothing repeated
+  $('#tHadith').innerHTML = hkBan('Pejgamberi <span class="saw">ﷺ</span>', 'ka thënë', 'Hadithi', 'Hadithi i ditës') + `<div class="hk-note"><div class="note">
+    <div class="nl">I Dërguari i Allahut <span class="saw">ﷺ</span> ${esc(h.in)}</div><div class="nd"></div><p class="nt">${h.t}</p>
+    <div class="ns">${h.src.map(esc).join(' · ')} · ${esc(h.gr)}</div></div></div>
+    <div class="row-actions hk-ra"><button class="act" data-copy="h${hi}">${ICON.copy}Kopjo</button><button class="act" data-share="h${hi}">${ICON.share}Shpërndaj</button><a class="act" href="#studio" data-poster="h${hi}">${ICON.img}Bëje foto</a></div>`;
+  // Kur'ani: banner + ONE row "Ajeti i ditës"; a tap opens the ayah (Arabic + meaning) as a paper note
+  const aRef = (LANG === 'mk' ? 'Сура ' + mkSura(a.n) : 'Surja ' + a.s) + ' ' + a.v;
+  $('#tAyah').innerHTML = hkBan('Ajeti', 'i ditës', "Kur'ani", aRef) + `<details class="hk-ay"><summary><span class="ic">${ICON.book}</span><span class="t"><b>Ajeti</b> i ditës</span><span class="s">${esc(aRef)}</span><span class="go">→</span></summary>
+    <div class="hk-note"><div class="note"><div class="nar qcf">${qcfHTML(a.q, a.n + ':' + a.v)}</div><div class="nd"></div><div class="nt">${ayahText(a)}</div><div class="ns">${esc(aRef)}</div></div></div>
+    <div class="row-actions hk-ra"><a class="act" href="#studio" data-poster="a${ai}">${ICON.img}Bëje foto</a><a class="act" href="#kuran">Më shumë ajete →</a></div></details>`;
+  const bh = $('#v-kreu [data-b="hox"]'), bt = $('#v-kreu [data-b="tp"]');
+  if (bh && !bh.firstChild) bh.innerHTML = hkBan('Njihu me', 'hoxhallarët', 'Hoxhallarët', nHox + (LANG === 'mk' ? ' оџи' : ' hoxhallarë'));
+  if (bt && !bt.firstChild) bt.innerHTML = hkBan('Sipas', 'temave', 'Ligjëratat', 'Zgjidh një temë');
+  homeDhikrTile(); heroFilm(); heroNext();
   $('#homeTopics').innerHTML = V.topics.filter(t => t.c).map(t => `<a class="tp" href="#video-${t.k}">${ticon(t.k)}<b>${esc(t.n)}</b><small>${t.c} video</small></a>`).join('');
   // user 4 Dec (speed): the carousel is far down the Kreu, so it is built only when the finger comes near it (was ~40% of the start-up work)
   const hc = $('#hoxCar');
@@ -380,14 +385,24 @@ function hoxList() {
 }
 const ICON_BED = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>';
 function homeDhikrTile() {
-  // user 5 Dec: two SQUARE buttons (morning / evening) to enter whichever you want; words like "Dhikret e ditës"
+  // user 12 Dec 2026: "Dhikret e ditës" = poster banner + three big cards (morning, evening, before sleep); icon in its own row, never over the name
   const one = m => { const items = dItems(m), st = dState(m), done = items.filter(x => (st[x.id] || 0) >= x.x).length;
-    // user 7 Dec: + "Dhikri para gjumit" (his reference app's chapter), a wide button under the two
-    if (m === 's') return `<button class="hd-b" type="button" data-dm="s">${ICON_BED}<b>Dhikri</b><span>para gjumit</span><small>${done === items.length ? 'u krye sot ✓' : done + ' / ' + items.length}</small></button>`;
-    return `<button class="hd-b${m === mode ? ' now' : ''}" type="button" data-dm="${m}">${m === 'm' ? ICON.sun : ICON.moon}<b>Dhikri</b><span>${m === 'm' ? 'i mëngjesit' : 'i mbrëmjes'}</span><small>${done === items.length ? 'u krye sot ✓' : done + ' / ' + items.length}</small></button>`; };
-  $('#tDhikr').innerHTML = `<span class="eyebrow">${mode === 'm' ? ICON.sun : ICON.moon}Tani</span>
-    <h3 class="hd-t">Dhikret <em>e ditës</em></h3>
-    <div class="hd-two">${one('m')}${one('e')}${one('s')}</div>`;
+    const ic = m === 's' ? ICON_BED : m === 'm' ? ICON.sun : ICON.moon, sub = m === 's' ? 'para gjumit' : m === 'm' ? 'i mëngjesit' : 'i mbrëmjes';
+    return `<button class="hk-c${m === mode ? ' now' : ''}" type="button" data-dm="${m}"><span class="hk-top"><span class="ic">${ic}</span><span class="ar">→</span></span>
+      <span class="tx"><b>Dhikri</b><span class="l">${sub}</span><small>${done === items.length ? 'u krye sot ✓' : done + ' / ' + items.length}</small></span></button>`; };
+  $('#tDhikr').innerHTML = hkBan('Lexo', 'çdo ditë', 'Dhikri', 'Mëngjes · Mbrëmje · Gjumë') + `<div class="hk-dh">${one('m')}${one('e')}${one('s')}</div>`;
+}
+// poster banner (user ref 12 Dec: white paper, dark curved band with a glow + thin arcs in the app colour, big white word with halftone, serif + script above)
+function hkBan(k, em, w, sub) {
+  const g = 'hkg' + w.replace(/[^a-z]/gi, '');
+  return `<div class="bn" role="presentation"><svg class="band" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>
+  <radialGradient id="${g}" cx="50%" cy="22%" r="55%"><stop offset="0" style="stop-color:var(--sun)" stop-opacity=".75"/><stop offset=".45" stop-color="#3a2410" stop-opacity=".5"/><stop offset="1" stop-color="#141110" stop-opacity="0"/></radialGradient>
+  <linearGradient id="${g}b" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1c1815"/><stop offset="1" stop-color="#0d0b0a"/></linearGradient></defs>
+  <path d="M0 26 C30 8 70 4 100 14 L100 80 C70 66 30 66 0 80 Z" fill="url(#${g}b)"/><path d="M0 26 C30 8 70 4 100 14 L100 80 C70 66 30 66 0 80 Z" fill="url(#${g})"/>
+  <path d="M8 21 C35 6 66 3 92 9" fill="none" style="stroke:var(--sun)" stroke-width="1.6" vector-effect="non-scaling-stroke"/><path d="M10 81 C36 70 64 70 90 79" fill="none" style="stroke:var(--sun)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+  <div class="in"><div class="k"><span>${k}</span><em>${em}</em></div><h2 class="w">${w}</h2>
+  <svg class="sw" viewBox="0 0 300 22" aria-hidden="true"><path d="M6 15 C90 6 200 4 294 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M40 19 C120 13 200 12 270 14" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/></svg></div>
+  <div class="s">${esc(sub)}</div></div>`;
 }
 $('#tDhikr').addEventListener('click', e => {
   const b = e.target.closest('[data-dm]'); if (!b) return;
@@ -395,6 +410,7 @@ $('#tDhikr').addEventListener('click', e => {
   setTimeout(() => { dhikr(); $('#dhGo').click(); }, 350);
 });
 function homeCountTile() {
+  if (!$('#tCount')) return;   // user 12 Dec: not on Kreu any more (Numëruesi is in the menu)
   const t = store.get('cnt-' + today(), 0);
   $('#tCount').innerHTML = `<span class="eyebrow">Numëruesi</span>
     <div style="display:flex;align-items:end;gap:14px;flex-wrap:wrap"><span style="font:800 64px/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums">${t}</span><span style="color:var(--muted);font-weight:600;padding-bottom:8px">herë dhikër sot me numëruesin</span></div>
@@ -584,7 +600,7 @@ document.addEventListener('keydown', e => { if (e.code === 'Space' && cur === 'n
 $$('[data-goal]').forEach(b => b.onclick = () => { cGoal = +b.dataset.goal; store.set('cgoal', cGoal); counter(); });
 let cResetArm = 0;
 $('#cReset').onclick = () => { if (Date.now() - cResetArm > 3000) { cResetArm = Date.now(); toast('Prek prapë "Zero sot" për t’i fshirë numrat e sotëm'); return; } cResetArm = 0; store.set(cpKey(), {}); store.set('cnt-' + today(), 0); counter(); homeCountTile(); };
-$('#tCount').addEventListener('click', e => { const b = e.target.closest('[data-ph]'); if (b) { cPh = +b.dataset.ph; store.set('cph', cPh); } });
+$('#tCount') && $('#tCount').addEventListener('click', e => { const b = e.target.closest('[data-ph]'); if (b) { cPh = +b.dataset.ph; store.set('cph', cPh); } });
 
 /* ---------- videos ---------- */
 

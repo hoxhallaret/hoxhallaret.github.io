@@ -736,3 +736,58 @@ html.lite .hw-it{animation:none!important;will-change:auto}
 .dw-t{animation-iteration-count:1!important}
 .leaves .lf{animation-iteration-count:3}
 @media (hover:none){.leaves .l2,.leaves .l3,.leaves .l6{filter:none}}
+
+/* ===== Kreu 12 Dec 2026 (user): old Kreu card kept, only wider; title "Esselamu alejkum."; sections with poster banners ===== */
+#hero .board{width:min(760px,100%);max-width:none}#hero .hero-cta{max-width:none}
+@media (max-width:480px){#hero .wrap{padding-inline:8px}}
+.hero .paper h1.hero-word.hw-long{font-size:clamp(44px,12.5vw,92px);line-height:.98;letter-spacing:-.035em;text-wrap:balance;margin:8px 0 10px}
+#v-kreu>.wrap>.sec.hk{margin:52px 0 0;content-visibility:visible}
+.bn{position:relative;height:clamp(190px,30vw,290px);border-radius:26px;overflow:hidden;margin:0 0 22px;background:#eeebe6;background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1.2px);background-size:4px 4px;box-shadow:0 24px 50px -30px rgba(0,0,0,.9)}
+.bn svg.band{position:absolute;inset:0;width:100%;height:100%}
+.bn .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-top:4%}
+.bn .k{display:flex;align-items:baseline;gap:8px;color:#fff;font:400 clamp(14px,2vw,22px)/1 Georgia,'Times New Roman',serif;letter-spacing:.08em;text-transform:uppercase}
+.bn .k em{font:700 clamp(22px,3.2vw,36px)/1 Hand,cursive;color:var(--sun);letter-spacing:0;text-transform:none;font-style:normal}
+.bn .w{position:relative;margin:2px 0 0;font:900 clamp(52px,10vw,128px)/.95 Poppins,sans-serif;letter-spacing:-.045em;background-image:linear-gradient(90deg,#fff 0%,#fff 46%,rgba(255,255,255,0) 82%),radial-gradient(circle,#fff 1.25px,transparent 1.6px);background-size:100% 100%,5px 5px;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+.bn .sw{width:min(44%,300px);height:22px;margin-top:-4px}
+.bn .s{position:absolute;left:0;right:0;bottom:7%;text-align:center;white-space:nowrap;font:400 clamp(11px,1.4vw,16px)/1 Georgia,serif;letter-spacing:.42em;color:#2a2521;text-transform:uppercase}
+.hk-dh{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.hk-c{all:unset;box-sizing:border-box;cursor:pointer;position:relative;border-radius:22px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;color:#fff;background:#17130f;border:1px solid rgba(255,255,255,.08);text-align:left}
+.hk-c.now{background:linear-gradient(150deg,rgba(var(--sun-rgb),.95),rgba(var(--sun-rgb),.7));border-color:transparent}
+.hk-c .hk-top{display:flex;justify-content:space-between;align-items:center}
+.hk-c .ic{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:var(--sun);color:#fff}.hk-c.now .ic{background:#fff;color:var(--sun)}
+.hk-c .ic svg{width:26px;height:26px}.hk-c .ar{font:600 22px Poppins,sans-serif;opacity:.8}
+.hk-c .tx{display:flex;flex-direction:column}.hk-c b{font:800 26px/1.05 Poppins,sans-serif}.hk-c .l{font:300 20px/1.2 Poppins,sans-serif}.hk-c small{margin-top:8px;font:600 13px Poppins,sans-serif;opacity:.75}
+.hk-ay summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:18px;background:#17130f;border:1px solid rgba(255,255,255,.08);color:#fff}
+.hk-ay summary::-webkit-details-marker{display:none}
+.hk-ay .ic{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--sun);color:#fff}.hk-ay .ic svg{width:22px;height:22px}
+.hk-ay .t{font:300 20px Poppins,sans-serif}.hk-ay .t b{font-weight:800}
+.hk-ay .s{margin-left:auto;font:400 14px Poppins,sans-serif;color:rgba(255,255,255,.6)}.hk-ay .go{font:600 20px Poppins,sans-serif;color:var(--sun);transition:transform .2s}.hk-ay[open] .go{transform:rotate(90deg)}
+.hk-note{max-width:760px;margin:30px auto 0}
+.note{position:relative;margin:18px 4px 4px;padding:40px 34px 28px;text-align:center;color:#16120f;border-radius:4px;background:linear-gradient(180deg,#fbfaf7,#eeebe5);box-shadow:0 22px 34px -18px rgba(0,0,0,.85),0 2px 0 rgba(0,0,0,.05);transform:rotate(-.7deg)}
+.note::before{content:"";position:absolute;top:-9px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),var(--sun) 45%,rgba(0,0,0,.5));box-shadow:0 4px 6px rgba(0,0,0,.45)}
+.note::after{content:"";position:absolute;right:0;bottom:0;width:34px;height:34px;background:linear-gradient(135deg,#d8d3ca 0%,#f6f4ef 48%,transparent 50%);box-shadow:-3px -3px 6px rgba(0,0,0,.08)}
+.note .nar{font-size:clamp(24px,2.6vw,30px);line-height:1.9;color:#16120f;margin:0 0 4px}
+.note .nl{font:400 17px/1.25 Poppins,sans-serif;color:rgba(22,18,15,.65)}
+.note .nt,.note .nt p{font:700 clamp(20px,2.6vw,28px)/1.42 Poppins,sans-serif;letter-spacing:-.01em;color:#16120f;margin:0 0 12px}.note .nt b{font-weight:700;color:var(--sun)}
+.note .nd{width:26px;height:2px;background:#16120f;margin:10px auto 12px;opacity:.7}
+.note .ns{font:600 10.5px Poppins,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:rgba(22,18,15,.55)}
+.hk-ra{display:flex;justify-content:center;gap:10px;margin-top:22px;flex-wrap:wrap}
+.hk-ra .act{all:unset;cursor:pointer;display:flex!important;align-items:center;gap:8px;padding:11px 18px!important;border-radius:99px!important;background:#17130f!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important;font:600 14px Poppins,sans-serif!important;clip-path:none!important;box-shadow:none!important;text-decoration:none!important;transform:none!important}.hk-ra .act::before,.hk-ra .act::after{display:none!important}
+.hk-ra .act svg{width:18px;height:18px;color:var(--sun)}
+.hk .hcar,.hk .hcar *{clip-path:none!important}
+.hk .cf-bg,.hk .cf-echo,.hk .cf-beam,.hk .pc-pn{display:none!important}
+.hk .hcar{border-radius:34px;border:1px solid rgba(255,255,255,.1);background:radial-gradient(70% 45% at 50% 0%,rgba(var(--sun-rgb),.28),transparent 70%),linear-gradient(180deg,#1a1512,#0d0a08)!important;box-shadow:0 40px 80px -40px rgba(0,0,0,.9)}
+.hk .cf .pc-hero{border-radius:21px!important;background:radial-gradient(90% 70% at 50% 25%,#3a2a1e,#15110e 80%)!important}
+.hk .cf-fr{border-radius:26px!important;background:#221c18!important;border:1px solid rgba(255,255,255,.12);padding:5px!important}
+.hk .cf.on .cf-fr{background:var(--sun)!important;border-color:var(--sun);box-shadow:0 0 0 4px rgba(var(--sun-rgb),.2),0 24px 40px -16px rgba(var(--sun-rgb),.45)!important}
+.hk .hcar .torn,.hk .hcar .pc-tag,.hk .hcar .pc-title .t1{background:rgba(12,10,8,.82)!important;color:#fff!important;font-family:Poppins,sans-serif!important;font-weight:700!important;border-radius:10px!important;transform:none!important;rotate:0deg!important;box-shadow:0 6px 14px -6px rgba(0,0,0,.7)!important;border:1px solid rgba(255,255,255,.14)!important;padding:.25em .6em!important;letter-spacing:0!important;text-transform:none!important}
+.hk .cf-btn{all:unset;cursor:pointer;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#17130f!important;border:1px solid rgba(255,255,255,.16)!important;color:#fff!important;font:600 22px Poppins,sans-serif;box-shadow:none!important}
+.hk .cf-btn::before,.hk .cf-btn::after{display:none!important}
+.hk .hox .hx{border-radius:20px!important;background:#17130f!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:none!important}
+.hk .ticon{background:var(--sun)!important;box-shadow:none!important}.hk .ticon svg{stroke:#fff!important}
+.hk .tp b{overflow-wrap:normal;word-break:normal;hyphens:none;font-size:clamp(15px,4vw,19px)}
+.hk-more{text-align:center;margin-top:16px}.hk-more a{font:600 15px Poppins,sans-serif;color:var(--sun);text-decoration:none}
+@media (max-width:700px){.hk-dh{grid-template-columns:1fr;gap:10px}.hk-c{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:16px}
+ .hk-c .hk-top{display:contents}.hk-c .ic{flex:none}.hk-c .tx{order:1}.hk-c .ar{order:2;margin-left:auto}.hk-c b{font-size:22px}.hk-c .l{font-size:17px}.hk-c small{margin-top:4px}
+ .hk-ay .s{display:none}.bn{border-radius:22px}.bn .s{letter-spacing:.26em;font-size:11px}#v-kreu>.wrap>.sec.hk{margin-top:40px}
+ .note{padding:30px 22px 20px}.note .nl{font-size:14px}.note .nt,.note .nt p{font-size:18.5px}}
