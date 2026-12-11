@@ -145,7 +145,7 @@ function rcPaint() {
   let s = Math.max(0, Math.floor((rT.at - Date.now()) / 1000));
   const D = Math.floor(s / 86400); s %= 86400; const v = { D, H: p2(Math.floor(s / 3600)), M: p2(Math.floor(s % 3600 / 60)), S: p2(s % 60) };
   document.querySelectorAll('[data-rc]').forEach(e => {
-    if (e.offsetParent === null) return;                        // hidden page: nothing to do
+    if (!e.closest('.view.on')) return;                        // hidden page: nothing to do (no offsetParent: that forced a full layout every second)
     if (e.dataset.rc === 'box') e.querySelectorAll('[data-u]').forEach(b => { const x = String(v[b.dataset.u]); if (b.textContent !== x) b.textContent = x; });
     else e.textContent = `${D} ditë ${v.H}:${v.M}:${v.S}`;
   });

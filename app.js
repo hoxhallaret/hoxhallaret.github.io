@@ -236,7 +236,7 @@ function listView({ items, card, listEl, filterEl, searchEl, key }) {
     const nq = norm(q.trim());
     // user 2 Dec (stutter): draw 16 cards first, the next 16 when the reader gets near the end, not all 202 at once
     const all = []; items.forEach((x, i) => { if ((!tp || x.tp === tp) && (!nq || nq.split(/\s+/).every(w => idx[i].includes(w)))) all.push(i); });
-    let shown = 0; const more = () => { const part = all.slice(shown, shown + 16).map(i => card(items[i], i)).join(''); shown += 16;
+    let shown = 0; const more = () => { const n = shown ? 16 : 8; const part = all.slice(shown, shown + n).map(i => card(items[i], i)).join(''); shown += n;
       const sen = listEl.querySelector('.lv-more'); if (sen) sen.remove(); listEl.insertAdjacentHTML('beforeend', part + (shown < all.length ? '<i class="lv-more"></i>' : ''));
       const ns = listEl.querySelector('.lv-more'); if (ns && window.IntersectionObserver) { const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); more(); } }, { rootMargin: '900px' }); io.observe(ns); } };
     listEl.innerHTML = all.length ? '' : '<p class="empty">Nuk u gjet asgjë. Provo një fjalë tjetër.</p>'; if (all.length) more();
@@ -295,7 +295,8 @@ function heroFilm() {
   const wall = $('#heroWall');
   wall.innerHTML = '<div class="hw-row"><div class="hw-track hw-ph"><span class="hf"></span></div></div>'.repeat(5) + '<div class="hw-row hw-snake"></div>';
   heroFilm.d = { all, frame }; heroFilm.w = 0;
-  snakeBuild();
+  // 11 Dec ("bllokon"): built after Kreu is on screen, not in the same task
+  setTimeout(() => (window.requestIdleCallback || setTimeout)(snakeBuild, { timeout: 900 }), 60);
 }
 function snakeBuild() {
   const wall = $('#heroWall'), D = heroFilm.d; if (!wall || !D) return;
@@ -803,23 +804,36 @@ function hoxCarousel() {
 /* user 1 Dec: a name tag must NEVER cover a hoxha's head or face. Measured in the real layout (offsets ignore the strip's
    rotation/animation): head box from data/facetop.js (h = top of kufi/hair, t..b face, x0..x1 face columns).
    No title on the card -> tag goes to the bottom; with a title -> the photo is made a little smaller until it is clear. */
+// 11 Dec ("bllokon"): photos that finish loading are checked together in one frame (each one alone forced a full layout)
+const ftQ = new Set();
+function ftLater(el) { ftQ.add(el); clearTimeout(ftLater.r); ftLater.r = setTimeout(() => requestAnimationFrame(() => { const a = [...ftQ]; ftQ.clear(); a.forEach(x => x.isConnected && fixTags(x)); }), 180); }
 function fixTags(root) {
-  const FT = window.FACETOP || {};
+  // 11 Dec: all cards are measured together (read all, then write all), so the page is laid out a few times, not once per card
+  const FT = window.FACETOP || {}, L = [];
   (root || document).querySelectorAll('.pc-hero[data-k]').forEach(h => {
     const k = h.dataset.k, F = FT[k] || FT['hox:' + k], img = h.querySelector('img'), tag = h.querySelector('.pc-tag');
     if (!F || !img || !tag) return;
-    if (!img.complete || !img.naturalWidth) { img.addEventListener('load', () => fixTags(h.parentNode), { once: true }); return; }
-    const hit = () => { const iw = img.offsetWidth, ih = img.offsetHeight, il = img.offsetLeft, it = img.offsetTop;
-      if (!iw || !ih) return false;
-      const hl = il + F.x0 * iw - 8, hr = il + F.x1 * iw + 8, ht = it + (F.h || F.t) * ih, hb = it + (F.b || F.t + .3) * ih;
-      const tl = tag.offsetLeft, tr = tl + tag.offsetWidth, tt = tag.offsetTop, tb = tt + tag.offsetHeight;
-      return tb > ht + 2 && tt < hb && tr > hl && tl < hr; };
-    if (!hit()) return;
-    const card = h.closest('.hf, .cf, .fr');
-    if (!h.querySelector('.pc-title') && card) { card.classList.add('tagdown'); if (!hit()) return; card.classList.toggle('tagdown', false); }
-    let pct = 100 * img.offsetHeight / h.offsetHeight;
-    while (hit() && pct > 52) { pct -= 4; img.style.height = pct.toFixed(1) + '%'; }
+    if (!img.complete || !img.naturalWidth) { img.addEventListener('load', () => ftLater(h.parentNode), { once: true }); return; }
+    L.push({ h, F, img, tag, card: h.closest('.hf, .cf, .fr') });
   });
+  const hit = ({ img, tag, F }) => { const iw = img.offsetWidth, ih = img.offsetHeight, il = img.offsetLeft, it = img.offsetTop;
+    if (!iw || !ih) return false;
+    const hl = il + F.x0 * iw - 8, hr = il + F.x1 * iw + 8, ht = it + (F.h || F.t) * ih, hb = it + (F.b || F.t + .3) * ih;
+    const tl = tag.offsetLeft, tr = tl + tag.offsetWidth, tt = tag.offsetTop, tb = tt + tag.offsetHeight;
+    return tb > ht + 2 && tt < hb && tr > hl && tl < hr; };
+  let A = L.filter(hit); if (!A.length) return;
+  // no title on the card -> try the tag at the bottom first
+  const D = new Set(A.filter(o => !o.h.querySelector('.pc-title') && o.card));
+  D.forEach(o => o.card.classList.add('tagdown'));
+  A = A.filter(o => !D.has(o) || hit(o));
+  A.forEach(o => { if (D.has(o)) o.card.classList.remove('tagdown'); });
+  // still covering the head -> the photo gets a little smaller until it is clear
+  A.forEach(o => { o.pct = 100 * o.img.offsetHeight / o.h.offsetHeight; });
+  A = A.filter(o => o.pct > 52 && hit(o));
+  while (A.length) {
+    A.forEach(o => { o.pct -= 4; o.img.style.height = o.pct.toFixed(1) + '%'; });
+    A = A.filter(o => o.pct > 52 && hit(o));
+  }
 }
 window.HX.fixTags = fixTags;
 let ftW = innerWidth; addEventListener('resize', () => { if (innerWidth === ftW) return; ftW = innerWidth; clearTimeout(fixTags.t); fixTags.t = setTimeout(() => fixTags(), 300); });

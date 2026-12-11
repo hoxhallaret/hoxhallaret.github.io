@@ -526,7 +526,7 @@ html,body{touch-action:pan-x pan-y}
    - kokrrizimi (grain) në telefona pa "mix-blend-mode" (ai e përzinte gjithë ekranin në çdo kuadër gjatë rrëshqitjes)
    - shkëlqimi i titullit të dhikrit lëviz 2 herë dhe ndalet; drita e karuselit ndalet kur s'shihet */
 @media (hover:none),(pointer:coarse){body::after{mix-blend-mode:normal;opacity:.035}}
-.dw-t{animation-iteration-count:2!important}
+.dw-t{animation-iteration-count:1!important}
 #hoxCar.offscreen .cf-beam,#hoxCar.offscreen .cf-beam::after{animation-play-state:paused}
 /* user 5 Dec: quick duas on the Dhikri wall + last readings (Lutjet, Kur'an) */
 #v-dhikri .dwall{align-content:center;row-gap:0}
@@ -716,3 +716,12 @@ html.lite .hw-it{animation:none!important;will-change:auto}
 
 /* user 8 Dec: Macedonian duas (his book): the book's short lead-in before a dua ("Потоа ќе кажеме:") */
 .mbp .mk-pre{font-weight:500;font-size:14.5px;color:#6b5a48;margin:6px 0 2px}
+
+/* 11 Dec 2026 (user: "bëje aplikacionin shumë më të lehtë, bllokon"): cards far off screen are not laid out or painted */
+#hl>.card,#al>.card,#duList>*,#vl>*{content-visibility:auto;contain-intrinsic-size:auto 420px}
+#vl>*{contain-intrinsic-size:auto 260px}
+#v-kreu>.wrap>.sec{content-visibility:auto;contain-intrinsic-size:auto 640px}
+/* text shine and falling leaves run a few times, then rest (they repainted every frame forever) */
+.dw-t{animation-iteration-count:1!important}
+.leaves .lf{animation-iteration-count:3}
+@media (hover:none){.leaves .l2,.leaves .l3,.leaves .l6{filter:none}}
