@@ -118,19 +118,27 @@ async function open() {
   built = true;
 }
 window.HX.kalendariOpen = open;
-// one card on Kreu: today's hijri date + days until Ramadan
+// one card on Kreu (user 12 Dec 2026: "mgjit sa ka deri në Ramazan + kalendarin islam vendose mirë"):
+// today's hijri date + live countdown to Ramadan (days/hours/min/sec) + link to the full calendar
 function kreuCard() {
   const el = document.getElementById('tKl'); if (!el) return;
   const now = day0(new Date()), h = hOf(now); if (!h) return;
-  const ry = h.m > 9 ? h.y + 1 : h.y, rs = startOf(ry, 9), re = startOf(ry, 10), l = rs ? dd(now, rs) : null;
-  const ram = rs && now >= rs && now < re ? `Dita ${dd(rs, now) + 1} e Ramazanit` : l != null ? `Ramazani fillon ${DAYS[rs.getDay()]}, ${gs(rs, 1)}<br>pas <span data-rc="t">${l} ditë</span>` : '';
-  el.innerHTML = `<span class="kl-eic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M14.6 13.2a2.6 2.6 0 1 0 1.2 4.2 3 3 0 0 1-1.2-4.2z"/></svg></span>
-    <span class="kl-et"><small>Kalendari islam</small><b>${h.day} ${esc(MON[h.m - 1][0])} ${h.y}</b><span class="kl-er">${ram}</span></span><span class="mcta-go" aria-hidden="true">→</span>`;
+  const ry = h.m > 9 ? h.y + 1 : h.y, rs = startOf(ry, 9), re = startOf(ry, 10);
+  const inR = rs && re && now >= rs && now < re;
+  const box = inR ? `<b class="kk-in">Dita ${dd(rs, now) + 1} e Ramazanit</b>`
+    : `<div class="kk-rc" data-rc="box">${[['D', 'ditë'], ['H', 'orë'], ['M', 'min'], ['S', 'sek']].map(([u, l]) => `<span><b data-u="${u}">--</b><small>${l}</small></span>`).join('')}</div>`;
+  const when = rs && !inR ? `Agjërimi i parë: ${DAYS[rs.getDay()]}, ${gs(rs, 1)} · In&nbsp;sha'&nbsp;Allah` : '';
+  el.innerHTML = `<div class="kk">
+    <div class="kk-top"><span class="kk-d"><small>Sot sipas hixhretit</small><b>${h.day} ${esc(MON[h.m - 1][0])} ${h.y}</b></span><span class="kk-ar" lang="ar" dir="rtl">${MON[h.m - 1][1]}</span></div>
+    <div class="kk-mid"><div class="kk-h"><span>${inR ? 'Ramazani' : 'Deri në'}</span><em>${inR ? 'Mubarek' : 'Ramazan'}</em></div>${box}${when ? `<p class="kk-w">${when}</p>` : ''}</div>
+    <a class="kk-go" href="#kalendari"><span class="kl-eic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M14.6 13.2a2.6 2.6 0 1 0 1.2 4.2 3 3 0 0 1-1.2-4.2z"/></svg></span><span class="kk-gt"><b>Kalendari islam</b><small>12 muajt · ditët e rëndësishme</small></span><span class="kk-arr" aria-hidden="true">→</span></a>
+  </div>`;
+  rcPaint();
 }
 kreuCard();
 /* user 5 Dec: count down to Ramadan with days, hours, minutes and seconds. Ramadan starts (its first night)
    with the Akshami of the evening before the first fast, in the user's city (takvim). */
-let rT = null;
+var rT = null;
 async function rcTarget() {
   const now = day0(new Date()), h = hOf(now); if (!h) return null;
   const ry = h.m > 9 ? h.y + 1 : h.y, rs = startOf(ry, 9); if (!rs) return null;
