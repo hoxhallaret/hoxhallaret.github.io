@@ -344,11 +344,11 @@ function home() {
     <div class="nl">I Dërguari i Allahut <span class="saw">ﷺ</span> ${esc(h.in)}</div><div class="nd"></div><p class="nt">${h.t}</p>
     <div class="ns">${h.src.map(esc).join(' · ')} · ${esc(h.gr)}</div></div></div>
     <div class="row-actions hk-ra"><button class="act" data-copy="h${hi}">${ICON.copy}Kopjo</button><button class="act" data-share="h${hi}">${ICON.share}Shpërndaj</button><a class="act" href="#studio" data-poster="h${hi}">${ICON.img}Bëje foto</a></div>`;
-  // Kur'ani: banner + ONE row "Ajeti i ditës"; a tap opens the ayah (Arabic + meaning) as a paper note
+  // Kur'ani: banner + ONE row "Ajeti i ditës" + the ayah (Arabic + meaning) as a paper note, OPEN at once (user 12 Dec: no tap needed)
   const aRef = (LANG === 'mk' ? 'Сура ' + mkSura(a.n) : 'Surja ' + a.s) + ' ' + a.v;
-  $('#tAyah').innerHTML = hkBan('Ajeti', 'i ditës', "Kur'ani", aRef) + `<details class="hk-ay"><summary><span class="ic">${ICON.book}</span><span class="t"><b>Ajeti</b> i ditës</span><span class="s">${esc(aRef)}</span><span class="go">→</span></summary>
+  $('#tAyah').innerHTML = hkBan('Ajeti', 'i ditës', "Kur'ani", aRef) + `<div class="hk-ay"><a class="hk-ayh" href="#kuran"><span class="ic">${ICON.book}</span><span class="t"><b>Ajeti</b> i ditës</span><span class="s">${esc(aRef)}</span><span class="go">→</span></a>
     <div class="hk-note"><div class="note"><div class="nar qcf">${qcfHTML(a.q, a.n + ':' + a.v)}</div><div class="nd"></div><div class="nt">${ayahText(a)}</div><div class="ns">${esc(aRef)}</div></div></div>
-    <div class="row-actions hk-ra"><a class="act" href="#studio" data-poster="a${ai}">${ICON.img}Bëje foto</a><a class="act" href="#kuran">Më shumë ajete →</a></div></details>`;
+    <div class="row-actions hk-ra"><a class="act" href="#studio" data-poster="a${ai}">${ICON.img}Bëje foto</a><a class="act" href="#kuran">Më shumë ajete →</a></div></div>`;
   const bh = $('#v-kreu [data-b="hox"]'), bt = $('#v-kreu [data-b="tp"]');
   if (bh && !bh.firstChild) bh.innerHTML = hkBan('Njihu me', 'hoxhallarët', 'Hoxhallarët', nHox + (LANG === 'mk' ? ' оџи' : ' hoxhallarë'));
   if (bt && !bt.firstChild) bt.innerHTML = hkBan('Sipas', 'temave', 'Ligjëratat', 'Zgjidh një temë');
@@ -393,8 +393,8 @@ function homeDhikrTile() {
   $('#tDhikr').innerHTML = hkBan('Lexo', 'çdo ditë', 'Dhikri', 'Mëngjes · Mbrëmje · Gjumë') + `<div class="hk-dh">${one('m')}${one('e')}${one('s')}</div>`;
 }
 // poster banner (user ref 12 Dec: white paper, dark curved band with a glow + thin arcs in the app colour, big white word with halftone, serif + script above)
-function hkBan(k, em, w, sub) {
-  const g = 'hkg' + w.replace(/[^a-z]/gi, '');
+function hkBan(k, em, w, sub, idx) {
+  const g = 'hkg' + w.replace(/[^a-z]/gi, '') + (idx || '');
   return `<div class="bn" role="presentation"><svg class="band" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>
   <radialGradient id="${g}" cx="50%" cy="22%" r="55%"><stop offset="0" style="stop-color:var(--sun)" stop-opacity=".75"/><stop offset=".45" stop-color="#3a2410" stop-opacity=".5"/><stop offset="1" stop-color="#141110" stop-opacity="0"/></radialGradient>
   <linearGradient id="${g}b" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1c1815"/><stop offset="1" stop-color="#0d0b0a"/></linearGradient></defs>
@@ -497,6 +497,10 @@ function dhikr() {
   $('#dhTitle').textContent = W; $('#dhEcho').textContent = W; $('#v-dhikri .dw-k').textContent = dMode === 's' ? 'Dhikri para' : 'Dhikri i';
   $('#v-dhikri .dw-s').textContent = dMode === 's' ? 'Mburoja jote çdo natë, me latinisht dhe shqip.' : 'Mburoja jote çdo ditë, me arabisht, latinisht dhe shqip.';
   $('#v-dhikri').classList.toggle('eve', dMode !== 'm');
+  // user 12 Dec 2026: the Dhikri page top = the same poster banner as on Kreu (blue glow at evening / before sleep)
+  const pp = $('#v-dhikri .dw-paper'); let bnx = pp.querySelector('.dw-bn');
+  if (!bnx) { bnx = document.createElement('div'); bnx.className = 'dw-bn'; pp.insertBefore(bnx, pp.querySelector('.seg')); }
+  bnx.innerHTML = hkBan('Mburoja', 'jote', 'Dhikri', dMode === 'm' ? 'i mëngjesit' : dMode === 's' ? 'para gjumit' : 'i mbrëmjes', 'dw');
   const items = dItems(dMode), st = dState(dMode);
   $('#dl').innerHTML = `<div class="dkp-dots">${items.map((x, k) => `<i data-dj="${k}" class="${(st[x.id] || 0) >= x.x ? 'ok' : ''}"></i>`).join('')}</div>` +
     items.map((_, i) => { const d = dGet(i), n = st[d.id] || 0, left = Math.max(0, d.x - n), done = left === 0;

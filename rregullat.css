@@ -740,7 +740,7 @@ html.lite .hw-it{animation:none!important;will-change:auto}
 /* ===== Kreu 12 Dec 2026 (user): old Kreu card kept, only wider; title "Esselamu alejkum."; sections with poster banners ===== */
 #hero .board{width:min(760px,100%);max-width:none}#hero .hero-cta{max-width:none}
 @media (max-width:480px){#hero .wrap{padding-inline:8px}}
-.hero .paper h1.hero-word.hw-long{font-size:clamp(44px,12.5vw,92px);line-height:.98;letter-spacing:-.035em;text-wrap:balance;margin:8px 0 10px}
+.hero .paper h1.hero-word.hw-long{font-size:clamp(44px,12.5vw,92px);line-height:1.04;letter-spacing:-.03em;text-wrap:balance;margin:6px 0 4px;padding:.04em .08em .16em;overflow:visible}
 #v-kreu>.wrap>.sec.hk{margin:52px 0 0;content-visibility:visible}
 .bn{position:relative;height:clamp(190px,30vw,290px);border-radius:26px;overflow:hidden;margin:0 0 22px;background:#eeebe6;background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1.2px);background-size:4px 4px;box-shadow:0 24px 50px -30px rgba(0,0,0,.9)}
 .bn svg.band{position:absolute;inset:0;width:100%;height:100%}
@@ -757,11 +757,10 @@ html.lite .hw-it{animation:none!important;will-change:auto}
 .hk-c .ic{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:var(--sun);color:#fff}.hk-c.now .ic{background:#fff;color:var(--sun)}
 .hk-c .ic svg{width:26px;height:26px}.hk-c .ar{font:600 22px Poppins,sans-serif;opacity:.8}
 .hk-c .tx{display:flex;flex-direction:column}.hk-c b{font:800 26px/1.05 Poppins,sans-serif}.hk-c .l{font:300 20px/1.2 Poppins,sans-serif}.hk-c small{margin-top:8px;font:600 13px Poppins,sans-serif;opacity:.75}
-.hk-ay summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:18px;background:#17130f;border:1px solid rgba(255,255,255,.08);color:#fff}
-.hk-ay summary::-webkit-details-marker{display:none}
+.hk-ay .hk-ayh{text-decoration:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:18px;background:#17130f;border:1px solid rgba(255,255,255,.08);color:#fff}
 .hk-ay .ic{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--sun);color:#fff}.hk-ay .ic svg{width:22px;height:22px}
 .hk-ay .t{font:300 20px Poppins,sans-serif}.hk-ay .t b{font-weight:800}
-.hk-ay .s{margin-left:auto;font:400 14px Poppins,sans-serif;color:rgba(255,255,255,.6)}.hk-ay .go{font:600 20px Poppins,sans-serif;color:var(--sun);transition:transform .2s}.hk-ay[open] .go{transform:rotate(90deg)}
+.hk-ay .s{margin-left:auto;font:400 14px Poppins,sans-serif;color:rgba(255,255,255,.6)}.hk-ay .go{font:600 20px Poppins,sans-serif;color:var(--sun);transition:transform .2s}
 .hk-note{max-width:760px;margin:30px auto 0}
 .note{position:relative;margin:18px 4px 4px;padding:40px 34px 28px;text-align:center;color:#16120f;border-radius:4px;background:linear-gradient(180deg,#fbfaf7,#eeebe5);box-shadow:0 22px 34px -18px rgba(0,0,0,.85),0 2px 0 rgba(0,0,0,.05);transform:rotate(-.7deg)}
 .note::before{content:"";position:absolute;top:-9px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),var(--sun) 45%,rgba(0,0,0,.5));box-shadow:0 4px 6px rgba(0,0,0,.45)}
@@ -791,3 +790,35 @@ html.lite .hw-it{animation:none!important;will-change:auto}
  .hk-c .hk-top{display:contents}.hk-c .ic{flex:none}.hk-c .tx{order:1}.hk-c .ar{order:2;margin-left:auto}.hk-c b{font-size:22px}.hk-c .l{font-size:17px}.hk-c small{margin-top:4px}
  .hk-ay .s{display:none}.bn{border-radius:22px}.bn .s{letter-spacing:.26em;font-size:11px}#v-kreu>.wrap>.sec.hk{margin-top:40px}
  .note{padding:30px 22px 20px}.note .nl{font-size:14px}.note .nt,.note .nt p{font-size:18.5px}}
+
+/* ===== Dhikri page 12 Dec 2026 (user): top like the Kreu poster; quick buttons spread out in order; page number + times in one tidy row ===== */
+#v-dhikri .dw-paper{width:min(760px,92vw)!important;background:none!important;box-shadow:none!important;padding:0!important;transform:none!important;rotate:0deg!important;clip-path:none!important;translate:none!important}
+#v-dhikri .dw-paper::before,#v-dhikri .dw-paper::after,#v-dhikri .dw-pin,#v-dhikri .dw-k,#v-dhikri .dw-t,#v-dhikri .dw-s,#v-dhikri .dw-line,#v-dhikri .dw-echo{display:none!important}
+#v-dhikri .dw-bn .bn{margin:0 0 18px}
+#v-dhikri.eve .dw-bn{--sun:#7d95ff;--sun-rgb:125,149,255}
+#v-dhikri .seg{display:flex!important;justify-content:center;flex-wrap:wrap;gap:10px!important;margin:0!important;padding:0!important}
+#v-dhikri .seg button{all:unset;cursor:pointer;display:flex!important;align-items:center;gap:8px;padding:12px 20px!important;border-radius:99px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;font:600 15px Poppins,sans-serif!important;clip-path:none!important;box-shadow:none!important;transform:none!important}
+#v-dhikri .seg button svg{width:18px;height:18px}
+#v-dhikri .seg button[aria-pressed="true"]{background:var(--sun)!important;border-color:var(--sun)!important;color:#15110d!important}
+#v-dhikri.eve .seg button[aria-pressed="true"]{background:#7d95ff!important;border-color:#7d95ff!important;color:#0b1033!important}
+#v-dhikri .dw-quick{width:min(760px,92vw)!important;margin-top:34px!important;min-height:0!important}
+#v-dhikri .dw-quick>small{text-align:center;margin:0 0 14px!important}
+#v-dhikri .dw-quick .dq-row{display:grid!important;grid-auto-flow:row!important;grid-template-rows:none!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;padding:0!important}
+#v-dhikri .dw-quick .dq-row .fchip{all:unset;box-sizing:border-box;cursor:pointer;display:flex!important;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:10px 14px!important;border-radius:14px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;color:#fff!important;font:600 14px/1.25 Poppins,sans-serif!important;white-space:normal!important;clip-path:none!important;box-shadow:none!important;transform:none!important}
+#v-dhikri .dw-quick .dq-row .fchip.dq-last{background:var(--sun)!important;border-color:var(--sun)!important;color:#15110d!important}
+#v-dhikri .dw-quick .dq-row .fchip.dq-all{background:#fff!important;color:#0b1033!important}
+#v-dhikri .dw-go{position:static!important;margin:26px 0 0!important;display:inline-flex!important;align-items:center;gap:12px;padding:8px 20px 8px 8px!important;border-radius:99px!important;background:#fff!important;color:#0b1033!important;clip-path:none!important;box-shadow:none!important;transform:none!important;rotate:0deg!important;font-size:11px!important;letter-spacing:.18em!important}
+#v-dhikri .dw-go span{width:40px!important;height:40px!important;border-radius:50%!important;clip-path:none!important;background:var(--sun)!important;color:#15110d!important}
+#v-dhikri.eve .dw-go span{background:#7d95ff!important;color:#0b1033!important}
+#v-dhikri .dwall{padding-bottom:40px!important}#v-dhikri .dw-side.r{display:none!important}
+#v-dhikri .dw-go-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+/* reading cards: page number and "N herë" in one row, more air between one card and the next */
+#dl .dk.dz{padding-top:30px!important;margin-top:30px!important}
+#dl .dk.dz:first-of-type{margin-top:30px!important}
+#dl .dz .dz-top{display:flex!important;align-items:center;justify-content:space-between;gap:10px;margin:0 0 20px!important}
+#dl .dz .dz-no{position:static!important;transform:none!important;rotate:0deg!important;clip-path:none!important;border-radius:99px!important;background:var(--sun)!important;color:#15110d!important;border:none!important;height:36px!important;min-width:0!important;padding:0 16px!important;font:700 14px/1 Poppins,sans-serif!important;box-shadow:none!important}
+#dl .dz:nth-of-type(even) .dz-no{transform:none!important}
+#dl .dz .dz-name{flex:1;text-align:center}
+#dl .dz .dz-top .dz-xn{flex:0 0 auto!important;margin:0 0 0 auto!important;height:36px;box-sizing:border-box;display:flex;align-items:center;padding:0 16px!important;border-radius:99px!important;font:700 14px/1 Poppins,sans-serif!important}
+#dl .dz .dz-foot{margin-top:22px!important}
+@media (max-width:700px){#v-dhikri .dw-quick .dq-row{grid-template-columns:1fr 1fr}#v-dhikri .dw-go{font-size:10px!important;letter-spacing:.12em!important}}
