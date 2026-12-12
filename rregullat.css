@@ -773,16 +773,7 @@ html.lite .hw-it{animation:none!important;will-change:auto}
 .hk-ra{display:flex;justify-content:center;gap:10px;margin-top:22px;flex-wrap:wrap}
 .hk-ra .act{all:unset;cursor:pointer;display:flex!important;align-items:center;gap:8px;padding:11px 18px!important;border-radius:99px!important;background:#17130f!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important;font:600 14px Poppins,sans-serif!important;clip-path:none!important;box-shadow:none!important;text-decoration:none!important;transform:none!important}.hk-ra .act::before,.hk-ra .act::after{display:none!important}
 .hk-ra .act svg{width:18px;height:18px;color:var(--sun)}
-.hk .hcar,.hk .hcar *{clip-path:none!important}
-.hk .cf-bg,.hk .cf-echo,.hk .cf-beam,.hk .pc-pn{display:none!important}
-.hk .hcar{border-radius:34px;border:1px solid rgba(255,255,255,.1);background:radial-gradient(70% 45% at 50% 0%,rgba(var(--sun-rgb),.28),transparent 70%),linear-gradient(180deg,#1a1512,#0d0a08)!important;box-shadow:0 40px 80px -40px rgba(0,0,0,.9)}
-.hk .cf .pc-hero{border-radius:21px!important;background:radial-gradient(90% 70% at 50% 25%,#3a2a1e,#15110e 80%)!important}
-.hk .cf-fr{border-radius:26px!important;background:#221c18!important;border:1px solid rgba(255,255,255,.12);padding:5px!important}
-.hk .cf.on .cf-fr{background:var(--sun)!important;border-color:var(--sun);box-shadow:0 0 0 4px rgba(var(--sun-rgb),.2),0 24px 40px -16px rgba(var(--sun-rgb),.45)!important}
-.hk .hcar .torn,.hk .hcar .pc-tag,.hk .hcar .pc-title .t1{background:rgba(12,10,8,.82)!important;color:#fff!important;font-family:Poppins,sans-serif!important;font-weight:700!important;border-radius:10px!important;transform:none!important;rotate:0deg!important;box-shadow:0 6px 14px -6px rgba(0,0,0,.7)!important;border:1px solid rgba(255,255,255,.14)!important;padding:.25em .6em!important;letter-spacing:0!important;text-transform:none!important}
-.hk .cf-btn{all:unset;cursor:pointer;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#17130f!important;border:1px solid rgba(255,255,255,.16)!important;color:#fff!important;font:600 22px Poppins,sans-serif;box-shadow:none!important}
-.hk .cf-btn::before,.hk .cf-btn::after{display:none!important}
-.hk .hox .hx{border-radius:20px!important;background:#17130f!important;border:1px solid rgba(255,255,255,.09)!important;box-shadow:none!important}
+/* user 12 Dec: Hoxhallarët carousel stays as it was (no restyle) */
 .hk .ticon{background:var(--sun)!important;box-shadow:none!important}.hk .ticon svg{stroke:#fff!important}
 .hk .tp b{overflow-wrap:normal;word-break:normal;hyphens:none;font-size:clamp(15px,4vw,19px)}
 .hk-more{text-align:center;margin-top:16px}.hk-more a{font:600 15px Poppins,sans-serif;color:var(--sun);text-decoration:none}
