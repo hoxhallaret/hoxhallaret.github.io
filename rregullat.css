@@ -791,27 +791,9 @@ html.lite .hw-it{animation:none!important;will-change:auto}
  .hk-ay .s{display:none}.bn{border-radius:22px}.bn .s{letter-spacing:.26em;font-size:11px}#v-kreu>.wrap>.sec.hk{margin-top:40px}
  .note{padding:30px 22px 20px}.note .nl{font-size:14px}.note .nt,.note .nt p{font-size:18.5px}}
 
-/* ===== Dhikri page 12 Dec 2026 (user): top like the Kreu poster; quick buttons spread out in order; page number + times in one tidy row ===== */
-#v-dhikri .dw-paper{width:min(760px,92vw)!important;background:none!important;box-shadow:none!important;padding:0!important;transform:none!important;rotate:0deg!important;clip-path:none!important;translate:none!important}
-#v-dhikri .dw-paper::before,#v-dhikri .dw-paper::after,#v-dhikri .dw-pin,#v-dhikri .dw-k,#v-dhikri .dw-t,#v-dhikri .dw-s,#v-dhikri .dw-line,#v-dhikri .dw-echo{display:none!important}
-#v-dhikri .dw-bn .bn{margin:0 0 18px}
-#v-dhikri.eve .dw-bn{--sun:#7d95ff;--sun-rgb:125,149,255}
-#v-dhikri .seg{display:flex!important;justify-content:center;flex-wrap:wrap;gap:10px!important;margin:0!important;padding:0!important}
-#v-dhikri .seg button{all:unset;cursor:pointer;display:flex!important;align-items:center;gap:8px;padding:12px 20px!important;border-radius:99px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;font:600 15px Poppins,sans-serif!important;clip-path:none!important;box-shadow:none!important;transform:none!important}
-#v-dhikri .seg button svg{width:18px;height:18px}
-#v-dhikri .seg button[aria-pressed="true"]{background:var(--sun)!important;border-color:var(--sun)!important;color:#15110d!important}
-#v-dhikri.eve .seg button[aria-pressed="true"]{background:#7d95ff!important;border-color:#7d95ff!important;color:#0b1033!important}
-#v-dhikri .dw-quick{width:min(760px,92vw)!important;margin-top:34px!important;min-height:0!important}
-#v-dhikri .dw-quick>small{text-align:center;margin:0 0 14px!important}
-#v-dhikri .dw-quick .dq-row{display:grid!important;grid-auto-flow:row!important;grid-template-rows:none!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;padding:0!important}
-#v-dhikri .dw-quick .dq-row .fchip{all:unset;box-sizing:border-box;cursor:pointer;display:flex!important;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:10px 14px!important;border-radius:14px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;color:#fff!important;font:600 14px/1.25 Poppins,sans-serif!important;white-space:normal!important;clip-path:none!important;box-shadow:none!important;transform:none!important}
-#v-dhikri .dw-quick .dq-row .fchip.dq-last{background:var(--sun)!important;border-color:var(--sun)!important;color:#15110d!important}
-#v-dhikri .dw-quick .dq-row .fchip.dq-all{background:#fff!important;color:#0b1033!important}
-#v-dhikri .dw-go{position:static!important;margin:26px 0 0!important;display:inline-flex!important;align-items:center;gap:12px;padding:8px 20px 8px 8px!important;border-radius:99px!important;background:#fff!important;color:#0b1033!important;clip-path:none!important;box-shadow:none!important;transform:none!important;rotate:0deg!important;font-size:11px!important;letter-spacing:.18em!important}
-#v-dhikri .dw-go span{width:40px!important;height:40px!important;border-radius:50%!important;clip-path:none!important;background:var(--sun)!important;color:#15110d!important}
-#v-dhikri.eve .dw-go span{background:#7d95ff!important;color:#0b1033!important}
-#v-dhikri .dwall{padding-bottom:40px!important}#v-dhikri .dw-side.r{display:none!important}
-#v-dhikri .dw-go-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+/* ===== Dhikri page 12 Dec 2026 (user): top stays as it was, only the background is dark like Kreu (was blue); quick duas a bit more apart ===== */
+#v-dhikri .dwall,#v-dhikri.eve .dwall{background:radial-gradient(70% 55% at 50% 18%,rgba(var(--sun-rgb),.16),transparent 70%),linear-gradient(180deg,#1a1512,#0d0a08)!important}
+#v-dhikri .dw-quick .dq-row{gap:12px 12px!important}
 /* reading cards: page number and "N herë" in one row, more air between one card and the next */
 #dl .dk.dz{padding-top:30px!important;margin-top:30px!important}
 #dl .dk.dz:first-of-type{margin-top:30px!important}
@@ -821,4 +803,7 @@ html.lite .hw-it{animation:none!important;will-change:auto}
 #dl .dz .dz-name{flex:1;text-align:center}
 #dl .dz .dz-top .dz-xn{flex:0 0 auto!important;margin:0 0 0 auto!important;height:36px;box-sizing:border-box;display:flex;align-items:center;padding:0 16px!important;border-radius:99px!important;font:700 14px/1 Poppins,sans-serif!important}
 #dl .dz .dz-foot{margin-top:22px!important}
-@media (max-width:700px){#v-dhikri .dw-quick .dq-row{grid-template-columns:1fr 1fr}#v-dhikri .dw-go{font-size:10px!important;letter-spacing:.12em!important}}
+/* user 12 Dec: one accent colour on the Dhikri page (the app colour), not orange next to yellow */
+#v-dhikri .seg button[aria-pressed="true"],#v-dhikri .fchip[aria-pressed="true"],#v-dhikri .dq-row .fchip.dq-last,#v-dhikri .dw-go span{background:var(--sun)!important;color:#15110d!important}
+#v-dhikri .dw-pin{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),var(--sun) 45%,rgba(0,0,0,.45))!important}
+#v-dhikri .dw-side.r{border-color:var(--sun)!important}

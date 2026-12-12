@@ -497,10 +497,6 @@ function dhikr() {
   $('#dhTitle').textContent = W; $('#dhEcho').textContent = W; $('#v-dhikri .dw-k').textContent = dMode === 's' ? 'Dhikri para' : 'Dhikri i';
   $('#v-dhikri .dw-s').textContent = dMode === 's' ? 'Mburoja jote çdo natë, me latinisht dhe shqip.' : 'Mburoja jote çdo ditë, me arabisht, latinisht dhe shqip.';
   $('#v-dhikri').classList.toggle('eve', dMode !== 'm');
-  // user 12 Dec 2026: the Dhikri page top = the same poster banner as on Kreu (blue glow at evening / before sleep)
-  const pp = $('#v-dhikri .dw-paper'); let bnx = pp.querySelector('.dw-bn');
-  if (!bnx) { bnx = document.createElement('div'); bnx.className = 'dw-bn'; pp.insertBefore(bnx, pp.querySelector('.seg')); }
-  bnx.innerHTML = hkBan('Mburoja', 'jote', 'Dhikri', dMode === 'm' ? 'i mëngjesit' : dMode === 's' ? 'para gjumit' : 'i mbrëmjes', 'dw');
   const items = dItems(dMode), st = dState(dMode);
   $('#dl').innerHTML = `<div class="dkp-dots">${items.map((x, k) => `<i data-dj="${k}" class="${(st[x.id] || 0) >= x.x ? 'ok' : ''}"></i>`).join('')}</div>` +
     items.map((_, i) => { const d = dGet(i), n = st[d.id] || 0, left = Math.max(0, d.x - n), done = left === 0;
