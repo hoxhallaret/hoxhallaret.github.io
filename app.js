@@ -178,6 +178,7 @@ async function shareText(t) {
   if (navigator.share) { try { await navigator.share({ text: t + '\n\n' + location.href.split('#')[0] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   copyText(t);
 }
+Object.assign(window.HX, { copyText, shareText });
 const hText = h => `I Dërguari i Allahut ﷺ ${h.in}\n«${plain(h.t)}»\n${h.src.join(' · ')} · ${h.gr}`;
 const aText = a => `${plain(a.t)}\nSurja ${a.s}, ${a.v.includes('-') ? 'ajetet' : 'ajeti'} ${a.v}`;
 

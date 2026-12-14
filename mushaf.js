@@ -79,31 +79,35 @@ async function makeBlock(p) {
       sec.innerHTML = `<div class="mframe qu">${html}</div><div class="mno">${p}</div>`;
     } else sec.innerHTML = `<div class="mframe">${d.l.map(l => lineHTML(l, p)).join('')}</div><div class="mno">${p}</div>`;
   } else {
+    // user 14 Dec 2026: "ajeti arabisht me atë të shqipes, pa border… që ta kenë më lehtë të lexojnë"
+    // every ayah on its own: number, the Arabic (QCF V1 page font), right under it ITS translation; no frame.
+    // (in the Medina Mushaf every page ends at an ayah end: checked 14 Dec 2026, 6236 ayat, none runs over a page)
     const ay = [];
-    d.l.forEach(l => { if (l[0] === 'w') l[1].forEach(([c, k]) => { let a = ay[ay.length - 1]; if (!a || a.k !== k) ay.push(a = { k, w: [] }); a.w.push(c); }); else if (l[0] === 'h') ay.push({ h: l[1] }); });
+    const put = (c, k, e, fp) => { let a = ay[ay.length - 1]; if (!a || a.k !== k) ay.push(a = { k, w: [], end: false }); a.w.push([c, fp]); if (e) a.end = true; };
+    d.l.forEach(l => { if (l[0] === 'w') l[1].forEach(([c, k, e]) => put(c, k, e, p)); else if (l[0] === 'h') ay.push({ h: l[1] }); });
     const ns = [...new Set(ay.filter(a => a.k).map(a => +a.k.split(':')[0]))];
     const tr = {};
     try { (await Promise.all(ns.map(loadSq))).forEach((t, i) => tr[ns[i]] = t); } catch (e) {}
-    // one framed page like the printed Mushaf: the Arabic of the page flows first, then its translation
-    // with the ayah numbers inside the text (no separate card for every ayah)
-    sec.className = 'mblk mpage mtp';
-    let html = '', run = [];
-    const flush = () => {
-      if (!run.length) return;
-      const arT = U ? run.map(a => uni(a.k)).join(' ') : run.map(a => a.w.join(' ')).join(' ');
-      html += `<div class="tp-ar${U ? ' qu' : ''}"${U ? '' : ` style="font-family:qcf${p}"`}>${arT}</div>`;
-      html += `<p class="tp-tr">${run.map(a => { const [n, v] = a.k.split(':').map(Number), t = tr[n] && tr[n][v - 1]; return `<span class="tn">${v}</span>${t ? esc(t) : ''}`; }).join(' ')}</p>`;
-      run = [];
+    const arHTML = a => {
+      if (U) return uni(a.k);
+      let out = '', f = 0, run = [];
+      const fl = () => { if (run.length) out += `<span style="font-family:qcf${f}">${run.join(' ')}</span>`; run = []; };
+      a.w.forEach(([c, fp]) => { if (fp !== f) { fl(); f = fp; } run.push(c); });
+      fl(); return out;
     };
+    let html = '';
     ay.forEach(a => {
       if (a.h) {
-        flush();
         const s = QM.s[a.h - 1], b = a.h !== 1 && a.h !== 9;
-        html += `<div class="mh tp-h">${head(s, ` · ${s.a} ${W_AJETE} · ${plc(s)}`)}${b ? (U ? `<span class="qu-b">${BSML_U}</span>` : '<span class="bsml">&#xF3;</span>') : ''}</div>`;
-      } else run.push(a);
+        html += `<div class="mh tp-h ay-h">${head(s, ` · ${s.a} ${W_AJETE} · ${plc(s)}`)}${b ? (U ? `<span class="qu-b">${BSML_U}</span>` : '<span class="bsml">&#xF3;</span>') : ''}</div>`;
+        return;
+      }
+      const [n, v] = a.k.split(':').map(Number), t = tr[n] && tr[n][v - 1];
+      html += `<div class="ay" data-k="${a.k}"><div class="ay-top"><span class="ay-k">${n}:${v}</span><button class="ay-more" type="button" aria-label="${MK ? 'Повеќе' : 'Më shumë'}">&#x2026;</button></div>`
+        + `<div class="ay-ar${U ? ' qu' : ''}">${arHTML(a)}</div><p class="ay-tr">${t ? esc(t) : ''}</p></div>`;
     });
-    flush();
-    sec.innerHTML = `<div class="mframe tp">${html}</div><div class="mno">${p}</div>`;
+    sec.className = 'mblk mpage apg';
+    sec.innerHTML = `<div class="apg-in">${html}</div><div class="mno">${p}</div>`;
   }
   return sec;
 }
@@ -167,7 +171,7 @@ function arState() {
 function toggleAr() {
   // keep the ayah the reader is looking at in the same place
   const y = $('#v-mushaf .mbar').getBoundingClientRect().bottom + 10;
-  const a = [...feed().querySelectorAll('.tp-tr')].find(x => x.getBoundingClientRect().bottom > y);
+  const a = [...feed().querySelectorAll('.ay-tr')].find(x => x.getBoundingClientRect().bottom > y);
   const before = a ? a.getBoundingClientRect().top : 0;
   showAr = !showAr; store.set('mAr', showAr); arState();
   if (a) scrollBy({ top: a.getBoundingClientRect().top - before, behavior: 'instant' });
@@ -193,6 +197,23 @@ function build() {
   buildIndex();
   document.querySelectorAll('[data-mm]').forEach(b => b.onclick = () => { if (mode === b.dataset.mm) return; mode = b.dataset.mm; store.set('mMode2', mode); const p = page; scrollTo(0, 0); openAt(p); });
   $('#mAr').onclick = toggleAr;
+  // "…" on every ayah: copy / share the translation with its place (user 14 Dec 2026, like his reference)
+  feed().addEventListener('click', e => {
+    const m = e.target.closest('.ay-menu button'), more = e.target.closest('.ay-more');
+    if (m) {
+      const box = m.closest('.ay'), [n, v] = box.dataset.k.split(':').map(Number);
+      const txt = `${box.querySelector('.ay-tr').textContent}\n(${sName(QM.s[n - 1])}, ${n}:${v})`;
+      m.closest('.ay-menu').remove();
+      (m.dataset.a === 'c' ? window.HX.copyText : window.HX.shareText)(txt);
+      return;
+    }
+    document.querySelectorAll('.ay-menu').forEach(x => { if (!more || x.parentNode !== more.parentNode) x.remove(); });
+    if (!more) return;
+    const old = more.parentNode.querySelector('.ay-menu'); if (old) { old.remove(); return; }
+    const d = document.createElement('div'); d.className = 'ay-menu';
+    d.innerHTML = `<button type="button" data-a="c">${MK ? 'Копирај' : 'Kopjo'}</button><button type="button" data-a="s">${MK ? 'Сподели' : 'Shpërndaj'}</button>`;
+    more.parentNode.append(d);
+  });
   $('#mGo').onchange = e => { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 604) location.hash = 'mushaf-' + v; else toast('Shkruaj një faqe nga 1 deri në 604'); e.target.value = ''; };
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (mode === 'mushaf') feed().querySelectorAll('.mblk').forEach(fitBlock); }, 150); });
 }
