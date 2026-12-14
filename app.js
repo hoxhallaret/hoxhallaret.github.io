@@ -863,6 +863,13 @@ function kuResume() {
   el.innerHTML = p ? `<a class="mcta mcta-go2" href="#mushaf-${p}"><span class="mcta-ic" aria-hidden="true">↺</span><span><b>${mk ? 'Продолжи со читање' : 'Vazhdo leximin'}</b><small>${L && L.n ? esc(L.n) + ' · ' : ''}${mk ? 'страница' : 'faqja'} ${p}</small></span><span class="mcta-go" aria-hidden="true">→</span></a>` : '';
 }
 /* ---------- router ---------- */
+// to the top AT ONCE (html has smooth scrolling, which made the jump slow; 'instant' in window was always false)
+function toTop() {
+  const de = document.documentElement; de.style.scrollBehavior = 'auto'; void getComputedStyle(de).scrollBehavior;
+  try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (_) { window.scrollTo(0, 0); }
+  if (window.scrollY > 0) window.scrollTo(0, 0);
+  setTimeout(() => { de.style.scrollBehavior = ''; }, 50);
+}
 const VIEWS = ['kreu', 'namazi', 'kalendari', 'kibla', 'hadithe', 'kuran', 'mushaf', 'duate', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio', 'hoxha'];
 const built = {};
 let cur = '';
@@ -903,9 +910,18 @@ function route() {
   if (h === 'duate' && window.HX.duateOpen) window.HX.duateOpen(sub);
   if (h === 'dhikri' && window.HX.duQuickPaint) window.HX.duQuickPaint();
   if (h === 'kuran') kuResume();
-  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  toTop();
 }
 addEventListener('hashchange', route);
+// user 15 Dec 2026: on Kreu, scrolled down, one tap on the logo (or on the tab of the page you are on)
+// goes straight back to the top. The hash does not change then, so the router never ran before.
+document.addEventListener('click', e => {
+  const a = e.target.closest('.brand, .nav a, .tabs a'); if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey) return;   // same-page tap
+  const href = a.getAttribute('href') || '';
+  if (href !== '#' + (location.hash.replace('#', '') || 'kreu')) return;
+  e.preventDefault();
+  toTop();
+});
 // the prayers (data/duas.js) load after this file: put their number on Kreu as soon as every script has run
 document.addEventListener('DOMContentLoaded', () => { const sd = document.getElementById('statDua'); if (sd && window.DUAS) sd.textContent = nDua(); });
 let rz, rzW = innerWidth; addEventListener('resize', () => { if (innerWidth === rzW) return; rzW = innerWidth; clearTimeout(rz); rz = setTimeout(() => cur === 'kreu' && drawSky(), 150); });
