@@ -442,7 +442,7 @@ footer .soc{width:46px;height:46px;border-radius:14px}footer .soc svg{width:24px
 .mframe{--fs:26px;direction:rtl;padding:4vw 3.4vw;padding:clamp(14px,4vw,34px) clamp(10px,3.4vw,30px);border-radius:24px;background:var(--surface);border:1px solid var(--line2);box-shadow:var(--shadow)}
 .ml{display:flex;justify-content:space-between;align-items:center;font-size:var(--fs);line-height:1.95;white-space:nowrap;color:var(--fg)}
 .mpage.first .ml{justify-content:center;gap:.28em}
-.ml .ae{color:var(--sun)}
+.ml .ae{color:var(--fg)}
 .mh{justify-content:center}
 .mhbox{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;padding:.18em 0;border-radius:999px;
   background:linear-gradient(90deg,transparent,rgba(var(--ocr3,243,135,46),.16),transparent);border-top:1px solid rgba(var(--ocr3,243,135,46),.35);border-bottom:1px solid rgba(var(--ocr3,243,135,46),.35)}
@@ -977,3 +977,6 @@ html.onb-on,html.onb-on body{overflow:hidden}
 .apg .mno{margin:14px 0 2px;font-size:12px;opacity:.8}
 .apg[data-p="1"] .ay-ar,.apg[data-p="2"] .ay-ar{font-size:clamp(34px,9.4vw,46px)}
 .ay-more{padding:0 0 10px}
+/* 15 Dec 2026: on big screens the Mushaf page keeps the shape of a printed page (words close together) */
+.mfeed>.mpage:not(.apg){max-width:720px;margin-left:auto;margin-right:auto}
+.mfeed>.mpage.apg{max-width:760px;margin-left:auto;margin-right:auto}

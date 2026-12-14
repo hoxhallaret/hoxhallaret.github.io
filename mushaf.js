@@ -111,14 +111,24 @@ async function makeBlock(p) {
   }
   return sec;
 }
-// make the longest Mushaf line of a page fit the width (glyph widths differ from page to page)
+// make the Mushaf lines fill the width like the printed page (user 15 Dec 2026: "jo kaq larg"):
+// measure the real width of the words at a test size, then set the size so the longest line fills the
+// line width; the words keep only the small space that is left, not big gaps
 function fitBlock(sec) {
-  const fr = sec.querySelector('.mframe'); if (!fr) return;
-  const base = Math.min(34, fr.clientWidth / 15.2);
-  fr.style.setProperty('--fs', base + 'px');
-  let k = 1;
-  fr.querySelectorAll('.ml:not(.mh):not(.mb)').forEach(l => { if (l.scrollWidth > l.clientWidth) k = Math.min(k, l.clientWidth / l.scrollWidth); });
-  if (k < 1) fr.style.setProperty('--fs', (base * k * 0.985) + 'px');
+  const fr = sec.querySelector('.mframe'); if (!fr || fr.classList.contains('qu')) return;
+  const lines = fr.querySelectorAll('.ml:not(.mh):not(.mb)'); if (!lines.length) return;
+  const T = 30, first = sec.classList.contains('first');
+  fr.style.setProperty('--fs', T + 'px');
+  let w = 0;
+  lines.forEach(l => {
+    const c = l.children; if (!c.length) return;
+    let s = 0;
+    if (first) { let lo = 1e9, hi = -1e9; for (const x of c) { const r = x.getBoundingClientRect(); lo = Math.min(lo, r.left); hi = Math.max(hi, r.right); } s = hi - lo; }
+    else for (const x of c) s += x.getBoundingClientRect().width;
+    w = Math.max(w, s);
+  });
+  const avail = lines[0].clientWidth;
+  if (w > 0 && avail > 0) fr.style.setProperty('--fs', Math.min(T * avail / w * (first ? 0.86 : 0.975), 52) + 'px');
 }
 const feed = () => $('#mPage');
 function setCur(p) {
