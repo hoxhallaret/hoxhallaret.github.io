@@ -980,3 +980,7 @@ html.onb-on,html.onb-on body{overflow:hidden}
 /* 15 Dec 2026: on big screens the Mushaf page keeps the shape of a printed page (words close together) */
 .mfeed>.mpage:not(.apg){max-width:720px;margin-left:auto;margin-right:auto}
 .mfeed>.mpage.apg{max-width:760px;margin-left:auto;margin-right:auto}
+
+/* user 15 Dec 07:25 (iPhone from the Home Screen): the sticky top bar sits under the clock/battery strip (top = safe area),
+   so the page itself must start below that strip; otherwise the bar covers the top of every page (date, hoxha head). */
+body{padding-top:env(safe-area-inset-top,0px)}
