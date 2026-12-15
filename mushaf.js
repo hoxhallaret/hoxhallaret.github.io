@@ -111,24 +111,27 @@ async function makeBlock(p) {
   }
   return sec;
 }
-/* text size (user 15 Dec 2026): one "Aa" button on the bar opens A− / A+ (and, in Përkthim, the Arabic on/off) */
+/* text size (user 15 Dec 2026): one "+ −" button on the bar opens − / + for the Arabic and − / + for the Albanian, each on its own
+   (and, in Përkthim, the Arabic on/off). Saved as mZoomAr / mZoomSq. */
 const ZS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
-let zi = ZS.indexOf(store.get('mZoom', 1)); if (zi < 0) zi = 2;
-const zoomNow = () => ZS[zi];
+const zIdx = v => { const i = ZS.indexOf(v); return i < 0 ? 2 : i; };
+const Z = { ar: zIdx(store.get('mZoomAr', store.get('mZoom', 1))), sq: zIdx(store.get('mZoomSq', store.get('mZoom', 1))) };
+const zoomNow = () => ZS[Z.ar];
 function zState() {
-  const f = $('#mPage'), v = $('#mZmV'), ar = $('#mZmAr'); if (!f) return;
-  f.style.setProperty('--mz', ZS[zi]); f.toggleAttribute('data-zbig', ZS[zi] > 1);
-  if (v) v.textContent = Math.round(ZS[zi] * 100) + '%';
+  const f = $('#mPage'), ar = $('#mZmAr'); if (!f) return;
+  f.style.setProperty('--mza', ZS[Z.ar]); f.style.setProperty('--mzs', ZS[Z.sq]); f.toggleAttribute('data-zbig', ZS[Z.ar] > 1);
+  document.querySelectorAll('#mZmPop .mzrow').forEach(r => { r.querySelector('b').textContent = Math.round(ZS[Z[r.dataset.zk]] * 100) + '%'; });
+  const sq = document.querySelector('#mZmPop [data-zk="sq"]'); if (sq) sq.hidden = mode !== 'tr';
   if (ar) { ar.hidden = mode !== 'tr'; ar.setAttribute('aria-pressed', showAr); ar.textContent = 'ع  ' + (showAr ? (MK ? 'Скриј го арапскиот' : 'Fshihe arabishten') : (MK ? 'Прикажи го арапскиот' : 'Shfaqe arabishten')); }
 }
-function setZoom(d) {
-  const nz = Math.max(0, Math.min(ZS.length - 1, zi + d)); if (nz === zi) return;
+function setZoom(k, d) {
+  const nz = Math.max(0, Math.min(ZS.length - 1, Z[k] + d)); if (nz === Z[k]) return;
   // keep the line the reader is looking at in the same place
   const y = $('#v-mushaf .mbar').getBoundingClientRect().bottom + 10;
   const a = [...$('#mPage').querySelectorAll('.ay, .ml')].find(x => x.getBoundingClientRect().bottom > y);
   const before = a ? a.getBoundingClientRect().top : 0;
-  zi = nz; store.set('mZoom', ZS[zi]); zState();
-  if (mode === 'mushaf') $('#mPage').querySelectorAll('.mblk').forEach(fitBlock);
+  Z[k] = nz; store.set(k === 'ar' ? 'mZoomAr' : 'mZoomSq', ZS[nz]); zState();
+  if (k === 'ar' && mode === 'mushaf') $('#mPage').querySelectorAll('.mblk').forEach(fitBlock);
   if (a) scrollBy({ top: a.getBoundingClientRect().top - before, behavior: 'instant' });
 }
 // make the Mushaf lines fill the width like the printed page (user 15 Dec 2026: "jo kaq larg"):
@@ -235,7 +238,7 @@ function build() {
   if (MK) { zb.setAttribute('aria-label', 'Големина на текстот'); }
   const zOpen = o => { zp.hidden = !o; zb.setAttribute('aria-expanded', o); if (o) zState(); };
   zb.onclick = e => { e.stopPropagation(); zOpen(zp.hidden); };
-  zp.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-z]'); if (b) setZoom(+b.dataset.z); });
+  zp.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-z]'); if (b) setZoom(b.closest('.mzrow').dataset.zk, +b.dataset.z); });
   $('#mZmAr').onclick = () => { toggleAr(); zState(); };
   document.addEventListener('click', () => { if (!zp.hidden) zOpen(false); });
   addEventListener('hashchange', () => zOpen(false));

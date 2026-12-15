@@ -990,28 +990,31 @@ body{padding-top:env(safe-area-inset-top,0px)}
 #v-mushaf .mtitle{overflow:hidden}
 #v-mushaf .mtitle small{display:block;overflow:hidden;text-overflow:ellipsis}
 
-/* user 15 Dec 2026: text size A−/A+ on the Qur'an bar ("Aa"; the ع on/off moved into the same box) */
+/* user 15 Dec 2026: text size on the Qur'an bar: a "+ −" button (not "Aa"), − / + for the Arabic and for the Albanian apart
+   (the ع on/off moved into the same box) */
 #v-mushaf #mAr{display:none!important}
-#v-mushaf .mbar{position:sticky}
-#v-mushaf .mzb span{font:800 16px/1 var(--display);transform:none}
-.mzpop{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:calc(100% + 6px);z-index:30;display:grid;gap:8px;min-width:220px;padding:10px;border-radius:18px;background:var(--surface2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line2);box-shadow:0 18px 40px -12px rgba(0,0,0,.6);color:var(--fg)}
-.mzpop[hidden],.mzar[hidden]{display:none}
-.mzrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.mzrow button{all:unset;box-sizing:border-box;cursor:pointer;width:56px;height:46px;border-radius:14px;display:grid;place-items:center;font:800 18px var(--display);background:var(--sun);color:#fff}
-.mzrow b{font:700 16px var(--body);min-width:58px;text-align:center}
+#v-mushaf .mzb span{display:flex;flex-direction:column;align-items:center;font:800 15px/.8 var(--body);transform:none}
+#v-mushaf .mzb span i{display:block;width:14px;height:1.5px;margin:2px 0;background:currentColor;opacity:.45}
+.mzpop{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:calc(100% + 6px);z-index:30;display:grid;gap:8px;min-width:250px;padding:10px;border-radius:18px;background:linear-gradient(var(--surface2),var(--surface2)),var(--bg,#111);border:1px solid var(--line2);box-shadow:0 18px 40px -12px rgba(0,0,0,.6);color:var(--fg)}
+.mzpop[hidden],.mzar[hidden],.mzrow[hidden]{display:none}
+.mzrow{display:flex;align-items:center;gap:8px}
+.mzl{flex:1;font:600 14px var(--body);color:var(--muted)}
+.mzrow button{all:unset;box-sizing:border-box;cursor:pointer;width:46px;height:42px;border-radius:13px;display:grid;place-items:center;font:700 24px/1 var(--body);background:var(--sun);color:#fff}
+.mzrow b{font:700 14px var(--body);min-width:46px;text-align:center}
 .mzar{all:unset;box-sizing:border-box;cursor:pointer;padding:11px 12px;border-radius:12px;border:1px solid var(--line2);font:600 14px var(--body);text-align:center}
-#mPage .ml{font-size:calc(var(--fs) * var(--mz,1))}
+#mPage .ml{font-size:calc(var(--fs) * var(--mza,1))}
 #mPage[data-zbig] .mframe:not(.meas) .ml:not(.mh):not(.mb){white-space:normal;flex-wrap:wrap;justify-content:center;column-gap:.18em}
-#mPage .mframe.qu{font-size:calc(clamp(20px,5.2vw,28px) * var(--mz,1))}
-#mPage .ay-ar{font-size:calc(clamp(28px,7.9vw,38px) * var(--mz,1))}
-#mPage .ay-ar.qu{font-size:calc(clamp(25px,6.8vw,33px) * var(--mz,1))}
-#mPage .apg[data-p="1"] .ay-ar,#mPage .apg[data-p="2"] .ay-ar{font-size:calc(clamp(34px,9.4vw,46px) * var(--mz,1))}
-#mPage .ay-tr{font-size:calc(clamp(17px,4.6vw,19px) * var(--mz,1))}
-/* user 15 Dec 2026: in the black colours the Arabic Mushaf pages look like the Përkthim pages: no frame, no box */
-:root[data-pal="zeze"] #mPage .mpage:not(.apg) .mframe,:root[data-pal="zezepink"] #mPage .mpage:not(.apg) .mframe{background:none!important;border:0!important;box-shadow:none!important;padding-left:2px;padding-right:2px}
-:root[data-pal="zeze"] #mPage .mpage:not(.apg) .mframe::before,:root[data-pal="zeze"] #mPage .mpage:not(.apg) .mframe::after,:root[data-pal="zezepink"] #mPage .mpage:not(.apg) .mframe::before,:root[data-pal="zezepink"] #mPage .mpage:not(.apg) .mframe::after{display:none}
-
-:root[data-pal="zeze"] #mPage .mpage:not(.apg) .mhbox,:root[data-pal="zezepink"] #mPage .mpage:not(.apg) .mhbox{background:none!important;border:0!important;box-shadow:none!important;flex-direction:column;gap:6px;padding:.3em 0 .5em}
-:root[data-pal="zeze"] #mPage .mpage:not(.apg) .mhbox small,:root[data-pal="zezepink"] #mPage .mpage:not(.apg) .mhbox small{letter-spacing:0;text-transform:none;font-weight:600}
-.mzpop{background:linear-gradient(var(--surface2),var(--surface2)),var(--bg,#111)}
+#mPage .mframe.qu{font-size:calc(clamp(20px,5.2vw,28px) * var(--mza,1))}
+#mPage .ay-ar{font-size:calc(clamp(28px,7.9vw,38px) * var(--mza,1))}
+#mPage .ay-ar.qu{font-size:calc(clamp(25px,6.8vw,33px) * var(--mza,1))}
+#mPage .apg[data-p="1"] .ay-ar,#mPage .apg[data-p="2"] .ay-ar{font-size:calc(clamp(34px,9.4vw,46px) * var(--mza,1))}
+#mPage .ay-tr{font-size:calc(clamp(17px,4.6vw,19px) * var(--mzs,1))}
+/* user 15 Dec 2026 ("bej faqe pa border"): in EVERY colour the Arabic Mushaf pages look like the Përkthim pages: no frame, no box */
+#mPage .mpage:not(.apg) .mframe{background:none!important;border:0!important;box-shadow:none!important;padding-left:2px;padding-right:2px}
+#mPage .mpage:not(.apg) .mframe::before,#mPage .mpage:not(.apg) .mframe::after{display:none!important}
+#mPage .mpage:not(.apg) .mhbox{background:none!important;border:0!important;box-shadow:none!important;flex-direction:column;gap:6px;padding:.3em 0 .5em}
+#mPage .mpage:not(.apg) .mhbox small{letter-spacing:0;text-transform:none;font-weight:600}
 @media (max-width:380px){#v-mushaf .mseg button{padding:8px 8px;font-size:12px}}
+#v-mushaf .mzb{color:var(--fg)}
+#v-mushaf .mzb span{font:700 19px/.62 var(--body)}
+#v-mushaf .mzb span i{width:16px;height:1.5px;margin:3px 0;opacity:.35}
