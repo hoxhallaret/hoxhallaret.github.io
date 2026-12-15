@@ -111,14 +111,34 @@ async function makeBlock(p) {
   }
   return sec;
 }
+/* text size (user 15 Dec 2026): one "Aa" button on the bar opens A− / A+ (and, in Përkthim, the Arabic on/off) */
+const ZS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
+let zi = ZS.indexOf(store.get('mZoom', 1)); if (zi < 0) zi = 2;
+const zoomNow = () => ZS[zi];
+function zState() {
+  const f = $('#mPage'), v = $('#mZmV'), ar = $('#mZmAr'); if (!f) return;
+  f.style.setProperty('--mz', ZS[zi]); f.toggleAttribute('data-zbig', ZS[zi] > 1);
+  if (v) v.textContent = Math.round(ZS[zi] * 100) + '%';
+  if (ar) { ar.hidden = mode !== 'tr'; ar.setAttribute('aria-pressed', showAr); ar.textContent = 'ع  ' + (showAr ? (MK ? 'Скриј го арапскиот' : 'Fshihe arabishten') : (MK ? 'Прикажи го арапскиот' : 'Shfaqe arabishten')); }
+}
+function setZoom(d) {
+  const nz = Math.max(0, Math.min(ZS.length - 1, zi + d)); if (nz === zi) return;
+  // keep the line the reader is looking at in the same place
+  const y = $('#v-mushaf .mbar').getBoundingClientRect().bottom + 10;
+  const a = [...$('#mPage').querySelectorAll('.ay, .ml')].find(x => x.getBoundingClientRect().bottom > y);
+  const before = a ? a.getBoundingClientRect().top : 0;
+  zi = nz; store.set('mZoom', ZS[zi]); zState();
+  if (mode === 'mushaf') $('#mPage').querySelectorAll('.mblk').forEach(fitBlock);
+  if (a) scrollBy({ top: a.getBoundingClientRect().top - before, behavior: 'instant' });
+}
 // make the Mushaf lines fill the width like the printed page (user 15 Dec 2026: "jo kaq larg"):
 // measure the real width of the words at a test size, then set the size so the longest line fills the
 // line width; the words keep only the small space that is left, not big gaps
 function fitBlock(sec) {
   const fr = sec.querySelector('.mframe'); if (!fr || fr.classList.contains('qu')) return;
   const lines = fr.querySelectorAll('.ml:not(.mh):not(.mb)'); if (!lines.length) return;
-  const T = 30, first = sec.classList.contains('first');
-  fr.style.setProperty('--fs', T + 'px');
+  const T = 30, first = sec.classList.contains('first'), mz = zoomNow();
+  fr.classList.add('meas'); fr.style.setProperty('--fs', T + 'px');
   let w = 0;
   lines.forEach(l => {
     const c = l.children; if (!c.length) return;
@@ -128,7 +148,10 @@ function fitBlock(sec) {
     w = Math.max(w, s);
   });
   const avail = lines[0].clientWidth;
-  if (w > 0 && avail > 0) fr.style.setProperty('--fs', Math.min(T * avail / w * (first ? 0.86 : 0.975), 52) + 'px');
+  // user 15 Dec 2026 ("buton për ta afruar tekstin ose për ta larguar"): the fit size is multiplied by the chosen text size;
+  // bigger than 100% the Mushaf lines may wrap (data-zbig), smaller keeps the page lines
+  if (w > 0 && avail > 0) fr.style.setProperty('--fs', Math.min(T * avail / w * (first ? 0.86 : 0.975) * mz, 52) + 'px');
+  fr.classList.remove('meas');
 }
 const feed = () => $('#mPage');
 function setCur(p) {
@@ -177,6 +200,7 @@ function arState() {
   b.setAttribute('aria-pressed', showAr);
   b.title = showAr ? 'Fshihe tekstin arabisht' : 'Shfaqe tekstin arabisht';
   feed().classList.toggle('no-ar', mode === 'tr' && !showAr);
+  zState();
 }
 function toggleAr() {
   // keep the ayah the reader is looking at in the same place
@@ -207,6 +231,15 @@ function build() {
   buildIndex();
   document.querySelectorAll('[data-mm]').forEach(b => b.onclick = () => { if (mode === b.dataset.mm) return; mode = b.dataset.mm; store.set('mMode2', mode); const p = page; scrollTo(0, 0); openAt(p); });
   $('#mAr').onclick = toggleAr;
+  const zb = $('#mZm'), zp = $('#mZmPop');
+  if (MK) { zb.setAttribute('aria-label', 'Големина на текстот'); }
+  const zOpen = o => { zp.hidden = !o; zb.setAttribute('aria-expanded', o); if (o) zState(); };
+  zb.onclick = e => { e.stopPropagation(); zOpen(zp.hidden); };
+  zp.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-z]'); if (b) setZoom(+b.dataset.z); });
+  $('#mZmAr').onclick = () => { toggleAr(); zState(); };
+  document.addEventListener('click', () => { if (!zp.hidden) zOpen(false); });
+  addEventListener('hashchange', () => zOpen(false));
+  zState();
   // "…" on every ayah: copy / share the translation with its place (user 14 Dec 2026, like his reference)
   feed().addEventListener('click', e => {
     const m = e.target.closest('.ay-menu button'), more = e.target.closest('.ay-more');
