@@ -1,6 +1,6 @@
-/* P5 (user 15-16 Dec 2026): blue look like ahmadalsayed.net. Only with the palette 'qielli' (the default).
+/* P5 (user 15 Dec 2026): blue look like ahmadalsayed.net. Only with the palette 'qielli' (the default).
    Night #061722/#0B2333, sky #5D9DC1, light sky #86BFDF, deep #2C6A8E, ink #1B4B66, paper #F0FAFF. */
-.p5-clock,.p5-hox,.p5-chg,.p5-soc,.p5-dots,.p5-bh,.p5-pf,.p5-fav{display:none}
+.p5-clock,.p5-hox,.p5-chg,.p5-soc,.p5-dots,.p5-bh,.p5-dk,.p5-pf,.p5-fav{display:none}
 
 /* header: flat night bar, hairline, round icon buttons */
 :root[data-pal="qielli"] .top{background:#061722!important;border-bottom:1px solid rgba(134,191,223,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -121,3 +121,19 @@
 :root[data-pal="qielli"] .p5-vid img{height:138px;right:-26px}
 :root[data-pal="qielli"] .p5-vid small{max-width:48%}
 @media (min-width:900px){:root[data-pal="qielli"] .hero .board{max-width:720px!important;margin:0 auto!important} :root[data-pal="qielli"] .hero .hero-stats.hs-out{max-width:720px!important;margin:16px auto 0!important} :root[data-pal="qielli"] .p5-hox{left:42%;right:-40px}}
+
+/* user 15 Dec 01:40: no hoxhas behind the numbers; numbers in one short row, the three dhikr lists right under them (one tap) */
+:root[data-pal="qielli"] .hero .hero-stats.hs-out{grid-template-columns:repeat(4,1fr)!important;padding:8px 2px!important;background:rgba(11,35,51,.7)}
+:root[data-pal="qielli"] .hero .hs-out>span{padding:6px 4px!important;text-align:center;font-size:11.5px!important}
+:root[data-pal="qielli"] .hero .hs-out b{font-size:22px!important}
+:root[data-pal="qielli"] .p5-dk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:720px;margin:10px auto 0}
+:root[data-pal="qielli"] .p5-dk button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:12px 10px 11px;border:0;border-radius:18px;text-align:left;cursor:pointer;color:#F0FAFF;background:linear-gradient(rgba(36,58,74,.82),rgba(20,36,48,.82));box-shadow:inset 0 1px 0 rgba(240,250,255,.2),0 14px 30px -16px rgba(0,10,15,.8)}
+:root[data-pal="qielli"] .p5-dk .ic{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgba(240,250,255,.1);color:#86BFDF}
+:root[data-pal="qielli"] .p5-dk .ic svg{width:19px;height:19px}
+:root[data-pal="qielli"] .p5-dk .tx{display:grid;gap:3px;min-width:0}
+:root[data-pal="qielli"] .p5-dk b{font:700 13.5px/1.15 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-pal="qielli"] .p5-dk small{font:500 11.5px/1 var(--body);color:#86BFDF}
+:root[data-pal="qielli"] .p5-dk button.now{background:linear-gradient(160deg,#86BFDF,#5D9DC1);color:#061722}
+:root[data-pal="qielli"] .p5-dk button.now .ic{background:#061722;color:#86BFDF}
+:root[data-pal="qielli"] .p5-dk button.now small{color:#1B4B66}
+:root[data-pal="qielli"] .p5-dk button:active{transform:scale(.97)}

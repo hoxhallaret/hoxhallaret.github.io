@@ -1,7 +1,7 @@
 /* P5 (user 15-16 Dec 2026, "publikoje bismilah"): the blue look like ahmadalsayed.net.
    Only active with the palette 'qielli' (the new default). Adds on Kreu: live clock, the favourite hoxha
    (clean cut-out from img/profil, rings behind), "Ndrysho hoxhën" sheet, quick buttons in one scrolling row,
-   different hoxhas behind the numbers; on each profile: book card + "Ligjëratat" card + "Hoxha im i preferuar".
+   the three dhikr lists under the numbers; on each profile: book card + "Ligjëratat" card + "Hoxha im i preferuar".
    Light: one 1-second timer only while Kreu is on screen, nothing on scroll except a passive listener. */
 (function () {
   'use strict';
@@ -64,26 +64,31 @@
         var m = row.scrollWidth - row.clientWidth, p = m > 0 ? row.scrollLeft / m : 0, n = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
         [].forEach.call(dots.children, function (d, i) { d.className = i === n ? 'on' : ''; });
       }, { passive: true });
-      // different hoxhas behind the numbers (user 15 Dec: never the quote pictures)
+      // user 15 Dec 01:40: "hiqi hoxhallarët nga këtu, vendos dhikret … të jetë sa më praktike" → no hoxhas behind the
+      // numbers; right under them the three dhikr lists, one tap opens the list (same as the Dhikri cards lower on Kreu)
       var st = $('#heroStats');
-      if (st) { var bh = D.createElement('div'); bh.className = 'p5-bh'; bh.setAttribute('aria-hidden', 'true'); bh.innerHTML = '<i></i><i></i><i></i>'; st.insertBefore(bh, st.firstChild); }
+      if (st) { var dk = D.createElement('div'); dk.className = 'p5-dk'; dk.id = 'p5Dk'; st.parentNode.insertBefore(dk, st.nextSibling);
+        dk.onclick = function (e) { var b = e.target.closest('[data-p5dm]'); if (!b) return; var t = D.querySelector('#tDhikr [data-dm="' + b.getAttribute('data-p5dm') + '"]');
+          if (t) t.click(); else location.hash = '#dhikri'; }; }
     }
-    paintHox(); paintBack(0);
+    paintHox(); paintDk();
   }
   function paintHox() {
     var k = favKey(), P = PR()[k], h = $('#p5Hox'), b = $('#p5Chg'); if (!P || !h) return;
     if (h.getAttribute('data-k') !== k) { h.setAttribute('data-k', k); h.innerHTML = '<img decoding="async" src="' + esc(md(P.img)) + '" alt="">'; }
     if (b) b.lastChild.textContent = T('Ndrysho hoxhën', 'Смени го оџата');
   }
-  var backI = 0;
-  function paintBack(step) {
-    var st = $('#heroStats .p5-bh'); if (!st) return;
-    var L = list().filter(function (k) { return k !== favKey(); }); if (!L.length) return;
-    backI = (backI + step) % L.length;
-    [].forEach.call(st.children, function (i, n) {
-      var k = L[(backI * 3 + n) % L.length], src = sm(PR()[k].img);
-      if (i.getAttribute('data-k') !== k) { i.setAttribute('data-k', k); i.style.backgroundImage = 'url("' + src + '")'; }
-    });
+  var IC = { m: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    e: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>',
+    s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>' };
+  function paintDk() {
+    var dk = $('#p5Dk'); if (!dk) return;
+    var nmK = { m: T('Mëngjesi', 'Утро'), e: T('Mbrëmja', 'Вечер'), s: T('Para gjumit', 'Пред спиење') };
+    var h = ['m', 'e', 's'].map(function (m) {
+      var t = D.querySelector('#tDhikr [data-dm="' + m + '"]'), sm2 = t && t.querySelector('small'), now = t && t.classList.contains('now');
+      return '<button type="button" data-p5dm="' + m + '"' + (now ? ' class="now"' : '') + '><span class="ic">' + IC[m] + '</span><span class="tx"><b>' + nmK[m] + '</b><small>' + esc(sm2 ? sm2.textContent : '') + '</small></span></button>';
+    }).join('');
+    if (dk.innerHTML !== h) dk.innerHTML = h;
   }
   var tick = 0;
   function clock() {
@@ -92,7 +97,6 @@
     var s = p(d.getHours()) + ':' + p(d.getMinutes());
     if (c.getAttribute('data-s') !== s) { c.setAttribute('data-s', s); c.innerHTML = s + '<small></small>'; }
     c.lastChild.textContent = ':' + p(d.getSeconds());
-    if (++tick % 6 === 0) paintBack(1);   // the hoxhas behind the numbers change every 6 s
   }
   setInterval(function () {
     if (D.hidden || !on()) return;
@@ -117,9 +121,9 @@
     sh.querySelector('.p5-gr').onclick = function (e) {
       var b = e.target.closest('button[data-k]'); if (!b) return;
       put('hx-fav', b.getAttribute('data-k')); put('hx-favauto', false);
-      paintHox(); paintBack(0); close();
+      paintHox(); close();
     };
-    sh.querySelector('.p5-auto input').onchange = function () { put('hx-favauto', this.checked); paintHox(); paintBack(0); };
+    sh.querySelector('.p5-auto input').onchange = function () { put('hx-favauto', this.checked); paintHox(); };
     D.body.appendChild(dim); D.body.appendChild(sh);
   }
 
@@ -141,7 +145,7 @@
       fb.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>' +
         (mine ? T('Hoxha yt i preferuar ✓', 'Твојот омилен оџа ✓') : T('Hoxha im i preferuar', 'Мојот омилен оџа'));
       fb.className = 'p5-fav' + (mine ? ' on' : ''); };
-    fb.onclick = function () { put('hx-fav', k); put('hx-favauto', false); paint(); paintHox(); paintBack(0);
+    fb.onclick = function () { put('hx-fav', k); put('hx-favauto', false); paint(); paintHox();
       try { window.HX.toast && window.HX.toast(T('U ruajt: ' + nm(k) + ' del në krye të Kreut.', 'Зачувано: ' + nm(k) + ' е на врвот на почетната.')); } catch (e) {} };
     paint();
     var facts = $('#hoxhaPage .pf-facts'); if (facts) facts.parentNode.insertBefore(fb, facts);
