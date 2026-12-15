@@ -174,3 +174,7 @@
 :root[data-pal] .hc-box{background:linear-gradient(160deg,var(--p5-1A5C88),var(--p5-103F61))!important}
 :root[data-pal] .v .th{background:linear-gradient(135deg,var(--p5-2C6A8E),var(--p5-123F5F))!important}
 :root[data-pal] .brand img{background:transparent!important}
+
+/* user 15 Dec 07:50 "publikoje": mosque arch photo faintly behind the hoxha (rings kept), so the hero is not one flat colour */
+:root[data-pal] .hero{background:linear-gradient(180deg,rgba(var(--p5r-0E3A5A),.7) 0,rgba(var(--p5r-134A70),.64) 360px,rgba(var(--p5r-15507A),.9) 620px,rgba(var(--p5r-1A5C88),1) 760px,rgba(var(--p5r-1A5C88),1) 100%),url(img/hark.webp) 62% -150px/125% auto no-repeat,var(--p5-15507A)!important}
+@media (min-width:900px){:root[data-pal] .hero{background:linear-gradient(180deg,rgba(var(--p5r-0E3A5A),.74) 0,rgba(var(--p5r-134A70),.7) 360px,rgba(var(--p5r-15507A),.92) 560px,rgba(var(--p5r-1A5C88),1) 700px,rgba(var(--p5r-1A5C88),1) 100%),url(img/hark.webp) 70% 30%/620px auto no-repeat,var(--p5-15507A)!important}}
