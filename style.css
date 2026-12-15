@@ -836,7 +836,7 @@ html.onb-on,html.onb-on body{overflow:hidden}
 .pf-pn.l{left:6%;width:27%;top:24%;background:var(--p1);background:linear-gradient(180deg,var(--p1),color-mix(in srgb,var(--p1) 70%,#000))}
 .pf-pn.r{right:6%;width:27%;top:30%;background:var(--p3);background:linear-gradient(180deg,var(--p3),color-mix(in srgb,var(--p3) 72%,#000))}
 .pf-pn.m{left:28%;width:44%;top:9%;z-index:1;background:var(--p2);background:linear-gradient(180deg,color-mix(in srgb,var(--p2) 88%,#fff),var(--p2) 55%,color-mix(in srgb,var(--p2) 70%,#000))}
-.pf-glow{position:absolute;left:50%;top:36%;width:86%;padding-top:86%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,240,215,.9),rgba(255,200,140,.35) 50%,transparent 72%);z-index:1;filter:blur(6px)}
+.pf-glow{position:absolute;left:50%;top:36%;width:86%;padding-top:86%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,240,215,.9),rgba(var(--ocr44,255,200,140),.35) 50%,transparent 72%);z-index:1;filter:blur(6px)}
 .pf-sweep{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.14) 45%,transparent 60%);z-index:2;mix-blend-mode:screen}
 .pf-person{position:absolute;left:50%;bottom:0;height:80%;max-width:none;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 12px 30px rgba(0,0,0,.45))}
 .pf-tag{position:absolute;z-index:4;left:4%;top:5%;transform:rotate(-5deg);background:#f2ebdf;color:#1a1410;font:700 clamp(19px,5.6vw,32px)/1 Hand,"Segoe Print",cursive;padding:9px 18px 11px;white-space:nowrap}
@@ -877,7 +877,7 @@ html.onb-on,html.onb-on body{overflow:hidden}
   .pf-facts{grid-template-columns:repeat(4,1fr)}
 }
 /* Kreu: hoxhallarët me profil — pamja e profilit (bardh e zi HD) mbi ngjyrën e vet me dritë pas */
-.fr.pfx,.fr.pfx.noimg{background:radial-gradient(46% 36% at 50% 36%,rgba(255,240,215,.75),rgba(255,200,140,.25) 50%,transparent 75%),var(--pc,#a8323e)!important}
+.fr.pfx,.fr.pfx.noimg{background:radial-gradient(46% 36% at 50% 36%,rgba(255,240,215,.75),rgba(var(--ocr44,255,200,140),.25) 50%,transparent 75%),var(--pc,#a8323e)!important}
 .fr.pfx img{height:88%;filter:drop-shadow(0 10px 22px rgba(0,0,0,.5))}
 /* Kreu: fotot pa profil (kryesisht vetëm koka) ngrihen mbi kutinë e emrit, që emri të mos mbulojë gojën/fytyrën */
 .fr:not(.pfx) img{bottom:56px;height:calc(97% - 56px)}
@@ -887,7 +887,7 @@ html.onb-on,html.onb-on body{overflow:hidden}
 .pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
 .pcard{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line2);transition:transform .2s}
 .pcard:hover{transform:translateY(-3px)}
-.pc-img{position:relative;display:block;aspect-ratio:4/4.2;overflow:hidden;background:radial-gradient(48% 40% at 50% 38%,rgba(255,240,215,.7),rgba(255,200,140,.22) 50%,transparent 76%),var(--pc,#a8323e)}
+.pc-img{position:relative;display:block;aspect-ratio:4/4.2;overflow:hidden;background:radial-gradient(48% 40% at 50% 38%,rgba(255,240,215,.7),rgba(var(--ocr44,255,200,140),.22) 50%,transparent 76%),var(--pc,#a8323e)}
 .pc-img img{position:absolute;left:50%;bottom:0;height:92%;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
 .pc-txt{display:grid;gap:3px;padding:12px 13px 14px}
 .pc-txt small{color:var(--sun);font:700 10.5px var(--body);letter-spacing:.14em;text-transform:uppercase}
@@ -903,7 +903,7 @@ html.onb-on,html.onb-on body{overflow:hidden}
 .pc-pn.l{left:6%;width:27%;top:24%;background:var(--p1)}
 .pc-pn.r{right:6%;width:27%;top:30%;background:var(--p3)}
 .pc-pn.m{left:28%;width:44%;top:9%;z-index:1;background:var(--p2);background:linear-gradient(180deg,color-mix(in srgb,var(--p2) 88%,#fff),var(--p2) 55%,color-mix(in srgb,var(--p2) 70%,#000))}
-.pc-glow{position:absolute;left:50%;top:36%;width:86%;padding-top:86%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,240,215,.85),rgba(255,200,140,.3) 50%,transparent 72%);z-index:1}
+.pc-glow{position:absolute;left:50%;top:36%;width:86%;padding-top:86%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,240,215,.85),rgba(var(--ocr44,255,200,140),.3) 50%,transparent 72%);z-index:1}
 .pc-hero img{position:absolute;left:50%;bottom:0;height:80%;width:auto;max-width:none;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
 .pc-tag{position:absolute;left:4%;top:4%;z-index:4;background:#f2ebdf;color:#1a1410;font:700 13px/1 Hand,"Segoe Print",cursive;font-size:7.6cqw;padding:5px 9px 6px;transform:rotate(-5deg);white-space:nowrap}
 .pc-title{position:absolute;left:0;right:0;bottom:7%;z-index:4;display:flex;flex-direction:column;align-items:center;text-transform:uppercase;font-family:var(--display);font-weight:800;letter-spacing:-.01em}
@@ -920,7 +920,7 @@ html.onb-on,html.onb-on body{overflow:hidden}
 .fr.pfh:hover .pc-hero img{transform:translateX(-50%) scale(1.04)}
 .fr.pfh .pc-tag{font-size:8.6cqw;max-width:92%;white-space:nowrap;line-height:1}
 .fr.pfh .pc-title span{font-size:8.4cqw}
-.fr-bar{flex:1;display:flex;align-items:center;padding:0 12px;font:700 12.5px/1 var(--body);color:var(--sun,#f3872e);background:#0c0907;white-space:nowrap}
+.fr-bar{flex:1;display:flex;align-items:center;padding:0 12px;font:700 12.5px/1 var(--body);color:var(--sun,var(--oc19,#f3872e));background:#0c0907;white-space:nowrap}
 
 /* shiriti: lartësi fikse (iPhone) + emri poshtë kur fytyra është shumë lart */
 .fr.pfh .pc-hero{aspect-ratio:auto;height:250px}.fr.pfh.mid .pc-hero{height:280px}.fr.pfh.big .pc-hero{height:312px}

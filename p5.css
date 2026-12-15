@@ -1,0 +1,123 @@
+/* P5 (user 15-16 Dec 2026): blue look like ahmadalsayed.net. Only with the palette 'qielli' (the default).
+   Night #061722/#0B2333, sky #5D9DC1, light sky #86BFDF, deep #2C6A8E, ink #1B4B66, paper #F0FAFF. */
+.p5-clock,.p5-hox,.p5-chg,.p5-soc,.p5-dots,.p5-bh,.p5-pf,.p5-fav{display:none}
+
+/* header: flat night bar, hairline, round icon buttons */
+:root[data-pal="qielli"] .top{background:#061722!important;border-bottom:1px solid rgba(134,191,223,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-pal="qielli"] .icon-btn{border-color:rgba(134,191,223,.24);background:rgba(240,250,255,.04);color:#F0FAFF}
+
+/* bottom bar: like the takvim — sky frame, dark strip with torn paper edges, current page = sky block */
+:root[data-pal="qielli"] .tabs{background:linear-gradient(160deg,#86BFDF,#5D9DC1 55%,#2C6A8E)!important;border:0!important;box-shadow:0 -10px 30px -14px rgba(0,10,15,.8);border-radius:22px 22px 0 0;padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px))!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-pal="qielli"] .tabs::before{content:"";position:absolute;left:6px;right:6px;top:6px;bottom:calc(8px + env(safe-area-inset-bottom,0px));background:#081c2a;clip-path:polygon(0.00% 1.0px,2.50% 2.2px,5.00% 1.5px,7.50% 2.4px,10.00% 2.5px,12.50% 0.3px,15.00% 0.1px,17.50% 3.3px,20.00% 1.0px,22.50% 0.9px,25.00% 4.0px,27.50% 1.9px,30.00% 3.3px,32.50% 1.9px,35.00% 2.6px,37.50% 0.6px,40.00% 2.5px,42.50% 3.5px,45.00% 2.1px,47.50% 3.0px,50.00% 2.7px,52.50% 0.3px,55.00% 3.0px,57.50% 2.4px,60.00% 1.2px,62.50% 0.1px,65.00% 3.5px,67.50% 1.9px,70.00% 2.9px,72.50% 3.5px,75.00% 2.9px,77.50% 3.7px,80.00% 1.6px,82.50% 3.2px,85.00% 1.8px,87.50% 3.7px,90.00% 3.5px,92.50% 0.4px,95.00% 0.5px,97.50% 0.9px,100.00% 3.9px,calc(100% - 1.7px) 7.14%,calc(100% - 2.5px) 14.29%,calc(100% - 1.2px) 21.43%,calc(100% - 2.0px) 28.57%,calc(100% - 1.5px) 35.71%,calc(100% - 1.4px) 42.86%,calc(100% - 2.3px) 50.00%,calc(100% - 2.3px) 57.14%,calc(100% - 3.6px) 64.29%,calc(100% - 2.7px) 71.43%,calc(100% - 3.7px) 78.57%,calc(100% - 3.4px) 85.71%,calc(100% - 4.0px) 92.86%,100.00% calc(100% - 2.7px),97.50% calc(100% - 0.7px),95.00% calc(100% - 3.4px),92.50% calc(100% - 3.9px),90.00% calc(100% - 3.6px),87.50% calc(100% - 2.3px),85.00% calc(100% - 2.9px),82.50% calc(100% - 0.8px),80.00% calc(100% - 3.3px),77.50% calc(100% - 2.3px),75.00% calc(100% - 1.1px),72.50% calc(100% - 0.3px),70.00% calc(100% - 3.4px),67.50% calc(100% - 4.0px),65.00% calc(100% - 0.4px),62.50% calc(100% - 3.2px),60.00% calc(100% - 1.6px),57.50% calc(100% - 0.6px),55.00% calc(100% - 1.2px),52.50% calc(100% - 3.1px),50.00% calc(100% - 3.5px),47.50% calc(100% - 0.2px),45.00% calc(100% - 2.5px),42.50% calc(100% - 0.2px),40.00% calc(100% - 2.9px),37.50% calc(100% - 1.3px),35.00% calc(100% - 3.5px),32.50% calc(100% - 3.9px),30.00% calc(100% - 2.0px),27.50% calc(100% - 4.0px),25.00% calc(100% - 1.2px),22.50% calc(100% - 0.3px),20.00% calc(100% - 2.4px),17.50% calc(100% - 0.1px),15.00% calc(100% - 0.8px),12.50% calc(100% - 1.6px),10.00% calc(100% - 2.4px),7.50% calc(100% - 0.6px),5.00% calc(100% - 0.2px),2.50% calc(100% - 3.5px),0.00% calc(100% - 1.3px),3.8px 92.86%,3.6px 85.71%,1.5px 78.57%,1.8px 71.43%,2.1px 64.29%,2.6px 57.14%,2.4px 50.00%,2.2px 42.86%,2.5px 35.71%,3.8px 28.57%,2.0px 21.43%,1.7px 14.29%,2.9px 7.14%);z-index:0;pointer-events:none}
+:root[data-pal="qielli"] .tabs a{position:relative;z-index:1;color:rgba(240,250,255,.66);margin:5px 1px;padding:5px 0 6px;border-radius:12px}
+:root[data-pal="qielli"] .tabs a[aria-current="page"]{background:linear-gradient(160deg,#86BFDF,#5D9DC1);color:#061722}
+:root[data-pal="qielli"] .tabs a[aria-current="page"] .ic{background:none;box-shadow:none}
+:root[data-pal="qielli"] .tabs a[aria-current="page"] .ic svg{filter:none}
+
+/* ---------- Kreu hero ---------- */
+:root[data-pal="qielli"] .hero{background:linear-gradient(180deg,#061722,#0B2333 70%,#0d2a3d)!important;min-height:0!important;display:block!important}
+:root[data-pal="qielli"] .hero::after,:root[data-pal="qielli"] .hero::before{display:none!important}
+:root[data-pal="qielli"] .hero-wall,:root[data-pal="qielli"] .hero .leaves,:root[data-pal="qielli"] .hero canvas,:root[data-pal="qielli"] .hero .clip,:root[data-pal="qielli"] .paper-hox,:root[data-pal="qielli"] .hero .socials,:root[data-pal="qielli"] #heroNext{display:none!important}
+:root[data-pal="qielli"] .hero .wrap{padding:18px 14px 20px!important;display:block!important;text-align:left!important}
+:root[data-pal="qielli"] .hero .board{transform:none!important;translate:none!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;width:100%!important;max-width:560px;border-radius:0!important;display:flex;flex-direction:column;position:relative}
+:root[data-pal="qielli"] .hero .board .paper{display:contents}
+:root[data-pal="qielli"] .hero .paper .hero-time{order:1;position:relative;z-index:2;justify-content:flex-start;margin:0 0 6px!important;color:#86BFDF;font:500 13px/1.2 var(--body);letter-spacing:0;text-transform:none}
+:root[data-pal="qielli"] .hero .paper .hero-time i{background:#86BFDF;box-shadow:0 0 0 4px rgba(134,191,223,.18)}
+:root[data-pal="qielli"] .p5-clock{display:block;order:2;position:relative;z-index:2;font:800 64px/1 var(--display);letter-spacing:-.03em;color:#F0FAFF;font-variant-numeric:tabular-nums;min-height:64px}
+:root[data-pal="qielli"] .p5-clock small{font-size:22px;color:#86BFDF;margin-left:2px;letter-spacing:0}
+:root[data-pal="qielli"] .hero .paper h1.hero-word,:root[data-pal="qielli"] .hero .paper h1.hero-word.hw-long{order:3;position:relative;z-index:2;justify-self:start;align-self:flex-start;text-align:left;max-width:62%;margin:16px 0 0!important;padding:0!important;font:800 38px/1.04 var(--display)!important;letter-spacing:-.02em!important;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#F0FAFF!important;color:#F0FAFF!important;text-shadow:0 2px 18px rgba(0,10,15,.6)}
+:root[data-pal="qielli"] .p5-hox{display:flex;position:absolute;right:-14px;top:-4px;width:64%;height:262px;justify-content:flex-end;align-items:flex-end;z-index:1;pointer-events:none;isolation:isolate}
+:root[data-pal="qielli"] .p5-hox::before{content:"";position:absolute;left:-30%;right:-20%;top:-26%;bottom:-6%;z-index:-1;background:repeating-radial-gradient(circle at 58% 36%,rgba(255,255,255,.2) 0 1.2px,transparent 1.4px 18px),radial-gradient(42% 42% at 58% 36%,#86BFDF 0%,rgba(93,157,193,.55) 50%,transparent 85%);-webkit-mask-image:radial-gradient(56% 56% at 58% 38%,#000 45%,transparent 92%);mask-image:radial-gradient(56% 56% at 58% 38%,#000 45%,transparent 92%)}
+:root[data-pal="qielli"] .p5-hox img{height:100%;width:auto;max-width:none;object-fit:contain;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+:root[data-pal="qielli"] .p5-chg{display:inline-flex;order:4;align-self:flex-end;position:relative;z-index:3;align-items:center;gap:5px;height:28px;margin:22px 4px 8px 0;padding:0 10px 0 8px;border:0;border-radius:999px;font:600 10.5px/1 var(--body);color:#F0FAFF;background:linear-gradient(rgba(36,58,74,.82),rgba(20,36,48,.82));box-shadow:inset 0 1px 0 rgba(240,250,255,.22),0 14px 34px -16px rgba(0,10,15,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
+:root[data-pal="qielli"] .p5-chg svg{width:13px;height:13px;color:#86BFDF}
+
+/* takvim: same form as the old orange box, in blue; 7 prayers in one row, short cells */
+:root[data-pal="qielli"] .hero .board .htimes{order:5;position:relative;z-index:3;width:auto!important;margin:0!important;padding:6px!important;border-radius:24px;background:linear-gradient(160deg,#86BFDF,#5D9DC1 55%,#2C6A8E);box-shadow:0 18px 40px -18px rgba(0,10,15,.85)}
+:root[data-pal="qielli"] .htimes .hnext{margin:0 0 6px!important;padding:12px 14px!important;background:#061722!important;border-radius:18px!important;color:#F0FAFF!important;box-shadow:inset 0 1px 0 rgba(240,250,255,.08)!important}
+:root[data-pal="qielli"] .htimes .hnext .hn-l b{color:#86BFDF!important}
+:root[data-pal="qielli"] .htimes .hnext small{color:rgba(240,250,255,.66)!important}
+:root[data-pal="qielli"] .htimes .hnext .hn-c{color:#F0FAFF!important}
+:root[data-pal="qielli"] .htimes .hgrid{background:#081c2a!important;padding:4px!important;gap:0!important;box-shadow:none!important}
+:root[data-pal="qielli"] .htimes .hcard{border-radius:0!important;border-right:1px solid rgba(134,191,223,.12)!important;padding:7px 0 6px!important;background:transparent!important}
+:root[data-pal="qielli"] .htimes .hcard:last-child{border-right:0!important}
+:root[data-pal="qielli"] .htimes .hcard .hc-i{color:#86BFDF!important}
+:root[data-pal="qielli"] .htimes .hcard .hc-n{color:rgba(240,250,255,.8)!important}
+:root[data-pal="qielli"] .htimes .hcard.next{background:linear-gradient(160deg,#86BFDF,#5D9DC1)!important;border-radius:10px!important;border-right:0!important;box-shadow:none!important}
+:root[data-pal="qielli"] .htimes .hcard.next .hc-i,:root[data-pal="qielli"] .htimes .hcard.next .hc-n,:root[data-pal="qielli"] .htimes .hcard.next .hc-t{color:#061722!important}
+
+/* quick buttons: one row that slides sideways, in order */
+:root[data-pal="qielli"] .hero .paper .hero-cta{order:6;display:flex!important;flex-wrap:nowrap;grid-template-columns:none!important;gap:10px!important;width:auto!important;max-width:none!important;margin:14px -14px 0!important;padding:2px 14px 6px!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scrollbar-width:none}
+:root[data-pal="qielli"] .hero .paper .hero-cta::-webkit-scrollbar{display:none}
+:root[data-pal="qielli"] .hero .paper .hero-cta .btn{flex:none;display:inline-flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:10px!important;height:52px;min-height:52px!important;padding:0 20px 0 6px!important;border-radius:999px!important;border:0!important;font:600 15px/1 var(--body)!important;color:#F0FAFF!important;background:linear-gradient(rgba(36,58,74,.82),rgba(20,36,48,.82))!important;box-shadow:inset 0 1px 0 rgba(240,250,255,.22),0 14px 34px -16px rgba(0,10,15,.7)!important;scroll-snap-align:start;text-align:left;white-space:nowrap}
+:root[data-pal="qielli"] .hero .paper .hero-cta .btn svg{width:40px!important;height:40px!important;padding:10px;box-sizing:border-box;border-radius:50%;background:rgba(240,250,255,.1);color:#86BFDF!important;flex:none}
+:root[data-pal="qielli"] .hero .paper .hero-cta .btn-sun svg{background:linear-gradient(160deg,#86BFDF,#5D9DC1);color:#061722!important}
+:root[data-pal="qielli"] .p5-soc{display:inline-flex}
+:root[data-pal="qielli"] .p5-dots{display:flex;order:7;justify-content:center;gap:6px;margin:10px 0 0}
+:root[data-pal="qielli"] .p5-dots i{width:6px;height:6px;border-radius:3px;background:rgba(134,191,223,.35);transition:width .25s,background .25s}
+:root[data-pal="qielli"] .p5-dots i.on{width:22px;background:#86BFDF}
+
+/* numbers with different hoxhas behind (they change by themselves) */
+:root[data-pal="qielli"] .hero .hero-stats.hs-out{position:relative;isolation:isolate;overflow:hidden;display:grid!important;grid-template-columns:1fr 1fr;gap:0;max-width:560px;margin:16px 0 0!important;padding:10px 4px;border-radius:22px;background:#0B2333;box-shadow:inset 0 0 0 1px rgba(134,191,223,.12);text-align:left;justify-content:stretch!important}
+:root[data-pal="qielli"] .hero .hs-out>span{position:relative;z-index:2;margin:0!important;padding:10px 16px;font:400 13px/1.3 var(--body);color:#86BFDF}
+:root[data-pal="qielli"] .hero .hs-out b{font:800 32px/1.05 var(--display)!important;color:#F0FAFF!important}
+:root[data-pal="qielli"] .p5-bh{display:grid;grid-template-columns:repeat(3,1fr);position:absolute;inset:0;z-index:0;pointer-events:none}
+:root[data-pal="qielli"] .p5-bh::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,35,51,.92) 0%,rgba(11,35,51,.55) 55%,rgba(11,35,51,.35))}
+:root[data-pal="qielli"] .p5-bh i{display:block;background:no-repeat 50% 100%/auto 92%,repeating-radial-gradient(circle at 50% 40%,rgba(255,255,255,.12) 0 1.2px,transparent 1.4px 15px),radial-gradient(80% 70% at 50% 42%,#2f6a8c,#0f2c40 78%);opacity:.85;transition:background-image .6s}
+
+/* the hoxha carousel: light-sky cards with thin rings behind the hoxha (his Bekir card) */
+:root[data-pal="qielli"] #hoxCar .pc-hero{background:repeating-radial-gradient(circle at 50% 42%,rgba(255,255,255,.32) 0 1.2px,transparent 1.4px 17px),radial-gradient(90% 75% at 50% 40%,#cfe6f2 0%,#86BFDF 45%,#4f8fb5 100%)!important}
+:root[data-pal="qielli"] #hoxCar .pc-pn,:root[data-pal="qielli"] #hoxCar .pc-glow{display:none!important}
+:root[data-pal="qielli"] #hoxCar .cf-beam{background:radial-gradient(50% 60% at 50% 0%,rgba(134,191,223,.35),transparent 70%)!important}
+
+/* ---------- "Hoxha yt i preferuar" sheet ---------- */
+.p5-dim{position:fixed;inset:0;z-index:95;background:rgba(0,10,15,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.p5-sheet{position:fixed;left:0;right:0;bottom:0;z-index:96;max-width:620px;margin:0 auto;max-height:86vh;overflow-y:auto;padding:10px 20px calc(22px + env(safe-area-inset-bottom,0px));border-radius:28px 28px 0 0;background:linear-gradient(180deg,#0f2c40,#0B2333);color:#F0FAFF;box-shadow:0 -20px 50px -10px rgba(0,10,15,.8),inset 0 1px 0 rgba(134,191,223,.2)}
+.p5-grab{display:block;width:40px;height:4px;border-radius:2px;margin:0 auto 14px;background:rgba(134,191,223,.4)}
+.p5-sheet h2{margin:0;font:800 24px/1.1 var(--display);color:#F0FAFF}
+.p5-sheet>p{margin:8px 0 16px;font:400 14px/1.45 var(--body);color:#86BFDF}
+.p5-gr{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px}
+.p5-gr button{display:grid;justify-items:center;gap:7px;padding:0;border:0;background:none;color:#F0FAFF;cursor:pointer;font:700 12px/1.2 var(--body);text-align:center}
+.p5-gr span{display:block;position:relative;width:84px;height:84px;border-radius:50%;overflow:hidden;background:repeating-radial-gradient(circle at 50% 46%,rgba(255,255,255,.32) 0 1px,transparent 1.2px 9px),radial-gradient(90% 75% at 50% 40%,#cfe6f2 0%,#86BFDF 45%,#4f8fb5 100%);box-shadow:0 0 0 2px rgba(134,191,223,.25)}
+.p5-gr img{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;transform:translateX(-50%)}
+.p5-gr button.on span{box-shadow:0 0 0 3px #86BFDF,0 0 0 6px rgba(134,191,223,.25)}
+.p5-gr button.on span::after{content:"✓";position:absolute;right:6px;top:6px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#86BFDF;color:#061722;font:800 12px/1 var(--body)}
+.p5-auto{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:20px 0 0;padding:14px 16px;border-radius:18px;background:rgba(240,250,255,.06);box-shadow:inset 0 0 0 1px rgba(134,191,223,.16);font:500 15px/1.2 var(--body);cursor:pointer}
+.p5-auto input{position:absolute;opacity:0;pointer-events:none}
+.p5-auto i{position:relative;flex:none;width:46px;height:26px;border-radius:13px;background:rgba(240,250,255,.18);transition:background .2s}
+.p5-auto i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.p5-auto input:checked+i{background:#5D9DC1}
+.p5-auto input:checked+i::after{transform:translateX(20px)}
+.p5-close{display:block;width:100%;height:50px;margin:14px 0 0;border:0;border-radius:999px;background:#F0FAFF;color:#061722;font:700 15px/1 var(--body);cursor:pointer}
+
+/* ---------- hoxha profile: light book card + lectures card (their material page) ---------- */
+:root[data-pal="qielli"] #hoxhaPage .pf-hero,:root[data-pal="qielli"] #hoxhaPage .pf-who{display:none!important}
+:root[data-pal="qielli"] .p5-pf{display:block;position:relative;max-width:520px;height:340px;margin:18px auto 0;padding:0 14px}
+:root[data-pal="qielli"] .p5-book{position:absolute;left:14px;top:0;width:58%;height:306px;border-radius:24px;overflow:hidden;background:#F0FAFF;color:#1B4B66;box-shadow:0 20px 40px -20px rgba(0,10,15,.8)}
+:root[data-pal="qielli"] .p5-book .tg{display:inline-block;margin:20px 0 0 16px;padding:6px 8px;border-radius:6px;background:#2C6A8E;color:#F0FAFF;font:700 10px/1 var(--body);letter-spacing:.14em}
+:root[data-pal="qielli"] .p5-book h1{margin:12px 16px 0;font:800 28px/1 var(--display);letter-spacing:-.02em;color:#1B4B66}
+:root[data-pal="qielli"] .p5-book p{margin:8px 16px 0;font:400 11.5px/1.35 var(--body);color:#2C6A8E}
+:root[data-pal="qielli"] .p5-book .im{position:absolute;left:0;right:0;bottom:0;height:150px;background:repeating-radial-gradient(circle at 50% 42%,rgba(255,255,255,.32) 0 1.2px,transparent 1.4px 17px),radial-gradient(90% 75% at 50% 40%,#cfe6f2 0%,#86BFDF 45%,#4f8fb5 100%)}
+:root[data-pal="qielli"] .p5-book .im img{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;transform:translateX(-50%)}
+:root[data-pal="qielli"] .p5-vid{position:absolute;right:14px;top:150px;width:58%;height:180px;border-radius:22px;overflow:hidden;isolation:isolate;text-decoration:none;color:#F0FAFF;background:repeating-radial-gradient(circle at 78% 50%,rgba(255,255,255,.26) 0 1.2px,transparent 1.4px 16px),radial-gradient(70% 90% at 78% 45%,#86BFDF,#2C6A8E 60%,#0f2c40);box-shadow:0 22px 44px -18px rgba(0,10,15,.9),inset 0 1px 0 rgba(240,250,255,.2)}
+:root[data-pal="qielli"] .p5-vid b{position:absolute;left:14px;top:22px;z-index:2;font:800 19px/1 var(--display)}
+:root[data-pal="qielli"] .p5-vid small{position:absolute;left:14px;top:48px;z-index:2;max-width:52%;font:400 10.5px/1.3 var(--body);color:#D8EAF4}
+:root[data-pal="qielli"] .p5-vid .pl{position:absolute;left:14px;bottom:16px;z-index:2;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#F0FAFF;color:#061722}
+:root[data-pal="qielli"] .p5-vid .pl svg{width:20px;height:20px;margin-left:2px}
+:root[data-pal="qielli"] .p5-vid img{position:absolute;right:-12px;bottom:0;height:160px;width:auto;max-width:none;z-index:1}
+:root[data-pal="qielli"] .p5-fav{display:inline-flex;align-items:center;gap:10px;height:46px;margin:4px 0 16px;padding:0 22px 0 16px;border:0;border-radius:999px;background:linear-gradient(160deg,#86BFDF,#5D9DC1);color:#061722;font:700 14.5px/1 var(--body);cursor:pointer;box-shadow:0 14px 30px -16px rgba(0,10,15,.8)}
+:root[data-pal="qielli"] .p5-fav svg{width:18px;height:18px}
+:root[data-pal="qielli"] .p5-fav.on{background:#F0FAFF}
+:root[data-pal="qielli"] #hoxhaPage .pf-acts .btn-sun:first-child{display:none}
+:root[data-pal="qielli"] #hoxhaPage .pf-fact{background:#0B2333;box-shadow:inset 0 0 0 1px rgba(134,191,223,.14)}
+:root[data-pal="qielli"] #hoxhaPage .pf-fact small{color:#86BFDF}
+@media (min-width:900px){:root[data-pal="qielli"] .p5-hox{width:46%} :root[data-pal="qielli"] .hero .board{margin:0 auto!important} :root[data-pal="qielli"] .hero .hero-stats.hs-out{margin:16px auto 0!important;grid-template-columns:repeat(4,1fr)}}
+
+/* fixes after the first look on the phone */
+:root[data-pal="qielli"] .hero .board .paper{text-align:left!important;justify-items:start!important}
+:root[data-pal="qielli"] .hero .paper .hero-cta{justify-content:flex-start!important}
+:root[data-pal="qielli"] .hero .hero-stats.hs-out{width:100%!important;box-sizing:border-box}
+:root[data-pal="qielli"] .p5-hox{right:-64px;top:10px;height:250px;width:auto;left:30%}
+:root[data-pal="qielli"] .p5-vid img{height:138px;right:-26px}
+:root[data-pal="qielli"] .p5-vid small{max-width:48%}
+@media (min-width:900px){:root[data-pal="qielli"] .hero .board{max-width:720px!important;margin:0 auto!important} :root[data-pal="qielli"] .hero .hero-stats.hs-out{max-width:720px!important;margin:16px auto 0!important} :root[data-pal="qielli"] .p5-hox{left:42%;right:-40px}}

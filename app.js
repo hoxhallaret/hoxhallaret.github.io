@@ -35,17 +35,19 @@ const ICON = {
 const root = document.documentElement;
 const th = store.get('theme', null); if (th) root.dataset.theme = th;
 /* app colour (palettes.css, user 30 Nov). '' = the default look (black with brown), unchanged. */
-const PALS = [['', 'E zezë me kafe', '#2a1506', '#f3872e'], ['zeze', 'E zezë', '#000000', '#a3a3a3'], ['bardhe', 'E bardhë', '#f6efe8', '#d96a12'],
+/* 16 Dec 2026 (P5, user "publikoje"): 'qielli' = the new blue look like ahmadalsayed.net, now the DEFAULT for everyone.
+   The old default "E zezë me kafe" is kept as a choice: it is stored as 'kafe' (no palette rules = the old look). */
+const PALS = [['qielli', 'Blu e natës', '#061722', '#5D9DC1'], ['', 'E zezë me kafe', '#2a1506', '#f3872e'], ['zeze', 'E zezë', '#000000', '#a3a3a3'], ['bardhe', 'E bardhë', '#f6efe8', '#d96a12'],
   ['kuqe', 'E kuqe', '#3b0a0c', '#ef4444'], ['pink', 'Pink', '#3b0a26', '#ec4899'], ['zezepink', 'E zezë me pink', '#000000', '#ec4899'],
   ['jeshile', 'Jeshile', '#052e1f', '#10b981'], ['verdhe', 'E verdhë', '#2e2405', '#eab308'],
   ['perendim', 'Gradient perëndimi', '#2a0a3a', '#c2410c'], ['det', 'Gradient deti', '#03142b', '#0f766e']];
 function setPal(k) {
-  const pal = k === 'bardhe' ? '' : k;
-  if (pal) root.dataset.pal = pal; else delete root.dataset.pal;
-  store.set('pal', pal || null);
+  const pal = k === 'bardhe' || k === '' ? 'kafe' : k;
+  root.dataset.pal = pal;
+  store.set('pal', pal);
   root.dataset.theme = k === 'bardhe' ? 'light' : 'dark'; store.set('theme', root.dataset.theme);
 }
-const curPal = () => root.dataset.pal || (root.dataset.theme === 'light' ? 'bardhe' : '');
+const curPal = () => { const p = root.dataset.pal; return p && p !== 'kafe' ? p : (root.dataset.theme === 'light' ? 'bardhe' : ''); };
 const palHTML = () => `<div class="pals" role="group" aria-label="Ngjyra e aplikacionit">${PALS.map(([k, n, a, b]) =>
   `<button type="button" class="palsw" data-pal="${k}" aria-pressed="${curPal() === k}" aria-label="${n}" title="${n}" style="background:linear-gradient(135deg,${a} 0 50%,${b} 50% 100%)"></button>`).join('')}</div>
   <p class="palname">${(PALS.find(p => p[0] === curPal()) || PALS[0])[1]}</p>`;
