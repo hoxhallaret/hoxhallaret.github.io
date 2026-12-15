@@ -68,6 +68,8 @@
       // numbers; right under them the three dhikr lists, one tap opens the list (same as the Dhikri cards lower on Kreu)
       var st = $('#heroStats');
       if (st) { var dk = D.createElement('div'); dk.className = 'p5-dk'; dk.id = 'p5Dk'; st.parentNode.insertBefore(dk, st.nextSibling);
+        // user: "shënoje Dhikret e ditës, pastaj poshtë ajo" → the title first, the three buttons under it
+        var dh = D.createElement('h2'); dh.className = 'p5-dkh'; dh.id = 'p5Dkh'; st.parentNode.insertBefore(dh, dk);
         dk.onclick = function (e) { var b = e.target.closest('[data-p5dm]'); if (!b) return; var t = D.querySelector('#tDhikr [data-dm="' + b.getAttribute('data-p5dm') + '"]');
           if (t) t.click(); else location.hash = '#dhikri'; }; }
     }
@@ -83,6 +85,7 @@
     s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>' };
   function paintDk() {
     var dk = $('#p5Dk'); if (!dk) return;
+    var dh = $('#p5Dkh'); if (dh) dh.innerHTML = T('<b>Dhikret</b> <span>e ditës</span>', '<b>Зикрови</b> <span>за денот</span>');
     var nmK = { m: T('Mëngjesi', 'Утро'), e: T('Mbrëmja', 'Вечер'), s: T('Para gjumit', 'Пред спиење') };
     var h = ['m', 'e', 's'].map(function (m) {
       var t = D.querySelector('#tDhikr [data-dm="' + m + '"]'), sm2 = t && t.querySelector('small'), now = t && t.classList.contains('now');
