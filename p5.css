@@ -140,3 +140,9 @@
 :root[data-pal="qielli"] .p5-dkh{display:block;max-width:720px;margin:20px auto 0;padding:0 2px;font:700 20px/1.1 var(--display);color:#F0FAFF;letter-spacing:-.01em;text-align:left}
 :root[data-pal="qielli"] .p5-dkh b{font-weight:700}
 :root[data-pal="qielli"] .p5-dkh span{font-family:PoppinsReg,var(--body);font-weight:400;font-style:normal;color:#86BFDF}
+
+/* user 15 Dec 05:50: rings centred on the hoxha's head (not above it) */
+:root[data-pal="qielli"] .p5-hox::before{content:none}
+:root[data-pal="qielli"] .p5-hw{position:relative;display:block;height:100%;isolation:isolate}
+:root[data-pal="qielli"] .p5-hw img{position:relative;z-index:1;display:block}
+:root[data-pal="qielli"] .p5-hw::before{content:"";position:absolute;left:var(--hx);top:var(--hy);width:400px;height:400px;transform:translate(-50%,-50%);z-index:0;pointer-events:none;background:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.2) 0 1.2px,transparent 1.4px 18px),radial-gradient(circle at 50% 50%,#86BFDF 0%,rgba(93,157,193,.55) 22%,transparent 46%);-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 30%,transparent 50%);mask-image:radial-gradient(circle at 50% 50%,#000 30%,transparent 50%)}

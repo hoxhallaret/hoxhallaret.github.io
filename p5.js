@@ -75,9 +75,22 @@
     }
     paintHox(); paintDk();
   }
+  var HEAD = {"abdyl":[49.2,28.2],"agim":[61.0,21.3],"ahmed":[46.7,22.8],"amir":[52.8,20.2],"arif":[53.0,20.5],"bajram":[62.0,22.3],"bedri":[44.4,28.6],"bekir":[50.2,20.9],"bexhet":[45.5,23.5],"blerim":[51.7,35.6],"dauti":[39.1,24.6],"ekrem":[46.8,29.3],"enis":[50.9,18.4],"enver":[45.5,18.6],"erald":[44,24],"ernes":[41.7,21.1],"fatmir":[50.5,24.5],"ferid":[50.1,24.9],"fitim":[46.9,23.3],"hajredin":[46.9,23.1],"hasan":[49.0,26.1],"ismail":[47.1,19.1],"jusuf":[51.1,29.5],"kujtim":[42.5,16.4],"lukman":[49.8,21.0],"mazllam":[45.4,24.8],"metush":[44.5,24.4],"mirel":[53.6,18.2],"muharem":[51.9,18.6],"nehat":[52.2,28.3],"omer":[50.3,22.3],"ramadan":[62,30],"refat":[58.9,28.4],"remzi":[49.3,28.4],"sabahudin":[46.4,18.9],"sabit":[45.4,26.1],"sadullah":[42.2,25.0],"selman":[46.7,26.7],"shefqet":[34.4,28.1],"talha":[49.9,25.7],"ubejd":[54.9,20.7],"uvejs":[44.3,22.8],"vedat":[59.8,20.8],"xheladin":[51.9,27.5],"zekerija":[48.4,22.4],"zeki":[48.8,27.0]};
+  // the whole head always shows: if a photo puts the head too far right (cut by the screen edge), slide it left
+  function fitHox() {
+    var w = $('#p5Hox .p5-hw'), im = w && w.firstChild, bd = $('#hero .board'); if (!im || !im.naturalWidth || !bd) return;
+    var c = HEAD[$('#p5Hox').getAttribute('data-k')] || [50, 22];
+    w.style.transform = '';
+    var r = im.getBoundingClientRect(), B = bd.getBoundingClientRect(); if (!r.width) return;
+    var dx = Math.min(0, (B.left + B.width * 0.72) - (r.left + r.width * c[0] / 100));
+    if (dx) w.style.transform = 'translateX(' + Math.round(dx) + 'px)';
+  }
+  addEventListener('resize', function () { requestAnimationFrame(fitHox); }, { passive: true });
   function paintHox() {
     var k = favKey(), P = PR()[k], h = $('#p5Hox'), b = $('#p5Chg'); if (!P || !h) return;
-    if (h.getAttribute('data-k') !== k) { h.setAttribute('data-k', k); h.innerHTML = '<img decoding="async" src="' + esc(md(P.img)) + '" alt="">'; }
+    // user 15 Dec 05:50: the rings sit exactly behind the hoxha's head (head centre of every cut-out, % of the photo)
+    if (h.getAttribute('data-k') !== k) { var c = HEAD[k] || [50, 22]; h.setAttribute('data-k', k); h.innerHTML = '<span class="p5-hw" style="--hx:' + c[0] + '%;--hy:' + c[1] + '%"><img decoding="async" src="' + esc(md(P.img)) + '" alt=""></span>'; h.firstChild.firstChild.onload = fitHox; }
+    fitHox();
     if (b) b.lastChild.textContent = T('Ndrysho hoxhën', 'Смени го оџата');
   }
   var IC = { m: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
