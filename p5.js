@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var R = document.documentElement, D = document;
-  var on = function () { return R.getAttribute('data-pal') === 'qielli'; };
+  var on = function () { return true; }; // user 15 Dec: the new look stays in every colour
   var $ = function (s, r) { return (r || D).querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var get = function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
