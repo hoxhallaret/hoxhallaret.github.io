@@ -45,7 +45,7 @@ if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.ma
 /* user 4 Dec: no zoom with a double tap or two fingers (iPhone ignores user-scalable=no); bigger text only in Cilësimet */
 (function(){var d=document,s=function(e){e.preventDefault()},o={passive:false};d.addEventListener('gesturestart',s,o);d.addEventListener('gesturechange',s,o);/* 2-3 quick taps on text/empty space: no zoom (buttons, links, fields keep working: the tespih counts every fast tap) */
 var t0=0;d.addEventListener('touchend',function(e){var n=Date.now(),g=e.target&&e.target.closest&&e.target.closest('button,a,input,textarea,select,label,summary,[role=button],[data-tap],[contenteditable]');if(!g&&n-t0<400&&e.cancelable)e.preventDefault();t0=n},o);d.addEventListener('dblclick',s,o);})();</script>
-<link rel="stylesheet" href="style.css?v=82">
+<link rel="stylesheet" href="style.css?v=83">
 <link rel="stylesheet" href="palettes.css?v=3">
 <link rel="stylesheet" href="rregullat.css?v=68">
 <link rel="stylesheet" href="p5.css?v=12">

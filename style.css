@@ -984,3 +984,8 @@ html.onb-on,html.onb-on body{overflow:hidden}
 /* user 15 Dec 07:25 (iPhone from the Home Screen): the sticky top bar sits under the clock/battery strip (top = safe area),
    so the page itself must start below that strip; otherwise the bar covers the top of every page (date, hoxha head). */
 body{padding-top:env(safe-area-inset-top,0px)}
+
+/* user 15 Dec 07:52 (big iPhone, 430 px): on the Mushaf bar the toggles covered the title; "Suret" shows only as the icon up to 520 px and the title lines cut with "…" */
+@media (max-width:520px){#v-mushaf .mback{padding:9px 10px;gap:0;font-size:0}#v-mushaf .mback svg{margin:0}}
+#v-mushaf .mtitle{overflow:hidden}
+#v-mushaf .mtitle small{display:block;overflow:hidden;text-overflow:ellipsis}
