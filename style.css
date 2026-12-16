@@ -1018,3 +1018,7 @@ body{padding-top:env(safe-area-inset-top,0px)}
 #v-mushaf .mzb{color:var(--fg)}
 #v-mushaf .mzb span{font:700 19px/.62 var(--body)}
 #v-mushaf .mzb span i{width:16px;height:1.5px;margin:3px 0;opacity:.35}
+/* user 16 Dec 2026: the Qur'an is saved on the phone for use without internet: a small line on the Kur'an list */
+.moff{margin:0 0 14px;padding:10px 14px;border-radius:14px;font:600 13.5px/1.45 var(--body);color:var(--muted);background:var(--surface);border:1px solid var(--line2)}
+.moff.ok{color:var(--fg)}
+.moff[hidden]{display:none}

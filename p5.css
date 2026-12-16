@@ -178,3 +178,18 @@
 /* user 15 Dec 07:50 "publikoje": mosque arch photo faintly behind the hoxha (rings kept), so the hero is not one flat colour */
 :root[data-pal] .hero{background:linear-gradient(180deg,rgba(var(--p5r-0E3A5A),.7) 0,rgba(var(--p5r-134A70),.64) 360px,rgba(var(--p5r-15507A),.9) 620px,rgba(var(--p5r-1A5C88),1) 760px,rgba(var(--p5r-1A5C88),1) 100%),url(img/hark.webp) 62% -150px/125% auto no-repeat,var(--p5-15507A)!important}
 @media (min-width:900px){:root[data-pal] .hero{background:linear-gradient(180deg,rgba(var(--p5r-0E3A5A),.74) 0,rgba(var(--p5r-134A70),.7) 360px,rgba(var(--p5r-15507A),.92) 560px,rgba(var(--p5r-1A5C88),1) 700px,rgba(var(--p5r-1A5C88),1) 100%),url(img/hark.webp) 70% 30%/620px auto no-repeat,var(--p5-15507A)!important}}
+/* user 16 Dec 2026: a phone in LIGHT mode (no theme chosen) got the blue background with dark text (Arabic black on blue).
+   The app is blue in every case, so the text and accents take the dark-theme values there too. */
+@media (prefers-color-scheme:light){
+:root[data-pal]:not([data-theme="light"]){--fg:#eeebe8;--muted:#a59c94;--faint:#736960;--line:rgba(217,193,170,.10);--line2:rgba(217,193,170,.18);--sun-ink:#140b03;--shadow:0 18px 50px -20px rgba(0,0,0,.6);color-scheme:dark}
+:root[data-pal="qielli"]:not([data-theme="light"]){--sun:#5d9dc1;--sun-rgb:93,157,193}
+:root[data-pal="zeze"]:not([data-theme="light"]){--sun:#9c9c9c;--sun-rgb:156,156,156}
+:root[data-pal="kafe"]:not([data-theme="light"]){--sun:#f3872e}
+:root[data-pal="jeshile"]:not([data-theme="light"]){--sun:#42df8a;--sun-rgb:66,223,138}
+:root[data-pal="zezepink"]:not([data-theme="light"]){--sun:#ee3387;--sun-rgb:238,51,135}
+:root[data-pal="kuqe"]:not([data-theme="light"]){--sun:#f32e2e;--sun-rgb:243,46,46}
+:root[data-pal="pink"]:not([data-theme="light"]){--sun:#ee3387;--sun-rgb:238,51,135}
+:root[data-pal="verdhe"]:not([data-theme="light"]){--sun:#f3bc2e;--sun-rgb:243,188,46}
+:root[data-pal="perendim"]:not([data-theme="light"]){--sun:#f32e5d;--sun-rgb:243,46,93}
+:root[data-pal="det"]:not([data-theme="light"]){--sun:#3dd0e4;--sun-rgb:61,208,228}
+}

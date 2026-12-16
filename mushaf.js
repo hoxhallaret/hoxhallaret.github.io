@@ -42,6 +42,7 @@ function buildIndex() {
   $('#mJuz').innerHTML = jz.map((p, i) => `<a class="fchip" href="#mushaf-${p}">Xhuzi ${i + 1}</a>`).join('');
 }
 function resume() {
+  setTimeout(offShow, 0);
   const p = store.get('mPage', 0);
   $('#mResume').innerHTML = p ? `<a class="btn btn-sun" href="#mushaf-${p}">${MK ? 'Продолжи со читање' : 'Vazhdo leximin'} · ${esc(sName(surahOfPage(p)))}, ${W_FAQJA} ${p}</a>` : '';
 }
@@ -174,7 +175,7 @@ async function addBottom() {
   if (busyBot || !last || last >= 604) return;
   busyBot = true; const g = gen, q = last + 1;
   try { const sec = await makeBlock(q); if (g !== gen) return; feed().append(sec); fitBlock(sec); last = q; warm(q + 1, q + 2); }
-  catch (e) { if (g === gen) toast('Faqja nuk u hap. Kontrollo internetin.'); }
+  catch (e) { if (g === gen) toast(navigator.onLine ? 'Faqja nuk u hap. Kontrollo internetin.' : 'Kjo faqe ende nuk është ruajtur në telefon. Hape aplikacionin një herë me internet që Kur\'ani të ruhet i tëri.'); }
   finally { if (g === gen) { busyBot = false; requestAnimationFrame(ensure); } }
 }
 async function addTop() {
@@ -221,7 +222,7 @@ async function openAt(p) {
   arState();
   page = 0; setCur(p);
   let sec; warm(p + 1, p + 2, p - 1);
-  try { sec = await makeBlock(p); } catch (e) { if (g === gen) el.innerHTML = '<p class="mmsg">Faqja nuk u hap. Kontrollo internetin dhe provo përsëri.</p>'; return; }
+  try { sec = await makeBlock(p); } catch (e) { if (g === gen) el.innerHTML = navigator.onLine ? '<p class="mmsg">Faqja nuk u hap. Kontrollo internetin dhe provo përsëri.</p>' : '<p class="mmsg">Kjo faqe ende nuk është ruajtur në telefon. Hape aplikacionin një herë me internet dhe Kur\'ani do të ruhet i tëri, që të punojë pa internet.</p>'; return; }
   if (g !== gen) return;
   el.innerHTML = ''; el.append(sec); fitBlock(sec); first = last = p;
   ensure();
@@ -271,6 +272,67 @@ window.HX.mushafOpen = sub => {
   $('#mIndex').hidden = reading; $('#mRead').hidden = !reading;
   if (reading) openAt(p); else { gen++; resume(); }
 };
+/* ---------- the whole Qur'an on the phone, for use without internet (user 16 Dec 2026:
+   "çdo gjë në aplikacion të përdoret pa internet") ----------
+   In the background, a few files at a time, it saves into its own lasting store ("hx-quran", kept across app updates):
+   first the 604 page files, the translation and the plain Arabic (≈5 MB, so every page opens offline at once),
+   then the 604 Mushaf page fonts (≈45 MB). Files already saved are skipped; without internet it stops and goes on next time. */
+const QC = 'hx-quran';
+const offList = () => {
+  const a = [], f = [];
+  for (let p = 1; p <= 604; p++) a.push(`data/quran/p/${p}.json`);
+  for (let n = 1; n <= 114; n++) a.push(MK ? `data/quran/mk/${n}.json?v=2` : `data/quran/sq/${n}.json`);
+  a.push('data/quran/uthmani.json');
+  for (let p = 1; p <= 604; p++) f.push(`fonts/qcf/p${p}.woff`);
+  return a.concat(f);
+};
+let offDone = 0, offTotal = 0, offRun = false;
+function offShow() {
+  const el = $('#mOff'); if (!el || !offTotal) return;
+  const pc = Math.floor(offDone / offTotal * 100);
+  el.hidden = false;
+  el.classList.toggle('ok', offDone >= offTotal);
+  el.textContent = offDone >= offTotal
+    ? (MK ? '✓ Куранот е зачуван во телефонот: работи и без интернет.' : '✓ Kur\'ani është ruajtur në telefon: punon edhe pa internet.')
+    : (MK ? `Куранот се зачувува во телефонот за без интернет: ${pc}%` : `Kur'ani po ruhet në telefon për pa internet: ${pc}%`)
+      + (navigator.onLine ? '' : (MK ? ' (продолжува кога ќе има интернет)' : ' (vazhdon kur të ketë internet)'));
+}
+async function offSave() {
+  if (offRun || !('caches' in window)) return;
+  offRun = true;
+  try {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    const c = await caches.open(QC), list = offList();
+    offTotal = list.length;
+    const have = new Set((await c.keys()).map(r => new URL(r.url).pathname + new URL(r.url).search));
+    const base = new URL('./', location.href).pathname;
+    const todo = list.filter(u => !have.has(base + u));
+    offDone = offTotal - todo.length; offShow();
+    let i = 0, stop = false;
+    const worker = async () => {
+      while (!stop && i < todo.length) {
+        const u = todo[i++];
+        if (!navigator.onLine) { stop = true; break; }
+        try {
+          const r = await fetch(u, { cache: 'no-cache' });
+          if (r.ok) { await c.put(u, r); offDone++; if (offDone % 12 === 0 || offDone >= offTotal) offShow(); }
+        } catch (e) { stop = true; }
+        // stay light: a short rest between files, so the app never feels slow while it saves
+        await new Promise(r => setTimeout(r, 40));
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    offShow();
+  } catch (e) {}
+  offRun = false;
+}
+window.HX.quranOffline = offSave;
+// start a little after the app has opened, and again whenever the internet comes back
+const offStart = () => setTimeout(() => (window.requestIdleCallback || (f => f()))(offSave), 5000);
+if (document.readyState === 'complete') offStart(); else addEventListener('load', offStart, { once: true });
+addEventListener('online', () => setTimeout(offSave, 2000));
+addEventListener('offline', offShow);
+
 // app.js routed before this file loaded: open the reader now if the page started on it
 const h0 = location.hash.replace('#', '');
 if (h0 === 'mushaf' || h0.startsWith('mushaf-')) window.HX.mushafOpen(h0.slice(7));
