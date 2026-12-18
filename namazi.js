@@ -154,12 +154,13 @@ if (typeof window.HX_NVIB === 'boolean') { const s0 = ntf(); if (s0.vib !== wind
 async function scheduleNotifs() {
   if (!window.HX_APP || !window.webkit || !window.webkit.messageHandlers || !window.webkit.messageHandlers.hx) return;
   const st = ntf(), k = city || defaultCity();
+  scheduleNotifs.last = Date.now();
   if (!st.on) { window.webkit.messageHandlers.hx.postMessage({ t: 'notif', on: false }); return; }
   const items = [], now = Date.now();
   const AND = !!window.HX_ANDROID, DAYS = AND ? 30 : 13, CAP = AND ? 250 : 60;   // Android keeps a month, iPhone at most 64
   for (let i = 0; i < DAYS && items.length < CAP + 20; i++) {
     const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i);
-    const t = await timesFor(k, d); if (!t) continue;
+    let t = null; try { t = await timesFor(k, d); } catch (e) {} if (!t) continue;
     const mk = window.HX.lang === 'mk', dn = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5);
     const add = (dt, o) => { if (dt.getTime() > now + 30000) items.push(Object.assign({ at: Math.floor(dt.getTime() / 1000) }, o)); };
     if (st.d16 !== false) {
@@ -211,6 +212,7 @@ async function scheduleNotifs() {
         body: `${mk ? 'Езанот повикува' : 'Ezani po thërret'} · ${place}`, kicker, big: name, sub: `${t[p]} · ${place}`, icon: p, ez: 1 });
     }
   }
+  if (!items.length) return;   // times not readable now (e.g. no internet, city not saved): keep the alarms already set
   items.sort((a, b) => a.at - b.at);   // the phone keeps at most 64 waiting notifications: the nearest 60 go first
   window.webkit.messageHandlers.hx.postMessage({ t: 'notif', on: true, vib: st.vib, items: items.slice(0, CAP) });
 }
@@ -302,7 +304,18 @@ async function ezCheck() {
   }
 }
 setInterval(ezCheck, 5000);
-window.HX.ntfState = () => { const S = window.HX_NTFST; if (S && typeof S.vib === 'boolean') { const s0 = ntf(); if (s0.vib !== S.vib) { s0.vib = S.vib; store.set('ntf', s0); } } if (built) ntfUI(); };
+/* user 18 Dec 2026: a friend got the same notification ("Dreka") 3-4 times. Cause: the Android app (APK <= 101) re-arms its
+   stored list on every return to the app WITHOUT clearing it first, so the numbers shift and one prayer is armed 2-4 times.
+   The app tells the page on every return (ntfState); sending the list again clears every alarm first (cancelAll + arm),
+   so one alarm per notification is left. At most once a minute, light, never blocks. */
+function ntfRefresh() {
+  if (!window.HX_ANDROID || !ntf().on || !store.get('onb', false)) return;
+  if (Date.now() - (scheduleNotifs.last || 0) < 60000) return;
+  scheduleNotifs.last = Date.now();
+  setTimeout(() => { scheduleNotifs().catch(() => {}); }, 700);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ntfRefresh(); });
+window.HX.ntfState = () => { ntfRefresh(); const S = window.HX_NTFST; if (S && typeof S.vib === 'boolean') { const s0 = ntf(); if (s0.vib !== S.vib) { s0.vib = S.vib; store.set('ntf', s0); } } if (built) ntfUI(); };
 window.HX.prayer = {
   cities: () => IDX, countries: () => window.TKC || {},
   city: () => city || defaultCity(),
