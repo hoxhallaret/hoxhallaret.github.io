@@ -37,10 +37,12 @@ const th = store.get('theme', null); if (th) root.dataset.theme = th;
 /* app colour (palettes.css, user 30 Nov). '' = the default look (black with brown), unchanged. */
 /* 16 Dec 2026 (P5, user "publikoje"): 'qielli' = the new blue look like ahmadalsayed.net, now the DEFAULT for everyone.
    The old default "E zezë me kafe" is kept as a choice: it is stored as 'kafe' (no palette rules = the old look). */
-const PALS = [['qielli', 'Blu e natës', '#061722', '#5D9DC1'], ['', 'E zezë me kafe', '#2a1506', '#f3872e'], ['zeze', 'E zezë', '#000000', '#a3a3a3'], ['bardhe', 'E bardhë', '#f6efe8', '#d96a12'],
-  ['kuqe', 'E kuqe', '#3b0a0c', '#ef4444'], ['pink', 'Pink', '#3b0a26', '#ec4899'], ['zezepink', 'E zezë me pink', '#000000', '#ec4899'],
-  ['jeshile', 'Jeshile', '#052e1f', '#10b981'], ['verdhe', 'E verdhë', '#2e2405', '#eab308'],
-  ['perendim', 'Gradient perëndimi', '#2a0a3a', '#c2410c'], ['det', 'Gradient deti', '#03142b', '#0f766e']];
+/* P6 (user 22 Dec 2026): 'zeze' = "E zezë tamam": really black, only white letters (p5.css PUREBLACK block), offered at the first start. */
+/* P6b (user 22 Dec 2026, Pinterest gradient cards): every colour except the black = his exact pairs (first, second hex). */
+const PALS = [['qielli', 'Blu e natës', '#061722', '#5D9DC1'], ['zeze', 'E zezë tamam', '#000000', '#ffffff'],
+  ['jeshile', 'Jeshile', '#0C5051', '#92FD6F'], ['verdhe', 'E verdhë', '#FFAE00', '#F9E866'], ['mesnate', 'Blu mesnate', '#02060E', '#0356C5'],
+  ['kuqe', 'E kuqe Ferrari', '#500B28', '#E21C34'], ['bordo', 'Bordo', '#47001C', '#971132'], ['kuqezi', 'E kuqe me të zezë', '#000000', '#FF0000'],
+  ['ari', 'Ari', '#57370D', '#FFE998'], ['portok', 'Portokalli', '#FEB42F', '#FFFDCD']];
 function setPal(k) {
   const pal = k === 'bardhe' || k === '' ? 'kafe' : k;
   root.dataset.pal = pal;
@@ -58,8 +60,9 @@ document.addEventListener('click', e => {
   box.querySelectorAll('.palsw').forEach(x => x.setAttribute('aria-pressed', x === b));
   const nm = box.nextElementSibling; if (nm && nm.classList.contains('palname')) nm.textContent = (PALS.find(p => p[0] === b.dataset.pal) || PALS[0])[1];
 });
-window.HX.palHTML = palHTML;
+window.HX.palHTML = palHTML; window.HX.setPal = setPal; window.HX.curPal = curPal;
 $('#btnTheme').onclick = () => {
+  if (root.dataset.pal === 'zeze') { setPal('qielli'); root.dataset.theme = 'light'; store.set('theme', 'light'); return; }   // the pure black look has no light variant: the moon goes to the light blue look
   const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   root.dataset.theme = dark ? 'light' : 'dark'; store.set('theme', root.dataset.theme);
 };

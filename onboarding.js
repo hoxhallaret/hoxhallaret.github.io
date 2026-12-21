@@ -23,7 +23,9 @@ function view() {
   if (step === 1) h = `<img class="onb-logo" src="logo.png" alt="Hoxhallarët Tanë"><h2>Mirësevini!</h2>
     <p>Hadithe, Kur’ani i plotë, dhikri, lutjet dhe kohët e namazit. Falas dhe pa reklama.</p>
     <div class="onb-lang" role="group" aria-label="Gjuha · Јазик">${[['sq', 'Shqip'], ['mk', 'Македонски']].map(([k, n]) => `<button class="onb-opt${(window.HX.lang || 'sq') === k ? ' on' : ''}" data-lang="${k}">${n}</button>`).join('')}</div>
-    <p class="onb-small" style="margin-top:14px">Ngjyra e aplikacionit</p>${window.HX.palHTML ? window.HX.palHTML() : ''}
+    <p class="onb-small" style="margin-top:14px">Pamja e aplikacionit</p>
+    <div class="onb-lang onb-look" role="group" aria-label="Pamja e aplikacionit">${[['qielli', 'Blu e natës'], ['zeze', 'E zezë tamam']].map(([k, n]) => `<button class="onb-opt${(window.HX.curPal ? window.HX.curPal() : 'qielli') === k ? ' on' : ''}" data-look="${k}"><i class="onb-sw onb-sw-${k}"></i>${n}</button>`).join('')}</div>
+    <p class="onb-small">Ngjyra të tjera</p>${window.HX.palHTML ? window.HX.palHTML() : ''}
     <p class="onb-small">Në 4 hapa të shkurtër e rregullojmë për ju.</p><button class="btn btn-sun onb-next" data-go="2">Vazhdo</button>`;
   if (step === 2) h = `<span class="onb-step">Hapi 1 nga 4</span><h2>Ku jetoni?</h2><p>Zgjidhni shtetin për kohët e namazit.</p>
     <div class="onb-list">${Object.entries(P.countries()).filter(([k]) => HOME.includes(k)).map(([k, n]) => `<button class="onb-opt${country === k ? ' on' : ''}" data-country="${k}"><b>${FLAG[k] || ''}</b>${esc(n)}</button>`).join('')}</div>
@@ -44,6 +46,8 @@ function view() {
 }
 ov.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.classList.contains('palsw')) return setTimeout(view, 0);   // a small colour swatch: refresh the two big choices
+  if (b.dataset.look) { if (window.HX.setPal) window.HX.setPal(b.dataset.look); return view(); }   // P6: the look changes at once, behind the card
   if (b.dataset.lang) { if (b.dataset.lang !== (window.HX.lang || 'sq')) { store.set('lang', b.dataset.lang); location.reload(); } return; }
   if (b.dataset.country) { country = b.dataset.country; chosen = null; step = 3; return view(); }
   if (b.dataset.city) { chosen = b.dataset.city; return view(); }
