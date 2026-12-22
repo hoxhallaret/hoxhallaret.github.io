@@ -46,7 +46,7 @@ const PALS = [['qielli', 'Blu e natÃ«s', '#061722', '#5D9DC1'], ['zeze', 'E zezÃ
 function setPal(k) {
   const pal = k === 'bardhe' || k === '' ? 'kafe' : k;
   root.dataset.pal = pal;
-  store.set('pal', pal);
+  store.set('pal', pal); store.set('palBack', null);
   root.dataset.theme = k === 'bardhe' ? 'light' : 'dark'; store.set('theme', root.dataset.theme);
 }
 const curPal = () => { const p = root.dataset.pal; return p && p !== 'kafe' ? p : (root.dataset.theme === 'light' ? 'bardhe' : ''); };
@@ -62,8 +62,10 @@ document.addEventListener('click', e => {
 });
 window.HX.palHTML = palHTML; window.HX.setPal = setPal; window.HX.curPal = curPal;
 $('#btnTheme').onclick = () => {
-  if (root.dataset.pal === 'zeze') { setPal('qielli'); root.dataset.theme = 'light'; store.set('theme', 'light'); return; }   // the pure black look has no light variant: the moon goes to the light blue look
+  if (root.dataset.pal === 'zeze') { setPal('qielli'); root.dataset.theme = 'light'; store.set('theme', 'light'); store.set('palBack', 'zeze'); return; }   // the pure black look has no light variant: the moon goes to the light blue look
   const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  // user 22 Dec 2026: black -> moon (light) -> moon again must give the BLACK look back, not the blue one
+  if (!dark && store.get('palBack', null) === 'zeze') return setPal('zeze');
   root.dataset.theme = dark ? 'light' : 'dark'; store.set('theme', root.dataset.theme);
 };
 

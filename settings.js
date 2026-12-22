@@ -54,7 +54,10 @@ function open() {
   m.querySelectorAll('[data-nx]').forEach(c => c.onchange = () => { P && P.setNx && P.setNx(c.dataset.nx, c.checked); toast(c.checked ? 'Kujtesa u ndez' : 'Kujtesa u fik'); });
   m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
     const v = b.dataset.t;
-    if (v === 'auto') { delete root.dataset.theme; store.set('theme', null); } else { root.dataset.theme = v; store.set('theme', v); }
+    // user 22 Dec 2026: the black look has no light variant -> "light" goes to light blue and "dark" brings the black back (same as the moon button)
+    if (v === 'light' && root.dataset.pal === 'zeze' && window.HX.setPal) { window.HX.setPal('qielli'); root.dataset.theme = 'light'; store.set('theme', 'light'); store.set('palBack', 'zeze'); }
+    else if (v === 'dark' && store.get('palBack', null) === 'zeze' && window.HX.setPal) window.HX.setPal('zeze');
+    else if (v === 'auto') { delete root.dataset.theme; store.set('theme', null); } else { root.dataset.theme = v; store.set('theme', v); }
     m.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b));
   });
   const tzShow = () => { const v = window.HX.tz ? window.HX.tz() : 1; $('#tzPrev').textContent = 'Kështu del teksti · ' + Math.round(v * 100) + '%';
