@@ -10,6 +10,14 @@ window.HX.lang = LANG;
 window.HX.setLang = l => { store.set('lang', l); location.reload(); };
 
 const D = {
+  // cilësimet + numëruesi 23 Dec 2026 (kishin mbetur shqip)
+  'Pas Sabahut dhe 30 minuta para Akshamit': 'По Сабах и 30 минути пред Акшам', 'Çdo ditë një ajet ose hadith tjetër': 'Секој ден друг ајет или хадис',
+  'Madhësia e tekstit': 'Големина на текстот', 'Për lutjet dhe dhikrin. Ekrani nuk zmadhohet me prekje.': 'За довите и зикрот. Екранот не се зголемува со допир.',
+  'A−  Më i vogël': 'A−  Помал', 'Normal': 'Нормален', 'A+  Më i madh': 'A+  Поголем', 'Kujtesa u ndez': 'Потсетникот е вклучен', 'Kujtesa u fik': 'Потсетникот е исклучен',
+  'Numëruesi i dhikrit': 'Бројач на зикр', 'Sot:': 'Денес:', 'herë': 'пати', 'Shtyp': 'Притисни', 'për të numëruar': 'за броење', 'Pa kufi': 'Без граница', 'Zero sot': 'Нула за денес',
+  'Zgjidh fjalën lart, pastaj shtyp butonin e madh sa herë që e thua. Numri ruhet në telefon.': 'Избери ги зборовите горе, па притисни го големото копче секој пат кога ќе ги кажеш. Бројот се чува во телефонот.',
+  'Elhamdulilah': 'Елхамдулиллах', 'Subhanallah': 'Субханаллах', 'Allahu ekber': 'Аллаху екбер', 'La ilahe il-lallah': 'Ла илахе иллаллах', 'Estagfirullah': 'Естагфируллах',
+  'Subhanallahi ue bihamdihi': 'Субханаллахи ве бихамдихи', 'Salavat': 'Салават', 'Hiq një': 'Одземи еден', 'Synimi': 'Цел', 'Zgjidh fjalën': 'Избери зборови',
   // Kreu 12 Dec 2026
   'Esselamu alejkum.': 'Есселаму алејкум.', 'Lexo': 'Читај', 'çdo ditë': 'секој ден', 'Gjumë': 'Сон', 'Pejgamberi': 'Пратеникот', 'ka thënë': 'рекол',
   'Hadithi': 'Хадис', 'Ajeti': 'Ајет', 'i ditës': 'на денот', "Kur'ani": 'Куран', 'Njihu me': 'Запознај ги', 'hoxhallarët': 'оџите', 'Hoxhallarët': 'Оџите',
@@ -130,6 +138,8 @@ Object.assign(D, {
   'Çfarë të shfaqet': 'Што да се прикаже', 'Koha': 'Време',
 });
 const P = [
+  [/^Kështu del teksti · (\d+%)$/, (m, a) => `Вака изгледа текстот · ${a}`],
+  [/^(.+): (\d+) herë sot\. Prek për të numëruar$/, (m, w, n) => `${tr(w)}: ${n} пати денес. Допри за броење`],
   [/^Faqja (\d+)$/, (m, a) => `Страница ${a}`], [/^(\d+) herë$/, (m, a) => `${a} пати`],
   [/^(\d+) tema$/, (m, a) => a === '1' ? '1 тема' : `${a} теми`], [/^(\d+) lutje$/, (m, a) => a === '1' ? '1 дова' : `${a} дови`],
   [/^(\d+) ajete · (Mekë|Medinë) · faqja (\d+)$/, (m, a, p, f) => `${a} ајети · ${p === 'Mekë' ? 'Мека' : 'Медина'} · страница ${f}`],
