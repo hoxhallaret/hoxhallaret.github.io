@@ -241,6 +241,9 @@ function ntfUI() {
     <p class="tknote ntfez" ${st.on && st.vib ? '' : 'hidden'}>Kur hyn koha e namazit thirret ezani. Për ta ndalur: «Ndal ezanin» te njoftimi.</p>
     <div class="ezprev"><button class="btn btn-sun ezTryBtn" id="ezTry" type="button">${ezOn() ? '⏹ Ndal ezanin' : '▶ Dëgjo ezanin'}</button></div>
     <div class="ntfmore" ${st.on ? '' : 'hidden'}>${NX.map(([k, b, sm]) => `<label class="ntfrow ntfsm"><span><b>${b}</b><small>${sm}</small></span><input type="checkbox" data-nx="${k}" ${st[k] !== false ? 'checked' : ''}><i></i></label>`).join('')}</div>`;
+  if (window.HX_WPIN) { const w = document.createElement('div'); w.className = 'wpin'; const M = window.HX.lang === 'mk';
+    w.innerHTML = `<b>${M ? 'Времето на намазот на екранот' : 'Koha e namazit në ekranin e telefonit'}</b><small>${M ? 'Гледаш колку остана до следниот намаз без да ја отвориш апликацијата.' : 'Shikon sa ka mbetur deri në namazin tjetër, pa e hapur aplikacionin.'}</small><button class="btn btn-sun" type="button">${M ? 'Стави на екран' : 'Vendose në ekran'}</button>`;
+    w.querySelector('button').onclick = () => window.HX.widgetPin(); box.appendChild(w); }
   box.querySelectorAll('[data-nx]').forEach(c => c.onchange = () => { const s2 = ntf(); s2[c.dataset.nx] = c.checked; store.set('ntf', s2); scheduleNotifs(); });
   box.querySelector('#ezTry').onclick = window.HX.ezToggle;
   const fx = box.querySelector('#ntfFix'); if (fx) fx.onclick = () => { try { window.webkit.messageHandlers.hx.postMessage({ t: 'ntfFix' }); } catch (e) {} };
@@ -248,6 +251,33 @@ function ntfUI() {
   box.querySelectorAll('[data-vib]').forEach(b => b.onclick = () => { const s2 = ntf(); s2.vib = b.dataset.vib === '1'; store.set('ntf', s2); ntfUI(); scheduleNotifs(); });
 }
 window.HX.scheduleNotifs = scheduleNotifs;
+/* user 23 Dec 2026: home-screen widget "sa ka deri në Ikindi / Jaci" (Android now, iPhone app ready). The page gives the phone
+   the whole table of the chosen city (as "HH:MM" per day), so the widget counts by itself for months, without internet.
+   Old apps ignore the message. Sent once after opening and again when city, language or colour changed. */
+const wPost = m => { try { window.webkit.messageHandlers.hx.postMessage(m); return true; } catch (e) { return false; } };
+async function widgetSend() {
+  if (!window.HX_APP) return;
+  const k = city || defaultCity(), mk = window.HX.lang === 'mk', R = document.documentElement, pal = R.dataset.pal || 'qielli';
+  const d0 = new Date(); d0.setHours(12, 0, 0, 0);
+  const sig = [k, mk, pal, ym(d0), d0.getDate()].join('|'); if (widgetSend.sig === sig) return; widgetSend.sig = sig;
+  const d = []; try { await loadCity(k); } catch (e) {}
+  for (let i = -1; i < 400; i++) {
+    const x = new Date(d0); x.setDate(x.getDate() + i);
+    let t = null; try { t = await timesFor(k, x); } catch (e) {} if (!t) { if (i > 40) break; continue; }
+    d.push([`${ym(x)}-${pad(x.getDate())}`, t.sabah, t.lindja, t.dreka, t.ikindia, t.akshami, t.jacia].join(' '));
+  }
+  if (d.length < 2) { widgetSend.sig = ''; return; }          // times not readable now: the widget keeps what it has
+  const cs = getComputedStyle(R), v = (n, f) => pal === 'zeze' ? f[1] : (cs.getPropertyValue(n).trim() || f[0]);
+  wPost({ t: 'widget', city: (window.HX.t || (x => x))(IDX[k].n), bg: v('--p5-0E3A5A', ['#0E3A5A', '#000000']), ac: v('--p5-86BFDF', ['#86BFDF', '#FFFFFF']), d,
+    n: mk ? ['Сабах', 'Изгрејсонце', 'Пладне', 'Икиндија', 'Акшам', 'Јација', 'Џума'] : ['Sabahu', 'Lindja', 'Dreka', 'Ikindia', 'Akshami', 'Jacia', 'Xhumaja'],
+    to: mk ? ['до Сабах', '', 'до Пладне', 'до Икиндија', 'до Акшам', 'до Јација', 'до Џума'] : [deriNe.sabah, '', deriNe.dreka, deriNe.ikindia, deriNe.akshami, deriNe.jacia, 'deri në Xhuma'] });
+}
+window.HX.widgetSend = widgetSend;
+window.HX.widgetPin = () => { widgetSend.sig = ''; widgetSend().then(() => wPost({ t: 'widgetPin' })); };
+setTimeout(() => { widgetSend().catch(() => {}); }, 3000);
+// leaving the app (city, language or colour may be new) or coming back on another day
+document.addEventListener('visibilitychange', () => { widgetSend().catch(() => {}); });
+
 /* user 9 Dec 2026: "kur të thirret ezani, nëse e bëjnë me zë, të thirret ky ezan" — his chosen recording (audio/ezan.mp3).
    In the Android / iPhone app the phone plays it with the notification. On the website (and the iPhone home-screen
    version) it can only play while the page is open: a 5-second check, once per prayer, with a bar to stop it. */
