@@ -6,7 +6,7 @@ function open() {
   const P = window.HX.prayer, m = $('#modal');
   const IDX = P ? P.cities() : {}, TKC = P ? P.countries() : {}, city = P ? P.city() : '';
   const ntf = Object.assign({ on: true, vib: false, dhikr: true }, store.get('ntf', {})), th = store.get('theme', null) || 'auto';
-  const cities = Object.keys(TKC).map(ck => `<optgroup label="${esc(TKC[ck])}">` + Object.entries(IDX).filter(([, c]) => (c.c || 'northmacedonia') === ck)
+  const cities = Object.keys(TKC).map(ck => `<optgroup label="${esc((window.HX.t || (x => x))(TKC[ck]))}">` + Object.entries(IDX).filter(([, c]) => (c.c || 'northmacedonia') === ck)
     .sort((a, b) => a[1].n.localeCompare(b[1].n, 'sq')).map(([k, c]) => `<option value="${k}" ${k === city ? 'selected' : ''}>${esc(c.n)}</option>`).join('') + '</optgroup>').join('');
   m.innerHTML = `<div class="sbox setbox" role="dialog" aria-modal="true" aria-label="Cilësimet">
     <div class="sethead"><h3>Cilësimet</h3><button class="setx" id="mClose" aria-label="Mbyll">✕</button></div>

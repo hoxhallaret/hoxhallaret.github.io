@@ -12,7 +12,7 @@ const S = store.get('onbS', null) || {};
 let step = S.step || 1, country = S.country || null, chosen = S.chosen || null, notif = S.notif || 'silent';   // default: silent notification
 const keep = () => store.set('onbS', { step, country, chosen, notif });
 const FLAG = { northmacedonia: 'MK', albania: 'AL', kosovo: 'KS', germany: 'DE', switzerland: 'CH', austria: 'AT', italy: 'IT', greece: 'GR', uk: 'GB', sweden: 'SE',
-  belgium: 'BE', france: 'FR', netherlands: 'NL', croatia: 'HR', slovenia: 'SI', montenegro: 'ME', denmark: 'DK', turkey: 'TR' };
+  belgium: 'BE', france: 'FR', netherlands: 'NL', croatia: 'HR', slovenia: 'SI', montenegro: 'ME', denmark: 'DK', turkey: 'TR', saudi: 'SA', usa: 'US' };
 const HOME = ['northmacedonia', 'albania', 'kosovo'];   // diaspora countries (7 Dec) come below in a small grid
 const ov = document.createElement('div'); ov.className = 'onb'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
 document.body.appendChild(ov); document.documentElement.classList.add('onb-on');

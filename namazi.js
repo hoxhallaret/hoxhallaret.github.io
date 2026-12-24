@@ -26,6 +26,21 @@ const ym = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
 const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 const fromMin = m => `${pad(Math.floor(((m % 1440) + 1440) % 1440 / 60))}:${pad(((m % 60) + 60) % 60)}`;
 const km = (a, b, c, d) => { const r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r; return Math.sqrt(x * x + y * y) * 6371; };
+/* user 24 Dec 2026: Mekë, Medinë, Amerikë (tools/build_meke_amerike.py). These cities have "z" (time zone): somebody who looks at them
+   from another country sees the right "sa ka deri në…" and gets the notifications at the right moment. Cities without "z" work as before (shift 0). */
+const zc = {};
+function zShift(k) {   // ms: clock in the city minus clock of this phone
+  const z = (IDX[k] || {}).z; if (!z) return 0;
+  const mi = Math.floor(Date.now() / 60000), o = zc[z]; if (o && o[0] === mi) return o[1];
+  let v = 0;
+  try { const d = new Date(mi * 60000), p = {}; new Intl.DateTimeFormat('en-US', { timeZone: z, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(d).forEach(x => { p[x.type] = +x.value; });
+    v = new Date(p.year, p.month - 1, p.day, p.hour % 24, p.minute).getTime() - d.getTime(); } catch (e) {}
+  zc[z] = [mi, v]; return v;
+}
+const cityNow = k => new Date(Date.now() + zShift(k));
+const NOTE = { saudi: ['Kohët sipas metodës së kalendarit Umm el-Kura. Imsaku dhe Sabahu hyjnë në të njëjtën kohë. Në Ramazan, Jacia hyn 2 orë pas Akshamit.', 'Времињата се според методот на календарот Ум ел-Кура. Имсак и Сабах влегуваат во исто време. Во Рамазан, Јација влегува 2 часа по Акшам.'],
+  usa: ['Kohët sipas Këshillit të Fikhut të Amerikës së Veriut (15°). Imsaku dhe Sabahu hyjnë në të njëjtën kohë.', 'Времињата се според Советот за фикх на Северна Америка (15°). Имсак и Сабах влегуваат во исто време.'] };
+let note0 = null;
 function nearestCity(lat, lon) { let best = null, bd = 1e9; for (const [k, c] of Object.entries(IDX)) { const d = km(lat, lon, c.lat, c.lon); if (d < bd) { bd = d; best = k; } } return best; }
 function defaultCity() {
   const l = store.get('loc', null); if (l && l.lat) return nearestCity(l.lat, l.lon);
@@ -50,12 +65,12 @@ async function timesFor(k, d) {
   const [imsak, lindja, dreka, ikindia, akshami, jacia] = row.split(' ');
   // Sabahu as in the user's app (screenshots 29 Nov): Maqedonia = 30 min before sunrise, Shqipëria = 30 min after Imsak.
   const c = (IDX[k] && IDX[k].c) || 'northmacedonia';
-  const sabah = c === 'northmacedonia' ? fromMin(toMin(lindja) - 30) : fromMin(toMin(imsak) + 30);   // Shqipëria + Kosova: Imsak + 30 (Prishtina checked 29 Nov); diaspora (7 Dec, ezani tables) also Imsak + 30
+  const sabah = c === 'saudi' || c === 'usa' ? imsak : c === 'northmacedonia' ? fromMin(toMin(lindja) - 30) : fromMin(toMin(imsak) + 30);   // Shqipëria + Kosova: Imsak + 30 (Prishtina checked 29 Nov); diaspora (7 Dec, ezani tables) also Imsak + 30
   return { imsak, sabah, lindja, dreka, ikindia, akshami, jacia };
 }
 // next prayer from now (today, else tomorrow's Sabahu)
 async function nextPrayer(k = city || defaultCity()) {
-  const now = new Date(), t = await timesFor(k, now); if (!t) return null;
+  const now = cityNow(k), t = await timesFor(k, now); if (!t) return null;
   const cur = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
   for (const p of PRAY) { if (!t[p]) continue; const m = toMin(t[p]); if (m > cur) return { key: p, name: label(p, now), time: t[p], at: m, day: now, place: IDX[k].n }; }
   const tm = new Date(now); tm.setDate(tm.getDate() + 1); const t2 = await timesFor(k, tm); if (!t2) return null;
@@ -68,7 +83,7 @@ function arc(t, isToday) {
   // the day as the sun's path: Imsaku on the left, Jacia on the right
   const a = toMin(t.imsak), b = toMin(t.jacia), W = 320, H = 170, cx = 160, cy = 160, r = 140;
   const pos = m => { const f = Math.min(1, Math.max(0, (m - a) / (b - a))), ang = Math.PI * (1 - f); return [cx + r * Math.cos(ang), cy - r * Math.sin(ang)]; };
-  const now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
+  const now = cityNow(city), nm = now.getHours() * 60 + now.getMinutes();
   const dots = NAMES.filter(([k]) => t[k]).map(([k]) => { const [x, y] = pos(toMin(t[k])); return `<circle class="ad ${PRAY.includes(k) ? '' : 'mi'}" data-k="${k}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${PRAY.includes(k) ? 6.5 : 4}"/>`; }).join('');
   let sun = '';
   if (isToday && nm >= a && nm <= b) { const [x, y] = pos(nm); sun = `<circle class="asun" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11"/>`; }
@@ -80,9 +95,10 @@ function arc(t, isToday) {
 }
 async function render() {
   if (!city) city = defaultCity();
-  { const eb = document.querySelector('#v-namazi .eyebrow'), cc = (IDX[city] || {}).c; if (eb && cc && window.TKC) eb.textContent = (window.TKC[cc] || '') + ' · ' + day.getFullYear(); }   // country of the chosen city (7 Dec: diaspora)
+  { const eb = document.querySelector('#v-namazi .eyebrow'), cc = (IDX[city] || {}).c; if (eb && cc && window.TKC) { const far = zShift(city), n = cityNow(city); eb.textContent = (window.HX.t || (x => x))(window.TKC[cc] || '') + ' · ' + (far ? (window.HX.lang === 'mk' ? 'таму е ' : 'atje ora ') + pad(n.getHours()) + ':' + pad(n.getMinutes()) : day.getFullYear()); }
+    const nt = document.querySelector('#v-namazi .tkpaper > .tknote'); if (nt) { if (note0 === null) note0 = nt.textContent; nt.textContent = NOTE[cc] ? NOTE[cc][window.HX.lang === 'mk' ? 1 : 0] : note0; } }   // country of the chosen city (7 Dec: diaspora)
   $('#tkCity').value = city;
-  const t = await timesFor(city, day), today = new Date(), isToday = day.toDateString() === today.toDateString();
+  const t = await timesFor(city, day), today = cityNow(city), isToday = day.toDateString() === today.toDateString();
   $('#tkDate').textContent = isToday ? `Sot · ${day.getDate()} ${MO[day.getMonth()]} ${day.getFullYear()}` : `${DY[day.getDay()]}, ${day.getDate()} ${MO[day.getMonth()]} ${day.getFullYear()}`;
   $('#tkToday').hidden = isToday;
   if (!t) { $('#tkArc').innerHTML = ''; $('#tkList').innerHTML = '<p class="tkmiss">Mungon takvimi për këtë ditë.</p>'; return; }
@@ -97,7 +113,7 @@ function tick() {
   nextPrayer(city).then(n => {
     const el = $('#tkCount'); if (!el) return;
     if (!n) { el.innerHTML = '<b>—</b><span>Mungon takvimi</span>'; return; }
-    const now = new Date(), cur = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    const now = cityNow(city), cur = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
     let s = Math.max(0, n.at * 60 - cur); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); s = s % 60;
     el.innerHTML = `<b>${pad(h)}:${pad(m)}<sup>${pad(s)}</sup></b><span>${deriNe[n.key] || ''} · ${esc(n.place)}</span>`;
     el.dataset.k = n.key; $('#tkCountIc').innerHTML = icon(n.key);
@@ -106,12 +122,12 @@ function tick() {
 function build() {
   built = true;
   const TKC = window.TKC || { northmacedonia: 'Maqedonia e Veriut' };
-  $('#tkCity').innerHTML = Object.keys(TKC).map(ck => `<optgroup label="${esc(TKC[ck])}">` + Object.entries(IDX).filter(([, c]) => (c.c || 'northmacedonia') === ck)
+  $('#tkCity').innerHTML = Object.keys(TKC).map(ck => `<optgroup label="${esc((window.HX.t || (x => x))(TKC[ck]))}">` + Object.entries(IDX).filter(([, c]) => (c.c || 'northmacedonia') === ck)
     .sort((a, b) => a[1].n.localeCompare(b[1].n, 'sq')).map(([k, c]) => `<option value="${k}">${esc(c.n)}</option>`).join('') + '</optgroup>').join('');
-  $('#tkCity').onchange = e => { city = e.target.value; store.set('tkCity', city); render(); tick(); ntfUI(); scheduleNotifs(); };
+  $('#tkCity').onchange = e => { const was = day.toDateString() === cityNow(city).toDateString(); city = e.target.value; if (was) day = cityNow(city); store.set('tkCity', city); render(); tick(); ntfUI(); scheduleNotifs(); };
   $('#tkPrev').onclick = () => { day.setDate(day.getDate() - 1); render(); };
   $('#tkNext').onclick = () => { day.setDate(day.getDate() + 1); render(); };
-  $('#tkToday').onclick = () => { day = new Date(); render(); };
+  $('#tkToday').onclick = () => { day = cityNow(city); render(); };
   $('#tkGps').onclick = () => {
     if (!navigator.geolocation) return window.HX.toast('Telefoni nuk e lejon lokacionin');
     navigator.geolocation.getCurrentPosition(p => { city = nearestCity(p.coords.latitude, p.coords.longitude); store.set('tkCity', city); render(); tick(); window.HX.toast('Qyteti më i afërt: ' + IDX[city].n); },
@@ -159,7 +175,7 @@ async function scheduleNotifs() {
   const items = [], now = Date.now();
   const AND = !!window.HX_ANDROID, DAYS = AND ? 30 : 13, CAP = AND ? 250 : 60;   // Android keeps a month, iPhone at most 64
   for (let i = 0; i < DAYS && items.length < CAP + 20; i++) {
-    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i);
+    const d = cityNow(k); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i);
     let t = null; try { t = await timesFor(k, d); } catch (e) {} if (!t) continue;
     const mk = window.HX.lang === 'mk', dn = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5);
     const add = (dt, o) => { if (dt.getTime() > now + 30000) items.push(Object.assign({ at: Math.floor(dt.getTime() / 1000) }, o)); };
@@ -169,7 +185,7 @@ async function scheduleNotifs() {
         add(at, { title: mk ? 'Спомни го Аллах' : 'Përmende Allahun', body: `${x.t}\n(${x.r})`, hash: x.hash, icon: 'dhikre' }); }
     }
     if (st.sal !== false && d.getDay() === 4 && t.akshami) {
-      const [h, m] = t.akshami.split(':').map(Number), at = new Date(d); at.setHours(h, m + 20, 0, 0);
+      const [h, m] = t.akshami.split(':').map(Number), at = new Date(d); at.setHours(h, m + 20, 0, 0); at.setTime(at.getTime() - zShift(k));
       add(at, { title: mk ? 'Ноќта на џума: салават' : 'Nata e xhuma: dërgo salavat',
         body: `اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ\nAllahum-me sal-li ala Muhamedin ﷺ\n\n${JUM.sal.t}\n(${JUM.sal.r})`, hash: 'numeruesi-salavat', icon: 'dhikrm' });
     }
@@ -180,7 +196,7 @@ async function scheduleNotifs() {
     }
     for (const p of PRAY) {
       if (!t[p]) continue;
-      const [h, m] = t[p].split(':').map(Number), at = new Date(d); at.setHours(h, m, 0, 0);
+      const [h, m] = t[p].split(':').map(Number), at = new Date(d); at.setHours(h, m, 0, 0); at.setTime(at.getTime() - zShift(k));
       const T = window.HX.t || (x => x);
       const fri = d.getDay() === 5;
       const name = (mk ? { sabah: 'Сабах', dreka: fri ? 'Џума' : 'Пладне', ikindia: 'Икиндија', akshami: 'Акшам', jacia: 'Јација' }
@@ -320,7 +336,7 @@ function ezUnlock() {
 }
 async function ezCheck() {
   if (window.HX_APP || !ntf().webEz) return;
-  const now = new Date(), key = now.toDateString() + '|' + (city || defaultCity());
+  const now = cityNow(city || defaultCity()), key = now.toDateString() + '|' + (city || defaultCity());
   if (ezDay !== key) { ezDay = key; ezT = await timesFor(city || defaultCity(), new Date(now.getFullYear(), now.getMonth(), now.getDate())); }
   if (!ezT) return;
   const m = now.getHours() * 60 + now.getMinutes();
@@ -365,13 +381,13 @@ setTimeout(() => { if (ntf().on && store.get('onb', false)) scheduleNotifs(); },
 const T = s => (window.HX.t ? window.HX.t(s) : s);
 async function homeTimes() {
   const el = document.getElementById('heroTimes'); if (!el) return;
-  const k = city || defaultCity(), now = new Date(), t = await timesFor(k, now); if (!t) { el.hidden = true; return; }
+  const k = city || defaultCity(), now = cityNow(k), t = await timesFor(k, now); if (!t) { el.hidden = true; return; }
   const n = await nextPrayer(k), nk = n && n.day.toDateString() === now.toDateString() ? n.key : '';
   // user 5 Dec: "deri në Aksham 08:26" with seconds (app.js npPaint counts it down every second)
   const mk = window.HX.lang === 'mk', fri = n && n.day.getDay() === 5;
   const nm = n ? (mk ? { sabah: 'Сабах', dreka: fri ? 'Џума' : 'Пладне', ikindia: 'Икиндија', akshami: 'Акшам', jacia: 'Јација' }
     : { sabah: 'Sabah', dreka: fri ? 'Xhuma' : 'Drekë', ikindia: 'Ikindi', akshami: 'Aksham', jacia: 'Jaci' })[n.key] : '';
-  if (n) { const d0 = new Date(); d0.setHours(0, 0, 0, 0); window.HX.npSet && window.HX.npSet(d0.getTime() + n.at * 60000); }
+  if (n) { const d0 = cityNow(k); d0.setHours(0, 0, 0, 0); window.HX.npSet && window.HX.npSet(d0.getTime() + n.at * 60000 - zShift(k)); }
   el.innerHTML = (n ? `<a class="hnext hx-keep" href="#namazi"><span class="hn-l"><small>${mk ? 'До' : 'Deri në'}</small><b>${esc(nm)}</b></span><em class="hn-c" id="npC"></em><span class="hn-r"><small>${esc(T(IDX[k].n))}</small><span>${mk ? 'Сите →' : 'Të gjitha →'}</span></span></a>` : '') + `<div class="hgrid">` +
     NAMES.map(([key]) => `<a href="#namazi" class="hcard s-${key}${key === nk ? ' next' : ''}"><span class="hc-i">${icon(key)}</span><span class="hc-n">${esc(key === "lindja" ? "Lindja" : label(key, now))}</span><b class="hc-t">${t[key] || '—'}</b></a>`).join('') + '</div>';
   el.hidden = false;
@@ -379,6 +395,6 @@ async function homeTimes() {
 }
 window.HX.homeTimes = homeTimes;
 
-window.HX.namaziOpen = () => { if (!built) build(); day = new Date(); render(); tick(); ntfUI(); clearInterval(timer); timer = setInterval(() => { if ($('#v-namazi').classList.contains('on')) tick(); }, 1000); };
+window.HX.namaziOpen = () => { if (!built) build(); day = cityNow(city || defaultCity()); render(); tick(); ntfUI(); clearInterval(timer); timer = setInterval(() => { if ($('#v-namazi').classList.contains('on')) tick(); }, 1000); };
 if (location.hash === '#namazi') window.HX.namaziOpen();
 })();

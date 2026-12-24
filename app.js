@@ -39,7 +39,7 @@ const th = store.get('theme', null); if (th) root.dataset.theme = th;
    The old default "E zezë me kafe" is kept as a choice: it is stored as 'kafe' (no palette rules = the old look). */
 /* P6 (user 22 Dec 2026): 'zeze' = "E zezë tamam": really black, only white letters (p5.css PUREBLACK block), offered at the first start. */
 /* P6b (user 22 Dec 2026, Pinterest gradient cards): every colour except the black = his exact pairs (first, second hex). */
-const PALS = [['qielli', 'Blu e natës', '#061722', '#5D9DC1'], ['zeze', 'E zezë tamam', '#000000', '#ffffff'],
+const PALS = [['qielli', 'Blu e natës', '#061722', '#5D9DC1'], ['zeze', 'E zezë tamam', '#17181a', '#ecebe8'],
   ['jeshile', 'Jeshile', '#0C5051', '#92FD6F'], ['verdhe', 'E verdhë', '#FFAE00', '#F9E866'], ['mesnate', 'Blu mesnate', '#02060E', '#0356C5'],
   ['kuqe', 'E kuqe Ferrari', '#500B28', '#E21C34'], ['bordo', 'Bordo', '#47001C', '#971132'], ['kuqezi', 'E kuqe me të zezë', '#000000', '#FF0000'],
   ['ari', 'Ari', '#57370D', '#FFE998'], ['portok', 'Portokalli', '#FEB42F', '#FFFDCD']];

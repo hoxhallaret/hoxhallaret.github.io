@@ -103,6 +103,8 @@ Object.assign(D, {
   'Kavajë': 'Каваја', 'Gjirokastër': 'Ѓирокастра', 'Sarandë': 'Саранда', 'Kukës': 'Кукес', 'Lezhë': 'Љеш', 'Krujë': 'Круја', 'Pogradec': 'Поградец', 'Peshkopi': 'Пешкопија',
   'Librazhd': 'Либражд', 'Përmet': 'Пермет', 'Tepelenë': 'Тепелена', 'Prishtinë': 'Приштина', 'Prizren': 'Призрен', 'Pejë': 'Пеќ', 'Gjakovë': 'Ѓаковица', 'Ferizaj': 'Урошевац',
   'Gjilan': 'Гњилане', 'Mitrovicë': 'Митровица', 'Podujevë': 'Подујево', 'Vushtrri': 'Вучитрн', 'Lipjan': 'Липљан', 'Fushë Kosovë': 'Косово Поле', 'Obiliq': 'Обилиќ',
+  'Mekë': 'Мека', 'Medinë': 'Медина', 'Mekë dhe Medinë': 'Мека и Медина', 'Amerika (SHBA)': 'Америка (САД)', 'New York': 'Њујорк', 'Çikago': 'Чикаго', 'Filadelfia': 'Филаделфија', 'Uashington': 'Вашингтон',
+  'Detroit': 'Детроит', 'Boston': 'Бостон', 'Los Anxhelos': 'Лос Анџелес', 'San Francisko': 'Сан Франциско', 'Majami': 'Мајами',
   'Rahovec': 'Ораховац', 'Malishevë': 'Малишево', 'Skënderaj': 'Србица', 'Kamenicë': 'Каменица', 'Dragash': 'Драгаш', 'Junik': 'Јуник', 'Graçanicë': 'Грачаница', 'Leposaviq': 'Лепосавиќ',
 });
 // temat e ajeteve dhe të videove, faqja kryesore
