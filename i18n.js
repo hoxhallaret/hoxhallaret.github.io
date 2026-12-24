@@ -28,9 +28,9 @@ const D = {
   'Dhikri i mëngjesit dhe i mbrëmjes': 'Утрински и вечерен зикр', 'Të premten në ora 09:00': 'Петок во 09:00', 'Të enjten, 20 minuta pas Akshamit': 'Четврток, 20 минути по Акшам',
   'Kreu': 'Почетна', 'Kreu.': 'Почетна.', 'Namazi': 'Намаз', 'Hadithe': 'Хадиси', "Kur'an": 'Куран', 'Kur’an': 'Куран', 'Dhikri': 'Зикр', 'Video': 'Видео',
   'Kibla': 'Кибла', 'Thënie': 'Изреки', 'Numëruesi': 'Бројач', 'Foto': 'Слика', 'Ligjërata': 'Предавања', 'Ligjëratat': 'Предавања', 'Lutjet': 'Дови',
-  'Cilësimet': 'Поставки', 'Kërko': 'Барај', 'Menyja': 'Мени', 'Mbyll': 'Затвори', 'Kryesore': 'Главно', 'Pamja': 'Изглед', 'Hoxhallarët Tanë, kreu': 'Хоџалар Тане, почетна',
+  'Cilësimet': 'Поставки', '← Kreu': '← Почетна', 'Kërko': 'Барај', 'Menyja': 'Мени', 'Mbyll': 'Затвори', 'Kryesore': 'Главно', 'Pamja': 'Изглед', 'Hoxhallarët Tanë, kreu': 'Хоџалар Тане, почетна',
   'Dhikri i mëngjesit': 'Утрински зикр', 'Dhikri i mbrëmjes': 'Вечерен зикр', 'Mëngjes': 'Утро', 'Mbrëmje': 'Вечер', 'Natë': 'Ноќ', 'Agim': 'Зора', 'Mesditë': 'Пладне', 'Pasdite': 'Попладне',
-  'hadithe': 'хадиси', 'lutje': 'дови', 'video': 'видеа', 'hoxhallarë': 'хоџи',
+  'hadithe': 'хадиси', 'lutje': 'дови', 'video': 'видеа', 'hoxhallarë': 'оџи', 'Profili': 'Профил', 'Profili →': 'Профил →',
   'Falas për të gjithë. Pa reklama, pa muzikë.': 'Бесплатно за сите. Без реклами, без музика.', 'Privatësia': 'Приватност',
   // namazi
   'Kohët e namazit': 'Времиња за намаз', 'Imsaku': 'Имсак', 'Sabahu': 'Сабах', 'Lindja': 'Изгрејсонце', 'Lindja e diellit': 'Изгрејсонце', 'Dreka': 'Пладне',
@@ -61,7 +61,7 @@ const D = {
   // butona
   'Kopjo': 'Копирај', 'Shpërndaj': 'Сподели', 'Bëje foto': 'Направи слика', 'Shkarko': 'Преземи', 'Shiko videon': 'Гледај видео', 'Shfaq më shumë': 'Прикажи повеќе',
   'Vazhdo': 'Продолжи', 'Fillo': 'Почни', 'Fillo tani →': 'Почни сега →', '‹ Kthehu': '‹ Назад', 'Gati!': 'Готово!', 'Lista ↗': 'Листа ↗',
-  'Të gjitha videot →': 'Сите видеа →', 'Të gjitha temat': 'Сите теми', 'Të gjithë hoxhallarët': 'Сите хоџи', 'Kërko një ligjëratë': 'Барај предавање',
+  'Të gjitha videot →': 'Сите видеа →', 'Të gjitha temat': 'Сите теми', 'Të gjithë hoxhallarët': 'Сите оџи', 'Kërko një ligjëratë': 'Барај предавање',
   // cilësimet
   'Vendi': 'Место', 'Për kohët e namazit.': 'За времињата за намаз.', 'Njoftimet e namazit': 'Известувања за намаз', 'Pa zë': 'Без звук', 'Me zë e vibrim': 'Со звук и вибрација', 'Me ezan e vibrim': 'Со езан и вибрација',
   'Fikur': 'Исклучено', 'E errët': 'Темно', 'E çelët': 'Светло', 'Si telefoni': 'Како телефонот', 'Rreth aplikacionit': 'За апликацијата', 'Shiko hapat e parë': 'Види ги првите чекори',
@@ -109,12 +109,12 @@ Object.assign(D, {
 Object.assign(D, {
   'Nga': 'Од', 'Hadithi i ditës': 'Хадис на денот', 'Ligjërata sipas temave': 'Предавања по теми', 'herë dhikër sot me numëruesin': 'пати зикр денес со бројачот',
   'Lexo me radhë, me numërues për secilin.': 'Читај по ред, со бројач за секој.',
-  'Videot publike të kanalit, sipas temës ose sipas hoxhës.': 'Јавните видеа на каналот, по тема или по хоџа.', 'Hoxhallarë të tjerë': 'Други хоџи',
+  'Videot publike të kanalit, sipas temës ose sipas hoxhës.': 'Јавните видеа на каналот, по тема или по оџа.', 'Hoxhallarë të tjerë': 'Други оџи',
   'Ramazani': 'Рамазан', 'Durimi dhe sprovat': 'Трпеливост и искушенија', 'Lutja dhe dhikri': 'Дова и зикр', 'Vdekja dhe ahireti': 'Смртта и ахиретот',
   'Familja dhe prindërit': 'Семејството и родителите', 'Morali dhe zemra': 'Моралот и срцето', 'Besimi dhe teuhidi': 'Верата и техвидот',
   'Pejgamberi ﷺ dhe sahabët': 'Пејгамберот ﷺ и асхабите', 'Dija dhe Kur’ani': 'Знаењето и Куранот', 'Rinia dhe koha': 'Младоста и времето',
-  'Zgjidh një temë dhe shiko ligjëratat e shkurtra e të gjata të hoxhallarëve.': 'Избери тема и гледај кратки и долги предавања од хоџите.',
-  'Lista e plotë e ligjëratave për secilin hoxhë.': 'Целосна листа на предавања за секој хоџа.', 'Të gjitha videot →': 'Сите видеа →',
+  'Zgjidh një temë dhe shiko ligjëratat e shkurtra e të gjata të hoxhallarëve.': 'Избери тема и гледај кратки и долги предавања од оџите.',
+  'Lista e plotë e ligjëratave për secilin hoxhë.': 'Целосна листа на предавања за секој оџа.', 'Të gjitha videot →': 'Сите видеа →',
 
   'Pendimi dhe falja': 'Покајание и простување', 'Mëshira e Allahut': 'Милоста на Аллах', 'Durimi': 'Трпеливост', 'Lutja': 'Дова', 'Shpërblimi': 'Награда',
   'Mbështetja tek Allahu': 'Потпирање на Аллах', 'Lehtësia': 'Олеснување', 'Xheneti': 'Џенет', 'Vëllazëria': 'Братство', 'Zemra': 'Срцето', 'Shpresa': 'Надеж',
@@ -143,7 +143,7 @@ const P = [
   [/^Faqja (\d+)$/, (m, a) => `Страница ${a}`], [/^(\d+) herë$/, (m, a) => `${a} пати`],
   [/^(\d+) tema$/, (m, a) => a === '1' ? '1 тема' : `${a} теми`], [/^(\d+) lutje$/, (m, a) => a === '1' ? '1 дова' : `${a} дови`],
   [/^(\d+) ajete · (Mekë|Medinë) · faqja (\d+)$/, (m, a, p, f) => `${a} ајети · ${p === 'Mekë' ? 'Мека' : 'Медина'} · страница ${f}`],
-  [/^(\d+) video( ↗)?$/, (m, a, b) => `${a} видеа${b || ''}`],
+  [/^(\d+) video( [↗→])?$/, (m, a, b) => `${a} видеа${b || ''}`],
   [/^(\d+) ajete$/, (m, a) => `${a} ајети`], [/^(\d+) hadithe$/, (m, a) => `${a} хадиси`],
   [/^deri në (.+)$/i, (m, a) => `до ${tr(a)}`],
   [/^Xhuzi (\d+)$/, (m, a) => `Џуз ${a}`],

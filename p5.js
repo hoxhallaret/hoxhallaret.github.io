@@ -30,7 +30,8 @@
   }
   var md = function (src) { return String(src).replace(/^img\/profil\//, 'img/profil/md/'); };
   var sm = function (src) { return String(src).replace(/^img\/profil\//, 'img/profil/sm/'); };
-  var nm = function (k) { var p = PR()[k]; return p ? 'Hoxhë ' + p.name : ''; };
+  var nm = function (k) { var p = PR()[k]; return p ? (p.pre || 'Hoxhë') + ' ' + p.name : ''; };   // scholars: "Shejh …"
+  var plain = function (s) { s = String(s).toLowerCase(); return s.normalize ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : s; };
 
   /* ---------- Kreu ---------- */
   var built = false;
@@ -75,11 +76,12 @@
     }
     paintHox(); paintDk();
   }
+  var hd = function (k) { var p = PR()[k]; return HEAD[k] || (p && p.hd) || [50, 22]; };   // new profiles carry their own head centre
   var HEAD = {"abdyl":[49.2,28.2],"agim":[61.0,21.3],"ahmed":[46.7,22.8],"amir":[52.8,20.2],"arif":[53.0,20.5],"bajram":[62.0,22.3],"bedri":[44.4,28.6],"bekir":[50.2,20.9],"bexhet":[45.5,23.5],"blerim":[51.7,35.6],"dauti":[39.1,24.6],"ekrem":[46.8,29.3],"enis":[50.9,18.4],"enver":[45.5,18.6],"erald":[44,24],"ernes":[41.7,21.1],"fatmir":[50.5,24.5],"ferid":[50.1,24.9],"fitim":[46.9,23.3],"hajredin":[46.9,23.1],"hasan":[49.0,26.1],"ismail":[47.1,19.1],"jusuf":[51.1,29.5],"kujtim":[42.5,16.4],"lukman":[49.8,21.0],"mazllam":[45.4,24.8],"metush":[44.5,24.4],"mirel":[53.6,18.2],"muharem":[51.9,18.6],"nehat":[52.2,28.3],"omer":[50.3,22.3],"ramadan":[62,30],"refat":[58.9,28.4],"remzi":[49.3,28.4],"sabahudin":[46.4,18.9],"sabit":[45.4,26.1],"sadullah":[42.2,25.0],"selman":[46.7,26.7],"shefqet":[34.4,28.1],"talha":[49.9,25.7],"ubejd":[54.9,20.7],"uvejs":[44.3,22.8],"vedat":[59.8,20.8],"xheladin":[51.9,27.5],"zekerija":[48.4,22.4],"zeki":[48.8,27.0]};
   // the whole head always shows: if a photo puts the head too far right (cut by the screen edge), slide it left
   function fitHox() {
     var w = $('#p5Hox .p5-hw'), im = w && w.firstChild, bd = $('#hero .board'); if (!im || !im.naturalWidth || !bd) return;
-    var c = HEAD[$('#p5Hox').getAttribute('data-k')] || [50, 22];
+    var c = hd($('#p5Hox').getAttribute('data-k'));
     w.style.transform = '';
     var r = im.getBoundingClientRect(), B = bd.getBoundingClientRect(); if (!r.width) return;
     var dx = Math.min(0, (B.left + B.width * 0.72) - (r.left + r.width * c[0] / 100));
@@ -89,7 +91,7 @@
   function paintHox() {
     var k = favKey(), P = PR()[k], h = $('#p5Hox'), b = $('#p5Chg'); if (!P || !h) return;
     // user 15 Dec 05:50: the rings sit exactly behind the hoxha's head (head centre of every cut-out, % of the photo)
-    if (h.getAttribute('data-k') !== k) { var c = HEAD[k] || [50, 22]; h.setAttribute('data-k', k); h.innerHTML = '<span class="p5-hw" style="--hx:' + c[0] + '%;--hy:' + c[1] + '%"><img decoding="async" src="' + esc(md(P.img)) + '" alt=""></span>'; h.firstChild.firstChild.onload = fitHox; }
+    if (h.getAttribute('data-k') !== k) { var c = hd(k); h.setAttribute('data-k', k); h.innerHTML = '<span class="p5-hw" style="--hx:' + c[0] + '%;--hy:' + c[1] + '%"><img decoding="async" src="' + esc(md(P.img)) + '" alt=""></span>'; h.firstChild.firstChild.onload = fitHox; }
     fitHox();
     if (b) b.lastChild.textContent = T('Ndrysho hoxhën', 'Смени го оџата');
   }
@@ -121,25 +123,40 @@
   }, 1000);
 
   /* ---------- "Hoxha yt i preferuar" sheet ---------- */
-  function openSheet() {
-    var L = list(), P = PR(), cur = get('hx-favauto') ? '' : favKey(), auto = !!get('hx-favauto');
+  // user 24 Dec 2026: all the hoxhas (Audionur, PeaceTV, Kosovo) + the scholars, each with name, surname, clean photo.
+  // browse = "Të gjithë hoxhallarët": a tap opens the profile; otherwise a tap makes him the favourite.
+  function openSheet(browse) {
+    browse = browse === true;
+    var L = list(), P = PR(), cur = browse || get('hx-favauto') ? '' : favKey(), auto = !!get('hx-favauto'), tab = cur && P[cur] && P[cur].dij ? 1 : 0;
     var dim = D.createElement('div'); dim.className = 'p5-dim';
     var sh = D.createElement('div'); sh.className = 'p5-sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true');
-    sh.innerHTML = '<i class="p5-grab"></i><h2>' + T('Hoxha yt i preferuar', 'Твојот омилен оџа') + '</h2><p>' +
-      T('Ai shfaqet në krye të Kreut. Mund ta ndryshosh kur të duash, edhe nga profili i hoxhës.', 'Се појавува на врвот на почетната. Можеш да го смениш кога сакаш, и од профилот на оџата.') + '</p>' +
+    sh.innerHTML = '<i class="p5-grab"></i><h2>' + (browse ? T('Të gjithë hoxhallarët', 'Сите оџи') : T('Hoxha yt i preferuar', 'Твојот омилен оџа')) + '</h2><p>' +
+      (browse ? T('Prek një hoxhë dhe hapet profili i tij.', 'Допри оџа и се отвора неговиот профил.') : T('Ai shfaqet në krye të Kreut. Mund ta ndryshosh kur të duash, edhe nga profili i hoxhës.', 'Се појавува на врвот на почетната. Можеш да го смениш кога сакаш, и од профилот на оџата.')) + '</p>' +
+      '<div class="p5-find"><input type="search" class="hx-keep" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="' + T('Kërko me emër', 'Барај по име') + '" aria-label="' + T('Kërko me emër', 'Барај по име') + '">' +
+      '<div class="setseg p5-seg" role="group"><button type="button" data-t="0">' + T('Hoxhallarët', 'Оџи') + '</button><button type="button" data-t="1">' + T('Dijetarët', 'Учењаци') + '</button></div></div>' +
       '<div class="p5-gr">' + L.map(function (k) {
-        return '<button type="button" data-k="' + k + '"' + (k === cur ? ' class="on"' : '') + '><span><img loading="lazy" decoding="async" src="' + esc(sm(P[k].img)) + '" alt=""></span><b>' + esc(nm(k)) + '</b></button>';
-      }).join('') + '</div><label class="p5-auto"><span>' + T('Ndërroje vetë çdo ditë', 'Менувај сам секој ден') + '</span><input type="checkbox"' + (auto ? ' checked' : '') + '><i></i></label>' +
+        return '<button type="button" data-k="' + k + '"' + (k === cur ? ' class="on"' : '') + (P[k].dij ? ' data-d="1"' : '') + ' data-n="' + esc(plain(P[k].name + ' ' + (P[k].tag || ''))) + '"><span><img loading="lazy" decoding="async" style="transform:translateX(-' + hd(k)[0] + '%)" src="' + esc(sm(P[k].img)) + '" alt=""></span><b>' + esc(nm(k)) + '</b></button>';
+      }).join('') + '</div><p class="p5-none" hidden>' + T('Nuk u gjet asnjë emër.', 'Не е најдено име.') + '</p>' + (browse ? '' : '<label class="p5-auto"><span>' + T('Ndërroje vetë çdo ditë', 'Менувај сам секој ден') + '</span><input type="checkbox"' + (auto ? ' checked' : '') + '><i></i></label>') +
       '<button type="button" class="p5-close">' + T('Mbyll', 'Затвори') + '</button>';
     var close = function () { dim.remove(); sh.remove(); D.removeEventListener('keydown', esc1); };
     var esc1 = function (e) { if (e.key === 'Escape') close(); };
     dim.onclick = close; sh.querySelector('.p5-close').onclick = close; D.addEventListener('keydown', esc1);
+    var bs = [].slice.call(sh.querySelectorAll('.p5-gr button')), inp = sh.querySelector('.p5-find input'), seg = sh.querySelectorAll('.p5-seg button'), none = sh.querySelector('.p5-none');
+    var show = function () {
+      var q = plain(inp.value.trim()), n = 0;
+      bs.forEach(function (b) { var ok = q ? b.getAttribute('data-n').indexOf(q) >= 0 : (b.hasAttribute('data-d') ? 1 : 0) === tab; b.hidden = !ok; if (ok) n++; });
+      [].forEach.call(seg, function (s, i) { s.setAttribute('aria-pressed', String(!q && i === tab)); });
+      none.hidden = n > 0;
+    };
+    inp.oninput = show; show();
+    sh.querySelector('.p5-seg').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; tab = +b.getAttribute('data-t'); inp.value = ''; show(); };
     sh.querySelector('.p5-gr').onclick = function (e) {
       var b = e.target.closest('button[data-k]'); if (!b) return;
+      if (browse) { close(); location.hash = '#hoxha-' + b.getAttribute('data-k'); return; }
       put('hx-fav', b.getAttribute('data-k')); put('hx-favauto', false);
       paintHox(); close();
     };
-    sh.querySelector('.p5-auto input').onchange = function () { put('hx-favauto', this.checked); paintHox(); };
+    if (!browse) sh.querySelector('.p5-auto input').onchange = function () { put('hx-favauto', this.checked); paintHox(); };
     D.body.appendChild(dim); D.body.appendChild(sh);
   }
 
@@ -150,9 +167,9 @@
     pf.setAttribute('data-p5', '1');
     var vid = $('#hoxhaPage .pf-acts a'), vh = vid ? vid.getAttribute('href') : '', ext = vid && vid.target === '_blank';
     var cnt = $('#hoxhaPage .pf-acts em'), n = cnt ? cnt.textContent : '';
-    var box = D.createElement('div'); box.className = 'p5-pf';
+    var box = D.createElement('div'); box.className = 'p5-pf' + (vh ? '' : ' p5-solo');
     box.innerHTML = '<div class="p5-book"><span class="tg">' + T('PROFILI', 'ПРОФИЛ') + '</span><h1>' + esc(P.name) + '</h1><p>' + esc(P.t1 || '') + ' ' + esc(P.t2 || '') + '</p>' +
-      '<span class="im"><img decoding="async" src="' + esc(md(P.img)) + '" alt="' + esc(nm(k)) + '"></span></div>' +
+      '<span class="im"><img decoding="async"' + (vh ? '' : ' style="transform:translateX(-' + hd(k)[0] + '%)"') + ' src="' + esc(md(P.img)) + '" alt="' + esc(nm(k)) + '"></span></div>' +
       (vh ? '<a class="p5-vid" href="' + esc(vh) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '><b>' + T('Ligjëratat', 'Предавања') + '</b><small>' + esc(nm(k)) + (n ? ' · ' + esc(n) + ' video' : '') + '</small>' +
         '<i class="pl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></i><img decoding="async" src="' + esc(md(P.img)) + '" alt=""></a>' : '');
     pf.insertBefore(box, pf.firstChild);
@@ -167,7 +184,29 @@
     var facts = $('#hoxhaPage .pf-facts'); if (facts) facts.parentNode.insertBefore(fb, facts);
   }
 
-  function run() { if (!on()) return; buildHero(); clock(); profile(); }
+  /* the button under the carousel: every hoxha in one list */
+  function allBtn() {
+    var m = $('#hoxCar') && $('#hoxCar').parentNode.querySelector('.hk-more'); if (!m || m.querySelector('.p5-all')) return;
+    var a = D.createElement('a'); a.href = '#kreu'; a.className = 'p5-all'; a.textContent = T('Të gjithë hoxhallarët →', 'Сите оџи →');
+    a.onclick = function (e) { e.preventDefault(); openSheet(true); }; m.insertBefore(a, m.firstChild);
+  }
+  /* the small photos are kept on the phone (lasting store hx-foto in sw.js), so the list opens without internet.
+     One by one, long after opening, only while the app is on screen and not on "data saver". */
+  function keepPhotos() {
+    if (!window.caches || !navigator.serviceWorker || !navigator.serviceWorker.controller || (navigator.connection && navigator.connection.saveData)) return;
+    var L = list(), P = PR(), i = 0;
+    caches.open('hx-foto').then(function (c) {
+      (function next() {
+        if (i >= L.length || !navigator.onLine) return;
+        if (D.hidden) { setTimeout(next, 5000); return; }
+        var u = sm(P[L[i++]].img);
+        c.match(u).then(function (m) { return m || fetch(u).then(function (r) { return r.ok ? c.put(u, r) : 0; }); }).then(function (m) { setTimeout(next, m ? 0 : 150); }, function () {});
+      })();
+    }).catch(function () {});
+  }
+  window.addEventListener('load', function () { setTimeout(keepPhotos, 12000); });
+
+  function run() { if (!on()) return; buildHero(); clock(); profile(); allBtn(); }
   var hp = D.getElementById('hoxhaPage');
   if (hp && window.MutationObserver) new MutationObserver(function () { if (on()) profile(); }).observe(hp, { childList: true });
   window.addEventListener('hashchange', function () { setTimeout(run, 0); });

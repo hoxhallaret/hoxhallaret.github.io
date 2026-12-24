@@ -293,7 +293,7 @@ function heroFilm() {
     if (!PF) return `<span class="hf"><img decoding="async" src="img/hox/sm/${k}.webp?v=21" alt=""><b>${esc(names[k])}</b></span>`;
     const tag = PF.tag || 'Hoxhë ' + names[k], ft = (window.FACETOP || {})[k], down = ft && 0.2 + 0.8 * ft.t < 0.25;
     return `<span class="hf pfh${down ? ' tagdown' : ''}" style="--p1:${PF.col[0]};--p2:${PF.col[1]};--p3:${PF.col[2]}"><span class="pc-hero" data-k="${k}"><span class="pc-pn l"></span><span class="pc-pn r"></span><span class="pc-pn m"></span><span class="pc-glow"></span>
-      <img decoding="async" src="${esc(SM(PF.img))}" alt=""><span class="pc-tag torn" style="font-size:${Math.min(8.6, 160 / tag.length).toFixed(2)}cqw">${esc(tag)}</span></span></span>`;
+      <img decoding="async" src="${esc(SM(PF.img))}" alt=""><span class="pc-tag torn" style="font-size:${Math.min(8.6, (LANG === 'mk' ? 128 : 160) / tag.length).toFixed(2)}cqw">${esc(tag)}</span></span></span>`;
   };
   const ph = $('#paperHox'); if (ph) ph.innerHTML = ['bekir', 'sadullah', 'jusuf'].filter(k => all.includes(k)).map((k, i) => `<img class="p${i}" src="img/hox/${k}.webp?v=21" alt="">`).join('');
   // user 5 Dec: the film moves like a SNAKE and never stops while scrolling: row 1 goes left, row 2 right, row 3 left …
@@ -344,7 +344,7 @@ function home() {
   $('#heroTime').textContent = `${phase.l} · ${DY[now.getDay()]}, ${now.getDate()} ${MO[now.getMonth()]}`;
   const hd = $('#heroDhikr'); hd.querySelector('span').textContent = mode === 'm' ? 'Dhikri i mëngjesit' : 'Dhikri i mbrëmjes';
   hd.querySelector('svg').outerHTML = mode === 'm' ? ICON.sun : ICON.moon;
-  const nHox = V.groups.filter(g => !['quran', 'dua', 'komplet', 'others'].includes(g.k)).length;
+  const PRF = window.PROFILES || {}, nHox = new Set(V.groups.map(g => g.k).filter(k => !['quran', 'dua', 'komplet', 'others'].includes(k)).concat(Object.keys(PRF).filter(k => !PRF[k].dij))).size;   // 24 Dec: with all the profiles
   $('#heroStats').innerHTML = `<span><b>${C.H.length}</b>hadithe</span><span><b id="statDua">${nDua() || '—'}</b>lutje</span><span><b>${V.videos.length}</b>video</span><span><b>${nHox}</b>hoxhallarë</span>`;
   const d = dayNo(), hi = d % C.H.length, ai = (d * 7 + 3) % C.A.length, h = C.H[hi], a = C.A[ai];
   // user 12 Dec 2026: Hadithi = poster banner + white paper note, the whole text in ONE size (key words in the app colour), nothing repeated
@@ -736,12 +736,12 @@ function hoxhaPage(k) {
   const sec = s => `<div class="pf-sec"><h2>${esc(s.h)}</h2>${(s.p || []).map(t => `<p>${esc(t)}</p>`).join('')}${s.ul ? `<ul>${s.ul.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}${(s.p2 || []).map(t => `<p>${esc(t)}</p>`).join('')}</div>`;
   el.innerHTML = `<div class="pf" style="--p1:${c1};--p2:${c2};--p3:${c3}">
     <div class="pf-hero"><div class="pf-pn l"></div><div class="pf-pn r"></div><div class="pf-pn m"></div><div class="pf-glow"></div><div class="pf-sweep"></div>
-      <img class="pf-person" src="${esc(P.img)}" alt="Hoxhë ${esc(P.name)}">
+      <img class="pf-person" src="${esc(P.img)}" alt="${P.pre || 'Hoxhë'} ${esc(P.name)}">
       <div class="pf-tag torn">${esc(P.tag)}</div>
       <div class="pf-title"><span class="t1 torn">${esc(P.t1)}</span><span class="t2">${esc(P.t2)}</span></div><div class="pf-grain"></div></div>
     <div class="wrap pf-body">
       <a class="pf-back" href="#kreu">← Kreu</a>
-      <div class="pf-who"><small>Hoxhë</small><h1>${esc(P.name)}</h1><p>${esc(P.sub)}</p></div>
+      <div class="pf-who"><small>${P.pre || 'Hoxhë'}</small><h1>${esc(P.name)}</h1><p>${esc(P.sub)}</p></div>
       <div class="pf-acts">
         ${n ? `<a class="btn btn-sun" href="#video-hx-${k}">${PLAY}Ligjëratat <em>${n}</em></a>` : ''}
         ${g && g.pl ? `<a class="btn btn-line" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener">${ICON.yt}Në YouTube ↗</a>` : ''}
@@ -774,24 +774,25 @@ function hoxCarousel() {
   const gs = V.groups.filter(g => (g.pl || P[g.k]) && !['quran', 'dua', 'komplet', 'others'].includes(g.k) && (P[g.k] || L[g.k] || imgs.has(g.k)))
     .sort((a, b) => (ord(a.k) - ord(b.k)) || ((!!P[b.k]) - (!!P[a.k])) || b.c - a.c);
   // user 5 Dec: a hoxha with a profile but no video on our channel (Shefqet Krasniqi) is still in the carousel
-  Object.keys(P).filter(k => !gs.some(g => g.k === k)).forEach(k => gs.push({ k, n: 'Hoxhë ' + P[k].name, pl: '', c: 0 }));
+  Object.keys(P).filter(k => !gs.some(g => g.k === k)).forEach(k => gs.push({ k, n: (P[k].pre || 'Hoxhë') + ' ' + P[k].name, pl: '', c: 0 }));
   const extra = V.groups.filter(g => g.pl && ['quran', 'dua', 'komplet', 'others'].includes(g.k));
-  const card = (g, i) => {
-    const PF = P[g.k] || L[g.k], nm = g.n.replace(/^Hoxhë\s+/, ''), tag = (PF && PF.tag) || 'Hoxhë ' + nm, isP = !!P[g.k];
+  // user 24 Dec 2026: ~140 hoxhas -> first only empty cards; the inside is made when a card comes near the middle (light, never blocks)
+  const card = (g, i, shell) => {
+    const PF = P[g.k] || L[g.k], nm = (P[g.k] && P[g.k].name) || g.n.replace(/^Hoxhë\s+/, ''), tag = (PF && PF.tag) || 'Hoxhë ' + nm, isP = !!P[g.k];
     const href = isP ? `href="#hoxha-${g.k}"` : `href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"`;
     // user 5 Dec (iPhone: empty cards + stutter with 45 full-size photos): medium photos (760 px) and only for the cards near the middle
     const img = PF ? String(PF.img).replace(/^img\/profil\//, 'img/profil/md/') : SM(`img/hox/${g.k}.webp?v=22`), ft = (window.FACETOP || {})[g.k], down = ft && 0.2 + 0.8 * ft.t < 0.25 && !(PF && PF.t1);
-    return `<a class="cf${down ? ' tagdown' : ''}" data-cf="${i}" ${href} aria-label="${esc(g.n)}"><span class="cf-fr"><span class="pc-hero brown" data-k="${g.k}"><span class="pc-pn l"></span><span class="pc-pn r"></span><span class="pc-pn m"></span><span class="pc-glow"></span>
-      <img decoding="async" data-src="${esc(img)}" alt=""><span class="pc-tag torn" style="font-size:${Math.min(8.6, 160 / tag.length).toFixed(2)}cqw">${esc(tag)}</span>${PF && PF.t1 ? `<span class="pc-title"><span class="t1 torn">${esc(PF.t1)}</span><span class="t2">${esc(PF.t2)}</span></span>` : ''}</span></span>
-      <span class="cf-cap"><b>${esc(nm)}</b><small>${g.c ? `${isP ? 'Profili · ' : ''}${g.c} video ${isP ? '→' : '↗'}` : 'Profili →'}</small></span></a>`;
+    if (shell) return `<a class="cf${down ? ' tagdown' : ''}" data-cf="${i}" ${href} aria-label="${esc(g.n)}"></a>`;
+    return `<span class="cf-fr"><span class="pc-hero brown" data-k="${g.k}"><span class="pc-pn l"></span><span class="pc-pn r"></span><span class="pc-pn m"></span><span class="pc-glow"></span>
+      <img decoding="async" data-src="${esc(img)}" alt=""><span class="pc-tag torn" style="font-size:${Math.min(8.6, (LANG === 'mk' ? 128 : 160) / tag.length).toFixed(2)}cqw">${esc(tag)}</span>${PF && PF.t1 ? `<span class="pc-title"><span class="t1 torn">${esc(PF.t1)}</span><span class="t2">${esc(PF.t2)}</span></span>` : ''}</span></span>
+      <span class="cf-cap"><b>${esc(nm)}</b><small>${g.c ? `${isP ? 'Profili · ' : ''}${g.c} video ${isP ? '→' : '↗'}` : 'Profili →'}</small></span>`;
   };
   const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;   // phones hide .cf-bg anyway -> don't download 45 photos for it
-  el.innerHTML = `<div class="cf-bg" aria-hidden="true">${(fine ? gs : []).map(g => `<img loading="lazy" decoding="async" src="${esc(SM((P[g.k] || L[g.k] || {}).img || 'img/hox/' + g.k + '.webp?v=22'))}" alt="">`).join('')}</div>
+  el.innerHTML = `<div class="cf-bg" aria-hidden="true">${(fine ? gs.slice(0, 45) : []).map(g => `<img loading="lazy" decoding="async" src="${esc(SM((P[g.k] || L[g.k] || {}).img || 'img/hox/' + g.k + '.webp?v=22'))}" alt="">`).join('')}</div>
     <span class="cf-echo t" aria-hidden="true">HOXHALLARËT</span><span class="cf-echo b" aria-hidden="true">TANË</span>
-    <div class="cf-stage"><i class="cf-beam" aria-hidden="true"></i><div class="cf-track">${gs.map(card).join('')}</div></div>
+    <div class="cf-stage"><i class="cf-beam" aria-hidden="true"></i><div class="cf-track">${gs.map((g, i) => card(g, i, true)).join('')}</div></div>
     <div class="cf-nav"><button class="cf-btn" data-cfm="-1" aria-label="Para">‹</button><span class="cf-cnt"><b id="cfI">1</b> / ${gs.length}</span><button class="cf-btn" data-cfm="1" aria-label="Pas">›</button></div>
     <div class="hox" style="margin-top:18px">` + extra.map(g => `<a class="hx" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"><span class="av">${g.k === 'quran' || g.k === 'komplet' ? 'ق' : g.k === 'dua' ? 'د' : '+'}</span><span><b>${esc(g.n)}</b><small>${g.c ? g.c + ' video ↗' : 'Lista ↗'}</small></span></a>`).join('') + `</div>`;
-  $$('#hoxCar .torn').forEach((e, i) => torn(e, i + 3)); requestAnimationFrame(() => fixTags(el));
   const cards = $$('#hoxCar .cf'), N = cards.length; let cur = 0, pos = 0, timer = 0, drag = null, moved = false;
   // user 2 Dec: the carousel must roll smoothly: only the 7 cards around the middle are drawn, width read once, drag in step with the screen
   let cw = Math.min(300, el.clientWidth * 0.62), dragRaf = 0;
@@ -801,7 +802,7 @@ function hoxCarousel() {
       const a = Math.abs(d);
       if (a > 3.4) { if (c.dataset.far !== '1') { c.dataset.far = '1'; c.style.visibility = 'hidden'; c.style.opacity = 0; c.classList.remove('on'); } return; }
       if (c.dataset.far === '1') { c.dataset.far = '0'; c.style.visibility = ''; }
-      if (!c.dataset.ld) { c.dataset.ld = '1'; const im = c.querySelector('img[data-src]'); if (im) im.src = im.dataset.src; }
+      if (!c.dataset.ld) { c.dataset.ld = '1'; c.innerHTML = card(gs[i], i); c.querySelectorAll('.torn').forEach((e, j) => torn(e, i * 2 + j + 3)); ftLater(c); const im = c.querySelector('img[data-src]'); if (im) im.src = im.dataset.src; }
       const sc = d === 0 ? 1 : Math.max(0.55, 0.82 - (a - 1) * 0.1);
       c.style.transform = `translate3d(${(d * w * 0.62 + Math.sign(d) * Math.min(a, 1) * w * 0.12).toFixed(1)}px,0,0) scale(${sc.toFixed(3)}) rotateY(${(-Math.sign(d) * Math.min(a, 3) * 14).toFixed(1)}deg)`;
       c.style.zIndex = 100 - Math.round(a * 10); c.style.opacity = (1 - a * 0.16).toFixed(2); c.classList.toggle('on', Math.round(d) === 0 && Math.abs(d) < 0.5);
