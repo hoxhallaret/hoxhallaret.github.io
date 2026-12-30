@@ -304,7 +304,8 @@ function boxes() {
 }
 boxes();
 const on2 = () => { const h = location.hash; if (h === '#kuran' || h.startsWith('#mushaf') || cur) setTimeout(paint, 0); };
-addEventListener('hashchange', on2); on2();
+addEventListener('hashchange', on2); on2(); [1200, 5000].forEach(t => setTimeout(on2, t));   // a slow phone: the page may be shown after the first painting
+if (window.MutationObserver) ['v-kuran', 'v-mushaf'].forEach(id => { const v = document.getElementById(id); if (v) new MutationObserver(() => v.classList.contains('on') && on2()).observe(v, { attributes: true, attributeFilter: ['class'] }); });
 if ('indexedDB' in window) (window.requestIdleCallback || (f => setTimeout(f, 800)))(loadSaved);
 window.HX.rz = { play, toggle, stop, list, from, show, step, install, state: () => ({ now, follow, w: wOn && wOn.textContent, t: au && au.currentTime }) };
 })();
