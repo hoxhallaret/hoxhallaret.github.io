@@ -103,7 +103,7 @@ function audio() {
   ['loadedmetadata', 'seeked', 'playing'].forEach(e => au.addEventListener(e, place2));
   au.addEventListener('waiting', () => { clearTimeout(slow); const my = tok; slow = setTimeout(() => { if (my === tok && cur && !au.paused && au.readyState < 3 && navigator.onLine && !blobU) play(cur.n, cur.r, au.currentTime || want); }, 25000); });
   ['playing', 'pause'].forEach(e => au.addEventListener(e, () => clearTimeout(slow)));
-  ['play', 'playing', 'pause', 'waiting'].forEach(e => au.addEventListener(e, () => { if (e === 'pause') remember(true); paint(); }));
+  ['play', 'playing', 'pause', 'waiting'].forEach(e => au.addEventListener(e, () => { if (e === 'pause') remember(true); paint(); awSoon(); }));
   au.addEventListener('ended', () => { if (!cur) return; want = 0; const o = cur; store.set('rzl', list().map(x => x.r === o.r && x.n === o.n ? { ...x, t: 0 } : x)); play(nx && nx.f === o.r + '/' + o.n ? nx.n : nextN(o.r, o.n), o.r, 0); });
   au.addEventListener('error', () => { if (!cur || !au.getAttribute('src')) return; want = want || au.currentTime || 0; badT = want; remember(true); cur.bad = 1; bad++; const net = navigator.onLine;
     if (bad === 1) toast(net ? L('Lidhja u ndërpre. Po provoj përsëri…', 'Врската се прекина. Се обидувам повторно…') : L('Nuk ka internet. Recitimi vazhdon vetë kur të kthehet.', 'Нема интернет. Рецитацијата продолжува сама кога ќе се врати.'));
@@ -150,7 +150,7 @@ function step(d) {
   times(cur.r).then(() => cur && go());
 }
 function toggle() {
-  if (!cur) return; const a = audio();
+  if (!cur) return; tch = Date.now(); const a = audio();
   if (cur.bad || !a.getAttribute('src')) { play(cur.n, cur.r, want || a.currentTime || 0); return; }
   if (a.paused) { const p = a.play(); if (p) p.catch(() => {}); } else a.pause();
 }
@@ -163,6 +163,20 @@ function media() {
   set('play', toggle); set('pause', () => au && au.pause()); set('previoustrack', () => key('prev')); set('nexttrack', () => key('next'));   // steering wheel, headphones, screen off: surah back / forward
   set('seekto', e => { if (e && isFinite(e.seekTime)) { au.currentTime = e.seekTime; remember(true); } });
 }
+/* user 30 Dec 2026 (HARD): "kur të lexoj Kuran në arabisht edhe me zë, mos fiket ekrani por të rrijë ndez".
+   On while a Qur'an page is open or the recitation plays with the app on the screen. The power button still switches the screen off
+   (the voice goes on). So a forgotten phone does not burn all night: without any touch 30 min of silent reading, 3 hours of recitation. */
+let awS = null, awL = null, awT = 0, tch = Date.now();
+function awake() {
+  const pl = !!(cur && au && !au.paused), rd = /^#mushaf-\d/.test(location.hash), id = Date.now() - tch, on = !document.hidden && (pl ? id < 108e5 : rd && id < 18e5);
+  if (on !== awS) { awS = on; if (window.HX_APP) try { window.webkit.messageHandlers.hx.postMessage({ t: 'awake', on }); } catch (e) {} }
+  if (!navigator.wakeLock) return;
+  if (on && (!awL || awL.released)) { const o = awL = { released: false }; navigator.wakeLock.request('screen').then(l => { if (awL === o && awS) awL = l; else l.release(); }).catch(() => { if (awL === o) awL = null; }); }
+  else if (!on && awL) { const l = awL; awL = null; if (l.release) l.release().catch(() => {}); }
+}
+const awSoon = () => { clearTimeout(awT); awT = setTimeout(awake, 400); };
+['pointerdown', 'wheel', 'keydown'].forEach(e => addEventListener(e, () => { tch = Date.now(); if (awS === false && /^#mushaf-\d/.test(location.hash)) awSoon(); }, { passive: true }));
+addEventListener('hashchange', () => { tch = Date.now(); awSoon(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) tch = Date.now(); awSoon(); }); setInterval(awake, 30000); awSoon();
 function place2() { if (!cur || !isFinite(au.duration)) return; const m = navigator.mediaSession; if (m) try { m.playbackState = au.paused ? 'paused' : 'playing'; m.setPositionState({ duration: au.duration, position: Math.min(au.currentTime, au.duration), playbackRate: 1 }); } catch (e) {} nat(1); }
 /* the Android app: its own service keeps the voice alive with the screen off and takes the buttons of the car / headphones */
 let nS = ''; const nat = f => { if (!window.HX_ANDROID) return; const on = !!(cur && au && !au.paused), k = cur ? cur.r + '/' + cur.n + on : ''; if (k === nS && !f) return; nS = k; try { window.webkit.messageHandlers.hx.postMessage(cur ? { t: 'rz', on, title: L('Surja ', 'Сура ') + sName(cur.n), sub: rName(cur.r), d: isFinite(au.duration) ? Math.round(au.duration * 1000) : 0, p: Math.round((want || au.currentTime || 0) * 1000) } : { t: 'rz', stop: 1 }); } catch (e) {} };
