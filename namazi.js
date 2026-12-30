@@ -291,13 +291,13 @@ const wCol = () => { const R = document.documentElement, pal = R.dataset.pal || 
 const ekSet = () => Object.assign({ on: false, k: 'b', e: 3 }, store.get('ekr', {}));
 function ekList() {
   const E = window.EKR, mk = window.HX.lang === 'mk'; if (!E) return [];
-  const o = ekSet(), A = E.a.filter(x => !mk || x[4]).map(x => [`${mk ? x[2] : x[1]} ${x[0]}`, mk ? x[4] : x[3]]), H = E.h.map(x => [x[0], x[1]]);
+  const o = ekSet(), A = E.a.filter(x => !mk || x[4]).map(x => [`${mk ? x[2] : x[1]} ${x[0]}`, mk ? x[4] : x[3], x[5]]), H = E.h.map(x => [x[0], x[1]]);
   if (o.k === 'a') return A; if (o.k === 'h') return H;
   const L = []; for (let i = 0; i < Math.max(A.length, H.length); i++) { L.push(A[i % A.length]); if (H[i]) L.push(H[i]); } return L;
 }
 function ekSend(force) {
   if (!window.HX_APP || !window.EKR) return; const o = ekSet(), [bg, ac] = wCol(), sig = JSON.stringify([o, bg, window.HX.lang]); if (!force && ekSend.sig === sig) return; ekSend.sig = sig;
-  wPost({ t: 'ekran', on: !!o.on, e: o.e, bg, ac, i: ekList() });
+  wPost({ t: 'ekran', on: !!o.on, e: o.e, bg, ac, i: ekList(), v: window.EKR.v });
 }
 window.HX.ek = { get: ekSet, set: (k, v) => { const o = ekSet(); o[k] = v; store.set('ekr', o); ekSend(); }, now: () => { const L = ekList(); return L.length ? L[Math.floor((Date.now() / 36e5 - new Date().getTimezoneOffset() / 60) / ekSet().e) % L.length] : null; }, pin: () => { ekSend(true); wPost({ t: 'ekranPin' }); } };
 setTimeout(ekSend, 5000); document.addEventListener('visibilitychange', () => ekSend());

@@ -19,7 +19,7 @@ function scrHTML() {
 }
 function scrWire(m) {
   const E = window.HX.ek, p = m.querySelector('#ekP'); if (!p) return;
-  const pv = () => { const x = E.now(); p.innerHTML = x ? `<small>${esc(x[0])}</small><p>${esc(x[1])}</p>` : ''; }; pv();
+  const pv = () => { const x = E.now(); p.innerHTML = x ? `<small>${esc(x[0])}</small>${x[2] ? `<p class="eka" lang="ar" dir="rtl">${x[2]}</p>` : ''}<p>${esc(x[1])}</p>` : ''; }; pv();
   m.querySelectorAll('button[data-ek]').forEach(b => b.onclick = () => { const k = b.dataset.ek, v = k === 'e' ? +b.dataset.v : b.dataset.v; E.set(k, v); m.querySelectorAll(`button[data-ek="${k}"]`).forEach(x => x.setAttribute('aria-pressed', x === b)); pv(); });
   const o = m.querySelector('#ekOn'); if (o) o.onchange = () => { E.set('on', o.checked); if (o.checked) try { window.webkit.messageHandlers.hx.postMessage({ t: 'ntfFix' }); } catch (e) {} };
   const q = m.querySelector('#ekPin'); if (q) q.onclick = () => E.pin();
