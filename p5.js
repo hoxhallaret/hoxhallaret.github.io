@@ -47,8 +47,6 @@
     if (!built) {
       built = true;
       var t = $('#hero .hero-time');
-      var c = D.createElement('div'); c.className = 'p5-clock'; c.id = 'p5Clock'; c.setAttribute('aria-hidden', 'true');
-      t.parentNode.insertBefore(c, t.nextSibling);
       var h = D.createElement('div'); h.className = 'p5-hox'; h.id = 'p5Hox'; h.setAttribute('aria-hidden', 'true');
       board.insertBefore(h, board.firstChild);
       var b = D.createElement('button'); b.type = 'button'; b.className = 'p5-chg'; b.id = 'p5Chg';
@@ -125,18 +123,9 @@
   }
   var tick = 0;
   function clock() {
-    var c = $('#p5Clock'); if (!c) return;
+    // user 30 Dec 2026: "ora që tregon sa është … hiqe komplet": no clock here, only the time left to the next prayer (namazi.js #hxNext)
     var g = $('#heroTitle'); if (g && !g.querySelector('b')) { g.classList.add('hx-keep'); g.innerHTML = T('<i>Esselamu</i> <b>alejkum.</b>', '<i>Есселаму</i> <b>алејкум.</b>'); }   // Light + ExtraBold
-    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
-    var s = p(d.getHours()) + ':' + p(d.getMinutes());
-    if (c.getAttribute('data-s') !== s) { c.setAttribute('data-s', s); c.innerHTML = '<b>' + s.slice(0, 2) + '</b><i>' + s.slice(2) + '</i><small></small>'; }
-    c.lastChild.textContent = ':' + p(d.getSeconds());
   }
-  setInterval(function () {
-    if (D.hidden || !on()) return;
-    if (location.hash && location.hash !== '#kreu') return;   // only while Kreu is on screen
-    clock();
-  }, 1000);
 
   /* ---------- "Hoxha yt i preferuar" sheet ---------- */
   // user 24 Dec 2026: all the hoxhas (Audionur, PeaceTV, Kosovo) + the scholars, each with name, surname, clean photo.

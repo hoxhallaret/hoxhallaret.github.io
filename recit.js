@@ -176,7 +176,7 @@ addEventListener('pagehide', () => remember(true)); document.addEventListener('v
    data/quran/t/<reciter>.json = start of every ayah in tenths of a second (last number = end); pages.json = first ayah of every page.
    Without the file (old copy, no internet) the recitation simply plays. */
 const TM = {}, tLoad = {}; let PG = null, now = '', follow = false;
-const times = r => TM[r] ? Promise.resolve(TM[r]) : tLoad[r] || (tLoad[r] = Promise.all([fetch(`data/quran/t/${r}.json?v=4`).then(q => q.ok ? q.json() : Promise.reject()), PG || fetch('data/quran/t/pages.json?v=1').then(q => q.ok ? q.json() : Promise.reject())])
+const times = r => TM[r] ? Promise.resolve(TM[r]) : tLoad[r] || (tLoad[r] = Promise.all([fetch(`data/quran/t/${r}.json?v=5`).then(q => q.ok ? q.json() : Promise.reject()), PG || fetch('data/quran/t/pages.json?v=1').then(q => q.ok ? q.json() : Promise.reject())])
   .then(([t, p]) => { PG = p; return (TM[r] = t); }).catch(() => { tLoad[r] = null; return null; }));
 /* word by word (user 30 Dec 2026: "ngjyra rri te fjala arabisht ku është recituesi dhe e ndjek; nëse e mban me texhvid, ngjyra qëndron aty"):
    data/quran/t/w-<reciter>.json = for every ayah the start of every word, tenths of a second after the ayah, base 36. Only the letters change colour. */
@@ -185,7 +185,7 @@ const WT = {}, wLoad = {};
 let cT = -1, cP = 0, cL = 0, cR = 0; const clk = () => { if (want) return want; if (!au) return 0; const c = au.currentTime || 0, p = performance.now(); let v = c; if (au.paused || au.seeking || au.readyState < 3) { cT = c; cR = 0; return cL = c; } if (c !== cT) { cR = Math.abs(c - cL) < .6 ? 1 : 0; cT = c; cP = p; } else if (cR) v = c + Math.min(.4, (p - cP) / 1000 * (au.playbackRate || 1)); if (v < cL && cL - v < .3) v = cL; return cL = v; };   // counted on only when the voice really moves (cR); never a hair back: the colour would jump to the word before
 let off = Math.max(-5, Math.min(5, +store.get('rzOff', 0) || 0)), LEAD = .8 - off;   // tenths: the colour needs a moment to be seen, so it starts just before the word; off = his own correction (Bluetooth sound comes later than the phone thinks)
 const offT = () => (off > 0 ? '+' : off < 0 ? '−' : '') + (Math.abs(off) / 10).toFixed(1).replace('.', ',') + ' s';
-const words = r => WT[r] ? Promise.resolve(WT[r]) : wLoad[r] || (wLoad[r] = fetch(`data/quran/t/w-${r}.json?v=6`).then(q => q.ok ? q.json() : Promise.reject()).then(j => (WT[r] = j)).catch(() => { wLoad[r] = null; return null; }));
+const words = r => WT[r] ? Promise.resolve(WT[r]) : wLoad[r] || (wLoad[r] = fetch(`data/quran/t/w-${r}.json?v=7`).then(q => q.ok ? q.json() : Promise.reject()).then(j => (WT[r] = j)).catch(() => { wLoad[r] = null; return null; }));
 let wNext = 90;   // milliseconds until the next word
 const wAt = v => { const q = cur && WT[cur.r] && WT[cur.r][cur.n - 1], s = q && q[v - 1]; if (!s) return -1; let k = -1; const w = Array.isArray(s) ? s : (q[v - 1] = s.split(' ').map(x => { const y = x.split('.'); k = y[1] ? parseInt(y[0], 36) : k + 1; return [parseInt(y[1] || y[0], 36), k]; })), t = (clk() * 10 - TM[cur.r][cur.n - 1][v - 1] + LEAD) * 10; let i = -1; while (i + 1 < w.length && w[i + 1][0] <= t) i++; wNext = i + 1 < w.length ? (w[i + 1][0] - t) * 10 : 90; return w[Math.max(0, i)][1]; };   // "w.t" = he went back to the word w
 /** the Arabic words of an ayah on the page, in order (in "Përkthim" the line is split into words once, when it is recited) */
@@ -241,7 +241,7 @@ addEventListener('hashchange', () => { if (!own && follow && inBook()) setFollow
 
 /* ---------- the bar above the tabs ---------- */
 // first dot = the colour that suits the look (user 30 Dec 2026: never green in the brown look); the dots that look the same as it, or do not suit, are hidden there
-const AUC = { baker: ['#ffb03b', 'go'], qielli: ['#7ff0ff', ''], celik: ['#7ff0ff', ''], roze: ['#ffffff', ''], metal: ['#ffe0b8', ''], vjollce: ['#ffe14d', 'v'], holo: ['#ffe14d', 'v'], perendim: ['#ffe63d', 'v'], smerald: ['#ffe63d', 'v'], mint: ['#ffe63d', 'v'], tyrkez: ['#ffe63d', 'v'], bardhe: ['#008a47', 'g'] };
+const AUC = { baker: ['#ffb03b', 'go'], qielli: ['#4fe9ff', ''], celik: ['#4fe9ff', ''], roze: ['#ffe63d', 'v'], metal: ['#ffb03b', 'go'], vjollce: ['#ffe14d', 'v'], holo: ['#ffe14d', 'v'], perendim: ['#ffe63d', 'v'], smerald: ['#ffe63d', 'v'], mint: ['#ffe63d', 'v'], tyrkez: ['#ffe63d', 'v'], bardhe: ['#008a47', 'g'] };
 const auc = () => AUC[document.documentElement.dataset.pal] || ['#3dffa0', 'g'];
 const wc = () => { const c = store.get('rzCol', ''); return c && 'gpvo'.includes(c) && !auc()[1].includes(c) ? c : 'a'; };
 const wcSet = () => { const D = document.documentElement, A = auc(), w = wc(); D.style.setProperty('--rza', A[0]); if (D.dataset.rzc !== w) D.dataset.rzc = w; if (bar) bar.querySelectorAll('[data-wcol]').forEach(x => { const k = x.dataset.wcol; x.hidden = A[1].includes(k); x.setAttribute('aria-pressed', k === w); }); };

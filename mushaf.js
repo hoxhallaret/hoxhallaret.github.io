@@ -288,7 +288,7 @@ const offList = () => {
   for (let p = 1; p <= 604; p++) f.push(`fonts/qcf/p${p}.woff`);
   // recitation: the times of every ayah and word + the surahs that come with the app, of the chosen reciter (user 30 Dec 2026)
   const T0 = ['mishary-alafasy', 'yasser-dosari', 'maher-muaiqly', 'idrees-abkar'], rc = store.get('rzR', T0[0]), T = [...new Set(T0.concat(rc, [].concat(store.get('rzl', []) || []).map(x => x && x.r).filter(Boolean)))]; a.push('data/quran/t/pages.json?v=1');
-  T.forEach(r => a.push(`data/quran/t/${r}.json?v=4`, `data/quran/t/w-${r}.json?v=6`));
+  T.forEach(r => a.push(`data/quran/t/${r}.json?v=5`, `data/quran/t/w-${r}.json?v=7`));
   if (!window.HX_APP) (window.HX.duaImgs || []).forEach(x => a.push(`img/dua/${x}.webp`)), Array.from({ length: 13 }, (_, i) => a.push(`img/hadith/h${String(i + 1).padStart(2, '0')}.webp`)), a.push('fonts/caveat.woff');
   if (!window.HX_APP && T0.includes(rc)) [1].concat(Array.from({ length: 22 }, (_, i) => 93 + i)).forEach(n => a.push(`data/ze/${rc}/${String(n).padStart(3, '0')}.m4a`));
   // the takvim: first the chosen town, at the end all the others

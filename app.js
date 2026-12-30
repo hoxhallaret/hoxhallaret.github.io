@@ -648,7 +648,7 @@ function vFiltered() {
   if (!vHx && !nq.length) {
     const by = {}; l.forEach(v => (by[v.g] = by[v.g] || []).push(v));
     const ks = Object.keys(by).sort((a, b) => ((HOXORD.indexOf(a) + 1 || 99) - (HOXORD.indexOf(b) + 1 || 99)) || ((G[b] || {}).c || 0) - ((G[a] || {}).c || 0));
-    if (!vTp) return ks.map(k => by[k][0]);
+    // user 30 Dec 2026 "këtu shfaq më shumë video": the newest one of each hoxha first, then the next one of each … until all are shown
     const out = []; for (let r = 0; out.length < l.length; r++) ks.forEach(k => { if (by[k][r]) out.push(by[k][r]); });
     return out;
   }
@@ -693,14 +693,18 @@ function vRender() {
   const list = vFiltered();
   $('#vCount').textContent = `${list.length} video`;
   $('#vl').innerHTML = list.slice(0, vShown).map(videoCard).join('') || (V.videos.length ? '<p class="empty">Nuk u gjet asnjë video.</p>' : '');
-  $('#vMore').hidden = list.length <= vShown;
+  vL = list; vN = Math.min(vShown, list.length); vAuto = 0; $('#vMore').hidden = list.length <= vN;
 }
+// more videos are only added below (nothing is drawn again); the first few times by themselves when he gets near the end, then with the button (so the end of the page can be reached)
+let vL = [], vN = 0, vAuto = 0;
+function vAdd(k) { const p = vL.slice(vN, vN + k); if (!p.length) return; $('#vl').insertAdjacentHTML('beforeend', p.map(videoCard).join('')); vN += p.length; vShown = Math.max(vShown, vN); $('#vMore').hidden = vN >= vL.length; }
+if ('IntersectionObserver' in window) new IntersectionObserver(e => { if (e[e.length - 1].isIntersecting && cur === 'video' && vAuto < 6) { vAuto++; vAdd(24); } }, { rootMargin: '700px 0px' }).observe($('#vMore'));
 // user 5 Dec: a hoxha must never show "0 video" -> picking a hoxha clears the topic; a topic this hoxha has nothing on goes back to all hoxhas
 const vPress = () => { $$('[data-vtp]').forEach(x => x.setAttribute('aria-pressed', x.dataset.vtp === vTp)); $$('[data-vhx]').forEach(x => x.setAttribute('aria-pressed', x.dataset.vhx === vHx)); };
 $('#vtf').onclick = e => { const b = e.target.closest('[data-vtp]'); if (!b) return; vTp = b.dataset.vtp; vShown = 36; if (vHx && vTp && !V.videos.some(v => v.g === vHx && v.tp.includes(vTp))) vHx = ''; vPress(); vRender(); };
 $('#vhf').onclick = e => { const b = e.target.closest('[data-vhx]'); if (!b) return; vHx = b.dataset.vhx; vShown = 36; if (vHx) vTp = ''; vPress(); vRender(); };
 $('#vq').oninput = e => { vQ = e.target.value; vShown = 36; vRender(); };
-$('#vMore').onclick = () => { vShown += 36; vRender(); };
+$('#vMore').onclick = () => { vAuto = 0; vAdd(36); };
 function openVideo(id, short, title) {
   const m = $('#modal');
   if (window.HX.rzPause) window.HX.rzPause();
@@ -752,8 +756,8 @@ function npPaint() {
   let s = Math.floor((npAt - Date.now()) / 1000);
   if (s < 0) { npAt = 0; window.HX.homeTimes && window.HX.homeTimes(); return; }   // the prayer came in: show the next one
   const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); s %= 60;
-  const t = (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-  if (c.textContent !== t) c.textContent = t;
+  const p2 = x => String(x).padStart(2, '0'), P = [p2(h), ':' + p2(m), ':' + p2(s)];   // user 30 Dec 2026: always with the zero in front, 01:52 :20
+  for (let i = 0; i < 3; i++) { const e = c.children[i]; if (e && e.textContent !== P[i] + '') e.textContent = P[i]; }
 }
 window.HX.npSet = t => { npAt = t; npPaint(); };
 setInterval(() => { if (!document.hidden && cur === 'kreu') npPaint(); }, 1000);

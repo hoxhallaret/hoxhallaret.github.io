@@ -410,6 +410,11 @@ setTimeout(() => { if (ntf().on && store.get('onb', false)) scheduleNotifs(); },
 // user 1 Dec 22:15: keyboard look rejected for the Kreu -> back to the original design
 // today's times as sky-coloured cards on the Kreu (29 Nov)
 const T = s => (window.HX.t ? window.HX.t(s) : s);
+// every name and time stays inside its own box: columns as wide as their text, and if the phone's letters are bigger all six get smaller together
+function ntFit() { const g = document.querySelector('#heroTimes .nt-g'); if (!g || !g.clientWidth) return; let k = 1; g.style.setProperty('--nk', 1);
+  for (let i = 0; i < 6 && g.scrollWidth > g.clientWidth + .5; i++) { k *= Math.min(.985, g.clientWidth / g.scrollWidth); g.style.setProperty('--nk', k.toFixed(3)); } }
+addEventListener('resize', () => requestAnimationFrame(ntFit), { passive: true });
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => requestAnimationFrame(ntFit));
 async function homeTimes() {
   const el = document.getElementById('heroTimes'); if (!el) return;
   const k = city || defaultCity(), now = cityNow(k), t = await timesFor(k, now); if (!t) { el.hidden = true; return; }
@@ -418,13 +423,18 @@ async function homeTimes() {
   const mk = window.HX.lang === 'mk', fri = n && n.day.getDay() === 5;
   const nm = n ? (mk ? { sabah: 'Сабах', dreka: fri ? 'Џума' : 'Пладне', ikindia: 'Икиндија', akshami: 'Акшам', jacia: 'Јација' }
     : { sabah: 'Sabah', dreka: fri ? 'Xhuma' : 'Drekë', ikindia: 'Ikindi', akshami: 'Aksham', jacia: 'Jaci' })[n.key] : '';
-  if (n) { const d0 = cityNow(k); d0.setHours(0, 0, 0, 0); window.HX.npSet && window.HX.npSet(d0.getTime() + n.at * 60000 - zShift(k)); }
+  let npAt0 = 0; if (n) { const d0 = cityNow(k); d0.setHours(0, 0, 0, 0); npAt0 = d0.getTime() + n.at * 60000 - zShift(k); }
   // user 30 Dec 2026: small and clear: one light bar with the time left, below it always Sabahu, Lindja, Dreka, Ikindia, Akshami, Jacia big; then Dhikri i mëngjesit / Dhikri i mbrëmjes / Lutjet on the same screen.
   const M = s => { const m = /^(\d+):(\d+)/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : -1; }, nowM = now.getHours() * 60 + now.getMinutes();
   const F = NAMES.map(([key]) => M(t[key])).filter(v => v >= 0), at = n ? M(t[n.key]) : -1, before = F.filter(v => v <= nowM);
   const a = before.length ? Math.max(...before) : Math.max(...F) - 1440, b = nk ? at : at + 1440, pc = n ? Math.max(2, Math.min(100, (nowM - a) / Math.max(1, b - a) * 100)) : 0;
-  el.innerHTML = `<a class="nt-bar hx-keep" href="#namazi"><span><span class="nt-n"><i>${n ? (mk ? 'До' : 'Deri në') : ''}</i> <b>${esc(nm)}</b></span><em id="npC"></em></span><span class="nt-at"><i>${esc(T(IDX[k].n))}</i><b>${n ? t[n.key] || '' : ''}</b></span><u><s style="width:${pc.toFixed(0)}%"></s></u></a><div class="nt-g">`
-    + NAMES.filter(([key]) => key !== 'imsak').map(([key]) => `<a href="#namazi" class="nt-r"><span>${esc(key === 'lindja' ? 'Lindja' : label(key, now))}</span><b>${t[key] || '—'}</b></a>`).join('') + '</div>';
+  // user 30 Dec 2026: the time left stands at the top with the clock ("këtu shfaqe p.sh. deri në Drekë"); the box keeps only the times, all in one row; the prayer whose time is now is lit
+  let hn = document.getElementById('hxNext'); const h0 = document.querySelector('#hero .hero-time');
+  if (!hn && h0) { hn = document.createElement('a'); hn.id = 'hxNext'; hn.className = 'nx-l hx-keep'; hn.href = '#namazi'; } if (hn && h0 && h0.nextSibling !== hn) h0.after(hn);
+  if (hn) { hn.hidden = !n; hn.innerHTML = `<span><i>${mk ? 'До' : 'Deri në'}</i> <b>${esc(nm)}</b></span><em id="npC"><b></b><i></i><small></small></em><u><s style="width:${pc.toFixed(0)}%"></s></u>`; if (n) window.HX.npSet && window.HX.npSet(npAt0); }
+  const five = NAMES.map(([key]) => key).filter(key => key !== 'imsak' && M(t[key]) >= 0), was = five.filter(key => M(t[key]) <= nowM).pop() || 'jacia', on = was === 'lindja' ? '' : was;   // after sunrise no prayer time is open until noon
+  el.innerHTML = '<div class="nt-g">' + NAMES.filter(([key]) => key !== 'imsak').map(([key]) => `<a href="#namazi" class="nt-r${key === on ? ' on' : ''}"${key === on ? ' aria-current="time"' : ''}><span>${esc(key === 'lindja' ? (mk ? 'Изгрев' : 'Lindja') : label(key, now))}</span><b>${t[key] || '—'}</b></a>`).join('') + '</div>';
+  ntFit();
   let q = document.getElementById('heroGo');
   if (!q) { q = document.createElement('div'); q.id = 'heroGo'; q.className = 'hgo hx-keep'; el.after(q);
     const g = (k2, a1, a2, at2) => `<${at2 ? 'button type="button" data-dm="' + at2 + '"' : 'a href="#duate"'}><i><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ti-${k2}"/></svg></i><span>${a1}<b>${a2}</b></span></${at2 ? 'button' : 'a'}>`;

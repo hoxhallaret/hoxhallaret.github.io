@@ -92,33 +92,57 @@ function envelope(g) {
 }
 function ticket(i, openIt, no) {
   const c = MB[i];
-  return `<article class="dtk gt${i % 6}${openIt ? ' open' : ''}" data-tk="${i}">${window.HX.gem(tIcon((G => G ? G[4] || G[0] : 'duart')(GR.find(x => x[3].includes(i)))))}
-    <button class="dtk-h" data-tkh="${i}" aria-expanded="${openIt ? 'true' : 'false'}"><span class="dtk-no"><small>TEMA</small>${no || i + 1}</span><span class="dtk-t"><b>${T(cap(c.n))}</b><small>${c.p.length} ${c.p.length === 1 ? 'lutje' : 'lutje'}</small></span><span class="dtk-ar">⌄</span></button>
-    <div class="dtk-b">${openIt ? prayers(i) : ''}</div>
+  return `<article class="dtk gt${i % 6} open" data-tk="${i}">
+    <div class="dtk-b">${prayers(i)}</div>
   </article>`;
 }
+// user 30 Dec 2026: every dua is ONE square card (1:1), one page: the letters zoom out until all of it is inside; "Afro" = big letters
+const ZT = MKL ? ['Намали', 'Зголеми'] : ['Largo', 'Afro'];
+const ZI = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.8 10.5h5.4${p ? 'M10.5 7.8v5.4' : ''}"/></svg>`;
+const ZB = () => `<button class="mb-z o" data-z="-1" disabled>${ZI(0)}${ZT[0]}</button><button class="mb-z i" data-z="1">${ZT[1]}${ZI(1)}</button>`;
+const ZS = [0, 1.2, 1.5, 1.85];   // 0 = all of it inside the square, then three steps nearer
+const fit = m => { const n = m.querySelector('.mb-in'); if (!n || !n.clientHeight) return; const lv = +m.dataset.zl || 0; m.classList.remove('w1', 'w2', 'sc', 'end'); n.scrollTop = 0;
+  const go = zs => zs.some(z => { m.style.setProperty('--mz', z); return n.scrollHeight <= n.clientHeight + 1; });
+  const wide = innerWidth > 759;
+  if (lv) { if (wide) m.classList.add('w2'); if (go([ZS[lv]])) return; }
+  else {
+    if (go([1, .94, .88, .84])) return;
+    if (wide) { m.classList.add('w1'); if (go([1, .94])) return; m.classList.replace('w1', 'w2'); if (go([1, .92])) return; }
+    m.style.setProperty('--mz', .94);
+  }
+  m.classList.add('sc'); if (!n.onscroll) n.onscroll = () => m.classList.toggle('end', n.scrollTop + n.clientHeight > n.scrollHeight - 8); };   // too much for readable letters: still one square, the text moves inside it
+const fitIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { fitIO.unobserve(e.target); fit(e.target); } }), { rootMargin: '500px 0px' }) : null;
+const fitAll = () => document.querySelectorAll('#duList .mbp').forEach(m => { if (fitIO) { fitIO.unobserve(m); fitIO.observe(m); } else fit(m); });
+const zoom = (m, d) => { const z = Math.max(0, Math.min(ZS.length - 1, (+m.dataset.zl || 0) + d)); m.dataset.zl = z; const b = m.querySelectorAll('.mb-z'); b[0].disabled = !z; b[1].disabled = z === ZS.length - 1; fit(m); };
+let fitT = 0; const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(fitAll, 160); }; let fitW = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== fitW) { fitW = innerWidth; fitSoon(); } }, { passive: true });
+document.addEventListener('click', e => { if (e.target.closest('[data-vis]')) fitSoon(); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { if (built) fitSoon(); });
+// the title of the topic stands inside its first square, with the icon over the top edge
+const tHead = i => `<div class="mb-t"><b>${T(cap(MB[i].n))}</b><small>${MB[i].p.length} lutje</small></div>`;
+const tGem = i => window.HX.gem(tIcon((G => G ? G[4] || G[0] : 'duart')(GR.find(x => x[3].includes(i)))));
 function prayers(i) {
   const c = MB[i];
   if (MKL) return c.p.map((p, j) => { const guide = !p.ar, B = t => T(t).replace(/\n/g, '<br>');
-    return `<div class="mbp${guide ? ' guide' : ''}">
-      <span class="eyebrow">${guide ? 'Упатство' : esc(p.ti)}</span>
+    return `<div class="mbp${guide ? ' guide' : ''}${j ? '' : ' hd'}">${j ? '' : tGem(i)}<div class="mb-in">${j ? '' : tHead(i)}
+      ${c.p.length === 1 && !guide ? '' : `<span class="eyebrow">${guide ? 'Упатство' : esc(p.ti)}</span>`}
       ${p.pre ? `<p class="sq mk-pre">${B(p.pre)}</p>` : ''}${p.ar ? `<p class="ar" lang="ar" dir="rtl">${window.HX.arHTML(p.ar)}</p>` : ''}
       ${p.tr ? `<p class="tr">${B(p.tr)}</p>` : ''}${p.sq ? `<p class="sq">${B(p.sq)}</p>` : ''}
       ${p.src ? `<p class="src"><b>Извор:</b> ${T(p.src)}</p>` : ''}
-      <div class="row-actions"><button class="act" data-mbc="${i}.${j}">Kopjo</button><button class="act" data-mbs="${i}.${j}">Shpërndaj</button></div>
+      </div>${ZB()}<div class="row-actions"><button class="act" data-mbc="${i}.${j}">Kopjo</button><button class="act" data-mbs="${i}.${j}">Shpërndaj</button></div>
     </div>`; }).join('');
   return c.p.map((p0, j) => { const F = (window.MB_FULL || {})[p0.id], p = F ? Object.assign({}, p0, F) : p0, guide = p.ar.trim() === '(Tekst udhëzimi)';
-    return `<div class="mbp${guide ? ' guide' : ''}">
-      <span class="eyebrow">${esc(p.ti.replace(/^Lutja Nr\. \d+/, 'Lutja ' + (j + 1)))}${guide ? ' · Udhëzim' : ''}</span>
+    return `<div class="mbp${guide ? ' guide' : ''}${j ? '' : ' hd'}">${j ? '' : tGem(i)}<div class="mb-in">${j ? '' : tHead(i)}
+      ${c.p.length === 1 && !guide && /^Lutja Nr\. \d+$/.test(p.ti.trim()) ? '' : `<span class="eyebrow">${esc(p.ti.replace(/^Lutja Nr\. \d+/, 'Lutja ' + (j + 1)))}${guide ? ' · Udhëzim' : ''}</span>`}
       ${F && F.parts ? window.HX.duaBody(p, T, x => x) : `${guide ? '' : /[ء-ي]/.test(p.ar) ? `<p class="ar" lang="ar" dir="rtl">${window.HX.arHTML(p.ar)}</p>` : `<p class="tr">${esc(p.ar)}</p>`}
       ${p.tr ? `<p class="tr">${esc(p.tr)}</p>` : ''}
       <p class="sq">${T(p.sq)}</p>`}
       <p class="src"><b>Burimi:</b> ${T(window.HX.vf(p.src))}</p>
-      <div class="row-actions"><button class="act" data-mbc="${i}.${j}">Kopjo</button><button class="act" data-mbs="${i}.${j}">Shpërndaj</button></div>
+      </div>${ZB()}<div class="row-actions"><button class="act" data-mbc="${i}.${j}">Kopjo</button><button class="act" data-mbs="${i}.${j}">Shpërndaj</button></div>
     </div>`; }).join('');
 }
 const credit = '';
-function render() {
+function render() { draw(); fitAll(); }
+function draw() {
   const el = $('#duList'), nq = q.trim().toLowerCase();
   if (nq) {   // search over every topic and dua text
     const hit = MB.map((c, i) => i).filter(i => (MB[i].n + ' ' + MB[i].p.map(p => p.sq + ' ' + p.tr + ' ' + p.src).join(' ')).toLowerCase().includes(nq));
@@ -144,11 +168,8 @@ function build() {
   $('#duCats').innerHTML = '';
   $('#duQ').oninput = e => { q = e.target.value; render(); };
   $('#duList').onclick = async e => {
+    const zb = e.target.closest('.mb-z'); if (zb) { zoom(zb.closest('.mbp'), +zb.dataset.z); return; }
     const en = e.target.closest('[data-env]'); if (en) { location.hash = '#duate-g-' + en.dataset.env; return; }
-    const h = e.target.closest('[data-tkh]');
-    if (h) { const t = h.closest('.dtk'), on = !t.classList.contains('open'), i = +h.dataset.tkh;
-      t.classList.toggle('open', on); h.setAttribute('aria-expanded', on); if (on && !t.querySelector('.mbp')) t.querySelector('.dtk-b').innerHTML = prayers(i);
-      if (on && q.trim()) remember('c-' + i, cap(MB[i].n)); return; }
     const c = e.target.closest('[data-mbc]'), s = e.target.closest('[data-mbs]'); if (!c && !s) return;
     const [i, j] = (c || s).dataset[c ? 'mbc' : 'mbs'].split('.').map(Number), p0 = MB[i].p[j], F = (window.MB_FULL || {})[p0.id], t = text(MB[i], F ? Object.assign({}, p0, F) : p0);
     if (c || !navigator.share) { try { await navigator.clipboard.writeText(t); toast(c ? 'U kopjua' : 'U kopjua, ngjite ku të duash'); } catch (_) { toast('Kopjimi nuk u lejua'); } }
@@ -166,7 +187,7 @@ window.HX.duateOpen = sub => {
   const o = sub === 'g-mengjesi' ? 'mengjesi' : keyOpen(sub); curKey = o ? sub : '';
   if (o && q) { q = ''; $('#duQ').value = ''; open = ''; }
   if (o !== open || !o) { open = o; if (!q.trim()) render(); }
-  if (!o || o === 'mengjesi') return;
+  fitSoon(); if (!o || o === 'mengjesi') return;
   remember(sub, keyName(sub));
   const tk = store.get(PK, {})[sub];
   if (resume && tk != null) setTimeout(() => { const t = document.querySelector(`#duList .dtk[data-tk="${tk}"]`); if (t) t.scrollIntoView({ block: 'start', behavior: 'instant' }); }, 60);
