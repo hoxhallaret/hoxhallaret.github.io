@@ -58,7 +58,9 @@ const RK = MKL ? 'duRecentMk' : 'duRecent', PK = MKL ? 'duPos2Mk' : 'duPos2';
 const recent = () => store.get(RK, []);
 function remember(k, n) { store.set(RK, [{ k, n }].concat(recent().filter(r => r.k !== k)).slice(0, 6)); }
 let built = false, open = '', q = '';
-const cap = s => MKL ? s : s.charAt(0) + s.slice(1).toLowerCase();
+// titles come in capitals: small letters, but the name of Allah, the Prophet and other names keep the capital (30 Dec 2026); three words split by the scan are joined
+const CAPN = /(^|[^a-zçë])(allah(?:u|un|ut)?|pejgamber(?:in|it)?|profet(?:in|it)|i dërguari(?= i allahut)|kuranit|ekberr?(?![a-zçë])|dexhalit|subhân[ae]ll-llâh|barrakell-llâhu|il-lall-llâh|all-llâhu|safa(?= dhe)|merrue|arafatit|jemenit|gurit të zi|ramazanit|haram(?![a-zçë]))/g;
+const cap = s => MKL ? s : (s.charAt(0) + s.slice(1).toLowerCase()).replace(/ngac mime/g, 'ngacmime').replace(/nevrik osemi/g, 'nevrikosemi').replace(/pengohe t$/, 'pengohet').replace(CAPN, (m, x, w) => x + (w === 'gurit të zi' ? 'Gurit të Zi' : w === 'i dërguari' ? 'i Dërguari' : w === 'il-lall-llâh' ? 'il-lAll-llâh' : w.charAt(0).toUpperCase() + w.slice(1)));
 // user 1 Dec: "(Lavdërimi dhe paqja e Allahut qofshin me të)" -> the Arabic ﷺ (shorter to read); the rest of the text stays as it is
 const SAW = /\s*\((?:lavdërimi dhe paqja e allahut qofshin me të|paqja dhe bekimet e allahut qofshin mbi të!?|lavdërimi dhe paqja qoftë për të|lavdërimi dhe paqja qofshin për të|s\.a\.u\.s\.?)\)/gi;
 const T = s => esc(window.HX.noGdh(s)).replace(SAW, ' <span class="saw">ﷺ</span>');
