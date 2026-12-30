@@ -372,6 +372,8 @@ html:root[data-pal]:not(#q1):not(#q2):not(#q3):not(#q4) .htimes .nt-r.on{backgro
 @media (min-width:900px){:root[data-pal] .nx-l:not([hidden]){margin-top:14px} .nx-l span{font-size:30px} .nx-l em,.p5-nohox .nx-l em{font-size:112px} .nx-l u{height:5px;min-width:300px}
 html:root[data-pal]:not(#q1):not(#q2):not(#q3):not(#q4) .hero .board .htimes{padding:12px!important} .nt-r{flex:1 1 0;padding:20px 0 19px;border-radius:22px;gap:7px} html:root[data-pal]:not(#q1):not(#q2):not(#q3):not(#q4) .htimes .nt-r span{font-size:20px} html:root[data-pal]:not(#q1):not(#q2):not(#q3):not(#q4) .htimes .nt-r b{font-size:41px;letter-spacing:-.05em} :root[data-pal]:not(#hxa):not(#hxb) .p5-chgr{margin:24px 0 40px}}
 @media (max-width:899px) and (max-height:740px){.nx-l span{font-size:17px}:root[data-pal]:not(.p5-nohox) .nx-l em{font-size:44px}:root[data-pal] .nx-l:not([hidden]){margin-top:5px}.nt-r{padding-top:10px;padding-bottom:9px}}
+/* user 30 Dec 2026: without the hoxha only the time stays: no line under it, no greeting */
+html.p5-nohox:root[data-pal]:not(#q1):not(#q2) .nx-l u,html.p5-nohox:root[data-pal]:not(#q1):not(#q2) #heroTitle{display:none!important} .p5-nohox:root[data-pal]:not(#hxa):not(#hxb) .p5-chgr{margin:22px 0 24px}
 /* Macedonian words are longer: columns never push the page wider than the phone */
 .tkgrid{grid-template-columns:repeat(2,minmax(0,1fr))} .tktile{min-width:0} @media (max-width:719px){.suras{grid-template-columns:minmax(0,1fr)}} @media (max-width:360px){.tktile .tkn{font-size:14px;letter-spacing:-.03em}}
 /* user 30 Dec 2026: the words that are said = bold, the meaning and the source = regular ("fjala kryesore me bold, tjerat regular") */
