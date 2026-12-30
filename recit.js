@@ -211,7 +211,8 @@ function wEls(els) {
 }
 let wOn = null;
 function word(els, v) { const i = els && els.length && cur && v ? wAt(v) : -1, w = i >= 0 ? wEls(els)[i] : null; if (w === wOn) return; if (wOn) wOn.classList.remove('rz-c'); if (w) w.classList.add('rz-c'); wOn = w || null; }
-const tE = { k: '', e: [] }; let raf = 0; const tick = () => { raf = 0; if (!cur || au.paused || document.hidden || !inBook() || !WT[cur.r]) return; const a = at(); if (a && a.v && cur.n + ':' + a.v === now) { if (tE.k !== now || !tE.e.length || !tE.e[0].isConnected) { tE.k = now; tE.e = [...document.querySelectorAll(`#mPage [data-k="${now}"]`)]; } word(tE.e, a.v); move(a, tE.e); } else if (a) sync(); raf = setTimeout(tick, Math.max(12, Math.min(70, wNext + 4))); };
+const tE = { k: '', e: [] }; let raf = 0; const arm = ms => { clearTimeout(raf); raf = setTimeout(tick, ms); };   // ALWAYS one clock only (30 Dec 2026: during the Bismilah two were started from each one, thousands after a few seconds: the light and the phone got stuck)
+const tick = () => { raf = 0; if (!cur || au.paused || document.hidden || !inBook() || !WT[cur.r]) return; const a = at(); if (a && a.v && cur.n + ':' + a.v === now) { if (tE.k !== now || !tE.e.length || !tE.e[0].isConnected) { tE.k = now; tE.e = [...document.querySelectorAll(`#mPage [data-k="${now}"]`)]; } word(tE.e, a.v); move(a, tE.e); } else if (a) sync(); arm(Math.max(12, Math.min(70, wNext + 4))); };
 const pageOf = (n, v) => { if (!PG) return window.QM.s[n - 1].p; const k = n * 1000 + v; let a = 0, b = 603; while (a < b) { const m = (a + b + 1) >> 1; if (PG[m] <= k) a = m; else b = m - 1; } return a + 1; };
 const at = () => { const t = cur && TM[cur.r] && TM[cur.r][cur.n - 1]; if (!t || !t.length) return null; const x = clk() * 10 + LEAD; let v = 0; while (v < t.length - 1 && t[v] <= x) v++; return { v, p: v ? Math.min(1, Math.max(0, (x - t[v - 1]) / Math.max(1, t[v] - t[v - 1]))) : 0 }; };
 const inBook = () => location.hash.startsWith('#mushaf-');
@@ -243,7 +244,7 @@ function move(a, el) {
   if (y > top + view * .08 && y < top + view * .56) return;
   lastGo = Date.now(); scrollBy({ top: y - top - view * .27, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches || Math.abs(y - top) > innerHeight * 3 ? 'instant' : 'smooth' });
 }
-const f0 = (el, v) => { const p = $('#mPage'); if (p) p.classList.toggle('rz-nw', !(cur && v && WT[cur.r] && WT[cur.r][cur.n - 1] && WT[cur.r][cur.n - 1][v - 1])); word(el, v); if (!raf && au && !au.paused) raf = setTimeout(tick, 90); };
+const f0 = (el, v) => { const p = $('#mPage'); if (p) p.classList.toggle('rz-nw', !(cur && v && WT[cur.r] && WT[cur.r][cur.n - 1] && WT[cur.r][cur.n - 1][v - 1])); word(el, v); if (!raf && au && !au.paused) arm(90); };
 const sub2 = () => { const s = bar && bar.querySelector('.rz-nm small'); if (s && cur) s.textContent = rName(cur.r) + (now ? `\n${L('Ajeti', 'Ајет')} ${now.split(':')[1]}` : ''); };
 function setFollow(f) { if (follow === f) return; follow = f; const g = $('#mPage'); paint(); if (f) sync(); }
 /** opens the page of the ayah that is being recited and follows it */
