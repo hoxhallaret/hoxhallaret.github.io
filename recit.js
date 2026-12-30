@@ -1,15 +1,29 @@
 /* Recitation of the whole Qur'an (user 30 Dec 2026: "vendos recitues siç ka quran.com: Mishary Rashid Alafasy, Yasser Al-Dosari, Maher Al-Mu'aiqly, Idris Abkar,
    sipas sureve, dhe dëgjimet e fundit të ruhen patjetër").
-   Full surahs from mp3quran.net. Each surah can be saved on the phone (IndexedDB) and then plays without internet.
+   Full surahs and word times ONLY from mp3quran.net (it allows developers to use them); never Quran.com data (its terms forbid it). Each surah can be saved on the phone (IndexedDB) and then plays without internet.
    The last listenings (reciter, surah, second) are always saved: localStorage hx-rzl. Nothing loads before he presses play. */
 (() => {
 const { $, esc, toast, store } = window.HX, MK = store.get('lang', 'sq') === 'mk', L = (a, b) => MK ? b : a;
-const R = [['mishary-alafasy', 'Mishary Rashid Alafasy', 'Мишари Рашид Алафаси'], ['yasser-dosari', 'Yasser Al-Dosari', 'Јасер Ал-Досари'], ['maher-muaiqly', "Maher Al-Mu'aiqly", 'Махер Ал-Муајкли'], ['idrees-abkar', 'Idris Abkar', 'Идрис Абкар']];   // exact names by the user, 30 Dec 2026
+const R = [['mishary-alafasy', 'Mishary Rashid Alafasy', 'Мишари Рашид Алафаси'], ['yasser-dosari', 'Yasser Al-Dosari', 'Јасер Ал-Досари'], ['maher-muaiqly', "Maher Al-Mu'aiqly", 'Махер Ал-Муајкли'], ['idrees-abkar', 'Idris Abkar', 'Идрис Абкар'],
+  ['abdulrahman-sudais', 'Abdur-Rahman As-Sudais', 'Абдурахман Ас-Судејс'],
+  ['saud-shuraim', 'Saud Ash-Shuraim', 'Сауд Аш-Шурејм'],
+  ['saad-ghamdi', 'Saad Al-Ghamdi', 'Сад Ал-Гамди'],
+  ['abubakr-shatri', 'Abu Bakr Ash-Shatri', 'Абу Бакр Аш-Шатри'],
+  ['hani-rifai', 'Hani Ar-Rifai', 'Хани Ар-Рифаи'],
+  ['khalifa-tunaiji', 'Khalifa At-Tunaiji', 'Халифа Ат-Тунејџи'],
+  ['bandar-baleela', 'Bandar Baleela', 'Бандар Балила'],
+  ['ali-jaber', 'Ali Jaber', 'Али Џабир'],
+  ['abdulbasit-abdulsamad.r3', 'Abdul Basit Abdus-Samad', 'Абдул Басит Абдус-Самад'],
+  ['abdulbasit-abdulsamad', 'Abdul Basit (Mujawwad)', 'Абдул Басит (Муџеввед)'],
+  ['mahmoud-husary', 'Mahmoud Khalil Al-Husary', 'Махмуд Халил Ал-Хусари'],
+  ['mahmoud-husary.r6', 'Al-Husary (Muallim)', 'Ал-Хусари (Муалим)'],
+  ['muhammad-minshawi', 'Mohamed Siddiq Al-Minshawi', 'Мухамед Сидик Ал-Миншави']];   // exact names by the user, 30 Dec 2026
 const rName = r => { const x = R.find(v => v[0] === r) || R[0]; return MK ? x[2] : x[1]; };
 const sName = n => MK && window.QMK ? window.QMK[n - 1] : window.QM.s[n - 1].sq;
-const IN = n => n === 1 || n >= 93, inU = (r, n) => `data/ze/${r}/${String(n).padStart(3, '0')}.m4a`;   // these surahs come inside the app
-const MB = { 'mishary-alafasy': 1718, 'yasser-dosari': 1440, 'maher-muaiqly': 709, 'idrees-abkar': 1788 };
-const url = (r, n) => `https://cdn.mp3quran.net/audio/${r}/r1/${String(n).padStart(3, '0')}.mp3`;
+const IN0 = R.slice(0, 4).map(x => x[0]), IN = (r, n) => IN0.includes(r) && (n === 1 || n >= 93), inU = (r, n) => `data/ze/${r}/${String(n).padStart(3, '0')}.m4a`;   // these surahs come inside the app
+const MB = {'mishary-alafasy': 1718, 'yasser-dosari': 1440, 'maher-muaiqly': 709, 'idrees-abkar': 1787, 'abdulrahman-sudais': 1222, 'saud-shuraim': 1052, 'saad-ghamdi': 1071, 'abubakr-shatri': 1501, 'hani-rifai': 1481, 'khalifa-tunaiji': 1214, 'bandar-baleela': 1793, 'ali-jaber': 2232, 'abdulbasit-abdulsamad.r3': 448, 'abdulbasit-abdulsamad': 3492, 'mahmoud-husary': 2470, 'mahmoud-husary.r6': 2773, 'muhammad-minshawi': 1670};
+// "name.r3" = another recording of the same reciter
+const url = (r, n) => `https://cdn.mp3quran.net/audio/${r.split('.')[0]}/${r.split('.')[1] || 'r1'}/${String(n).padStart(3, '0')}.mp3`;
 const mm = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
 let rec = store.get('rzR', R[0][0]); if (!R.some(x => x[0] === rec)) rec = R[0][0];
 let cur = null, au = null, open = false, blobU = '', lastSave = 0, want = 0, tok = 0;
@@ -35,7 +49,7 @@ async function keep(r, n, q0) {   // q0 = quietly, by itself: 1 = while he liste
   if (busy[k]) { busy[k].abort(); return; }
   if (saved.has(k)) { try { await tx('readwrite', s => s.delete(k)); saved.delete(k); toast(L('Recitimi u hoq nga telefoni.', 'Рецитацијата е избришана од телефонот.')); } catch (e) {} paint(); return; }
   if (!navigator.onLine) { if (q0) return false; toast(L('Për ta ruajtur duhet internet vetëm një herë.', 'За зачувување е потребен интернет само еднаш.')); return; }
-  const c = busy[k] = new AbortController(); c.mb = 0; paint();
+  const c = busy[k] = new AbortController(); c.mb = 0; paint(); times(r); words(r);
   try {
     const q = await fetch(url(r, n), { signal: c.signal }); if (!q.ok) throw 0;
     const all = +q.headers.get('content-length') || 0; if (q0 === 1 && cell() && all > 8e6) { c.abort(); throw 0; } const parts = []; let got = 0, sh = 0;
@@ -52,14 +66,14 @@ async function keep(r, n, q0) {   // q0 = quietly, by itself: 1 = while he liste
 /* the whole Qur'an of one reciter on the phone (user 30 Dec 2026: "recitimet instaloj në app të dëgjohen edhe pa internet"):
    surah after surah, one at a time; it goes on where it stopped */
 let all = null, rmAsk = 0;
-const have = r => { let k = 0; for (let n = 1; n <= 114; n++) if (IN(n) || saved.has(r + '/' + n)) k++; return k; };
+const have = r => { let k = 0; for (let n = 1; n <= 114; n++) if (IN(r, n) || saved.has(r + '/' + n)) k++; return k; };
 async function install(r) {
   if (all) { const o = all; all = null; store.set('rzAll', ''); Object.keys(busy).forEach(k => k.startsWith(o + '/') && busy[k].abort()); paint(); return; }
   if (have(r) === 114) { if (Date.now() - rmAsk > 4000) { rmAsk = Date.now(); paint(); setTimeout(paint, 4100); return; } rmAsk = 0; try { await tx('readwrite', s => { let q; for (let n = 1; n <= 114; n++) q = s.delete(r + '/' + n); return q; }); [...saved].forEach(k => k.startsWith(r + '/') && saved.delete(k)); } catch (e) {} paint(); return; }
   if (!navigator.onLine) { toast(L('Për instalim duhet internet vetëm një herë.', 'За инсталација е потребен интернет само еднаш.')); return; }
   try { const e = await navigator.storage.estimate(); if (e.quota && e.quota - e.usage < MB[r] * 1e6 * (114 - have(r)) / 114) { toast(L('Në telefon nuk ka vend të mjaftueshëm.', 'Нема доволно простор во телефонот.')); return; } } catch (e) {}
   all = r; store.set('rzAll', r); paint(); let bad = 0;
-  for (let n = 1; n <= 114 && all === r; n++) { if (IN(n) || saved.has(r + '/' + n)) continue; const ok = await keep(r, n, 2); if (all !== r) return; if (!ok) { if (++bad > 2) break; await new Promise(f => setTimeout(f, 3000)); n--; } else bad = 0; }
+  for (let n = 1; n <= 114 && all === r; n++) { if (IN(r, n) || saved.has(r + '/' + n)) continue; const ok = await keep(r, n, 2); if (all !== r) return; if (!ok) { if (++bad > 2) break; await new Promise(f => setTimeout(f, 3000)); n--; } else bad = 0; }
   if (all !== r) return; all = null;
   if (have(r) === 114) { store.set('rzAll', ''); toast(L("Krejt Kur'ani u instalua. Punon edhe pa internet.", 'Целиот Куран е инсталиран. Работи и без интернет.')); }
   else toast(L('Instalimi u ndal. Vazhdon vetë kur ka internet.', 'Инсталацијата застана. Продолжува сама кога има интернет.'));
@@ -96,7 +110,7 @@ function play(n, r, t) {
   const go = src => { if (my !== tok) return; a.src = src; const p = a.play(); if (p) p.catch(() => paint()); media(); paint(); };
   const old = blobU; blobU = '';
   if (saved.has(k)) tx('readonly', s => s.get(k)).then(b => { if (my !== tok) return; blobU = URL.createObjectURL(b); go(blobU); }).catch(() => go(url(r, n)));
-  else if (IN(n)) fetch(inU(r, n)).then(q => q.ok ? q.blob() : Promise.reject()).then(b => { if (my !== tok) return; if (blobU) URL.revokeObjectURL(blobU); blobU = URL.createObjectURL(b.type.startsWith('audio') ? b : new Blob([b], { type: 'audio/mp4' })); go(blobU); }).catch(() => go(url(r, n)));
+  else if (IN(r, n)) fetch(inU(r, n)).then(q => q.ok ? q.blob() : Promise.reject()).then(b => { if (my !== tok) return; if (blobU) URL.revokeObjectURL(blobU); blobU = URL.createObjectURL(b.type.startsWith('audio') ? b : new Blob([b], { type: 'audio/mp4' })); go(blobU); }).catch(() => go(url(r, n)));
   else { go(url(r, n)); setTimeout(() => { if (my === tok && au && !au.paused) keep(r, n, 1); }, 12000); }
   if (old) setTimeout(() => URL.revokeObjectURL(old), 1000);
   now = ''; times(r).then(() => { if (my === tok) sync(); }); words(r);
@@ -132,7 +146,7 @@ addEventListener('pagehide', () => remember(true)); document.addEventListener('v
    data/quran/t/<reciter>.json = start of every ayah in tenths of a second (last number = end); pages.json = first ayah of every page.
    Without the file (old copy, no internet) the recitation simply plays. */
 const TM = {}, tLoad = {}; let PG = null, now = '', follow = false;
-const times = r => TM[r] ? Promise.resolve(TM[r]) : tLoad[r] || (tLoad[r] = Promise.all([fetch(`data/quran/t/${r}.json?v=2`).then(q => q.ok ? q.json() : Promise.reject()), PG || fetch('data/quran/t/pages.json?v=1').then(q => q.ok ? q.json() : Promise.reject())])
+const times = r => TM[r] ? Promise.resolve(TM[r]) : tLoad[r] || (tLoad[r] = Promise.all([fetch(`data/quran/t/${r}.json?v=3`).then(q => q.ok ? q.json() : Promise.reject()), PG || fetch('data/quran/t/pages.json?v=1').then(q => q.ok ? q.json() : Promise.reject())])
   .then(([t, p]) => { PG = p; return (TM[r] = t); }).catch(() => { tLoad[r] = null; return null; }));
 /* word by word (user 30 Dec 2026: "ngjyra rri te fjala arabisht ku është recituesi dhe e ndjek; nëse e mban me texhvid, ngjyra qëndron aty"):
    data/quran/t/w-<reciter>.json = for every ayah the start of every word, tenths of a second after the ayah, base 36. Only the letters change colour. */
@@ -140,7 +154,7 @@ const WT = {}, wLoad = {};
 /* the exact second of the voice (user 30 Dec 2026: "ngjyra të bjerë saktë në kohën e fjalës"): some phones renew currentTime only a few times a second, so the time between is counted by the clock */
 let cT = -1, cP = 0; const clk = () => { if (want) return want; if (!au) return 0; const c = au.currentTime || 0, p = performance.now(); if (c !== cT || au.paused || au.seeking || au.readyState < 3) { cT = c; cP = p; return c; } return c + Math.min(.4, (p - cP) / 1000 * (au.playbackRate || 1)); };
 const LEAD = .8;   // tenths: the colour needs a moment to be seen, so it starts just before the word
-const words = r => WT[r] ? Promise.resolve(WT[r]) : wLoad[r] || (wLoad[r] = fetch(`data/quran/t/w-${r}.json?v=4`).then(q => q.ok ? q.json() : Promise.reject()).then(j => (WT[r] = j)).catch(() => { wLoad[r] = null; return null; }));
+const words = r => WT[r] ? Promise.resolve(WT[r]) : wLoad[r] || (wLoad[r] = fetch(`data/quran/t/w-${r}.json?v=5`).then(q => q.ok ? q.json() : Promise.reject()).then(j => (WT[r] = j)).catch(() => { wLoad[r] = null; return null; }));
 let wNext = 90;   // milliseconds until the next word
 const wAt = v => { const q = cur && WT[cur.r] && WT[cur.r][cur.n - 1], s = q && q[v - 1]; if (!s) return -1; let k = -1; const w = Array.isArray(s) ? s : (q[v - 1] = s.split(' ').map(x => { const y = x.split('.'); k = y[1] ? parseInt(y[0], 36) : k + 1; return [parseInt(y[1] || y[0], 36), k]; })), t = clk() * 10 - TM[cur.r][cur.n - 1][v - 1] + LEAD; let i = -1; while (i + 1 < w.length && w[i + 1][0] <= t) i++; wNext = i + 1 < w.length ? (w[i + 1][0] - t) * 100 : 90; return w[Math.max(0, i)][1]; };   // "w.t" = he went back to the word w
 /** the Arabic words of an ayah on the page, in order (in "Përkthim" the line is split into words once, when it is recited) */
@@ -212,7 +226,7 @@ function buildBar() {
     const cc = e.target.closest('[data-wcol]'); if (cc) { store.set('rzCol', cc.dataset.wcol); wcSet(); return; }
     const r = e.target.closest('[data-r]'); if (r) { pick(r.dataset.r); return; }
     const b = e.target.closest('[data-z]'); if (!b || !cur) return;
-    ({ ap: () => step(-1), an: () => step(1), t: toggle, x: stop, o: () => { open = !open; paint(); }, n: () => cur.n < 114 && play(cur.n + 1, cur.r, 0), p: () => cur.n > 1 && play(cur.n - 1, cur.r, 0), b: () => seek(-15), f: () => seek(15), d: () => IN(cur.n) ? toast(L('Kjo sure është brenda aplikacionit.', 'Оваа сура е во апликацијата.')) : keep(cur.r, cur.n), g: () => { open = false; show(); }, w: show })[b.dataset.z]();
+    ({ ap: () => step(-1), an: () => step(1), t: toggle, x: stop, o: () => { open = !open; paint(); }, n: () => cur.n < 114 && play(cur.n + 1, cur.r, 0), p: () => cur.n > 1 && play(cur.n - 1, cur.r, 0), b: () => seek(-15), f: () => seek(15), d: () => IN(cur.r, cur.n) ? toast(L('Kjo sure është brenda aplikacionit.', 'Оваа сура е во апликацијата.')) : keep(cur.r, cur.n), g: () => { open = false; show(); }, w: show })[b.dataset.z]();
   });
   const i = bar.querySelector('input');
   i.addEventListener('input', () => { drag = true; if (isFinite(au.duration)) $('#rzA').textContent = mm(i.value / 1000 * au.duration); });
@@ -228,8 +242,11 @@ function prog() {
   i.value = Math.round(p * 1000); i.style.setProperty('--p', (p * 100).toFixed(1) + '%');
   const a = mm(t), z = d ? mm(d) : '…'; if ($('#rzA').textContent !== a) $('#rzA').textContent = a; if ($('#rzD').textContent !== z) $('#rzD').textContent = z;
 }
-const chips = () => R.map(x => `<button type="button" class="rz-r" data-r="${x[0]}" aria-pressed="${x[0] === rec}">${MK ? x[2] : x[1]}</button>`).join('');
-function pick(r) { if (r === rec) return; rec = r; store.set('rzR', r); if (cur) play(cur.n, r, 0); else paint(); }
+// user 30 Dec 2026: all the reciters (17): one big button with the chosen one, a touch opens the list
+let rsO = false;
+const chips = () => `<button type="button" class="rz-pk" data-rs="1" aria-expanded="${rsO}"><span><small>${L('Recituesi', 'Рецитатор')}</small><b>${esc(rName(rec))}</b></span><em>${rsO ? L('Mbylle', 'Затвори') : L('Ndërro', 'Смени')}</em></button>`
+  + (rsO ? `<div class="rz-gr">${R.map(x => `<button type="button" class="rz-r" data-r="${x[0]}" aria-pressed="${x[0] === rec}">${(MK ? x[2] : x[1]).split(' ').map(w => `<i>${w}</i>`).join(' ')}</button>`).join('')}</div>` : '');
+function pick(r) { rsO = false; if (r === rec) { paint(); return; } rec = r; store.set('rzR', r); if (cur) play(cur.n, r, 0); else paint(); }
 
 /* ---------- pages: Kur'ani + list of surahs ---------- */
 function paint() {
@@ -242,8 +259,8 @@ function paint() {
       bar.classList.toggle('op', open); bar.classList.toggle('ld', !!(on && au.readyState < 3));
       bar.querySelector('.rz-pl').innerHTML = on ? I.pause : I.play; bar.querySelector('.rz-pl').setAttribute('aria-label', on ? L('Ndalo', 'Пауза') : L('Dëgjo', 'Слушај'));
       const nm = bar.querySelector('.rz-nm'); nm.setAttribute('aria-expanded', open); nm.innerHTML = `<b>${esc(sName(cur.n))}</b><small></small>`; sub2(); bar.querySelector('.rz-fw').hidden = follow || !inBook() || !now;
-      bar.querySelector('.rz-rs').innerHTML = chips();
-      const k = cur.r + '/' + cur.n, d = bar.querySelector('.rz-dl'); const inn = IN(cur.n) || saved.has(k); d.classList.toggle('ok', inn);
+      const rs = bar.querySelector('.rz-rs'), ch = open ? chips() : ''; if (rs._h !== ch) { rs._h = ch; rs.innerHTML = ch; }
+      const k = cur.r + '/' + cur.n, d = bar.querySelector('.rz-dl'); const inn = IN(cur.r, cur.n) || saved.has(k); d.classList.toggle('ok', inn);
       d.innerHTML = busy[k] ? (busy[k].t || '…') : inn ? I.ok + L('E ruajtur', 'Зачувана') : I.down + L('Ruaje', 'Зачувај');
       place(); prog();
     }
@@ -254,7 +271,7 @@ function paint() {
     const h = `<h2><i>${L('Dëgjo', 'Слушај го')}</i> <b>${L("Kur'anin", 'Куранот')}</b></h2><div class="rz-rs">${chips()}</div>`
       + (l.length ? `<p class="rz-lt">${L('Dëgjimet e fundit', 'Последни слушања')}</p><div class="rz-ls">` + l.slice(0, 4).map(x => { const me = cur && cur.r === x.r && cur.n === x.n, q = x.d ? Math.min(100, x.t / x.d * 100) : 0;
         return `<button type="button" class="rz-it" data-c="${x.r}/${x.n}"><i>${me && on ? I.pause : I.play}</i><span><b>${esc(sName(x.n))}</b><small>${esc(rName(x.r))} · ${mm(x.t)}</small><em style="width:${q.toFixed(0)}%"></em></span></button>`; }).join('') + '</div>' : '')
-      + insBtn() + `<p class="rz-src">${L('Recitimet', 'Рецитации')}: mp3quran.net · ${L('kohët e fjalëve', 'времиња на зборовите')}: quran.com</p>`
+      + insBtn() + `<p class="rz-src">${L('Recitimet dhe kohët e fjalëve (automatike)', 'Рецитации и времиња на зборовите (автоматски)')}: mp3quran.net</p>`
       + (b.dataset.k === 'ku' ? `<a class="rz-all" href="#mushaf">${L('Zgjidh suren', 'Избери сура')} →</a>` : '');
     if (b._h !== h) { b._h = h; b.innerHTML = h; }
   });
@@ -262,7 +279,7 @@ function paint() {
     const n = +a.dataset.n, me = on && cur.n === n; let s = a.querySelector('.rz-go');
     if (!s) { s = document.createElement('span'); s.className = 'rz-go'; s.setAttribute('role', 'button'); s.tabIndex = 0; s.setAttribute('aria-label', L('Dëgjo ', 'Слушај ') + sName(n)); a.append(s); }
     const w = me ? '1' : '0'; if (s.dataset.w !== w) { s.dataset.w = w; s.innerHTML = me ? I.pause : I.play; s.classList.toggle('on', me); }
-    s.classList.toggle('sv', IN(n) || saved.has(rec + '/' + n));
+    s.classList.toggle('sv', IN(rec, n) || saved.has(rec + '/' + n));
   });
   const m = $('#mRz'); if (m) m.innerHTML = on ? I.pause : I.play;
 }
@@ -271,6 +288,7 @@ document.addEventListener('click', e => {
   if (g) { e.preventDefault(); e.stopPropagation(); const n = +g.closest('.sura').dataset.n; if (cur && cur.n === n && cur.r === rec) toggle(); else { play(n); show(); } return; }
   const c = e.target.closest('[data-c]');
   if (c && c.classList.contains('rz-it')) { const [r, n] = c.dataset.c.split('/'); if (cur && cur.r === r && cur.n === +n) toggle(); else { play(+n, r); show(); } return; }
+  if (e.target.closest('[data-rs]')) { rsO = !rsO; paint(); return; }
   if (e.target.closest('[data-in]')) { install(rec); return; }
   const r = e.target.closest('.rz-box [data-r]'); if (r) { pick(r.dataset.r); return; }
   if (e.target.closest('#mRz')) { const p = parseInt(location.hash.slice(8), 10) || store.get('mPage', 1); let s = window.QM.s[0]; for (const x of window.QM.s) if (x.p <= p) s = x; if (cur && au && !au.paused) au.pause(); else { if (cur && cur.n === s.n) toggle(); else play(s.n); show(); } }
