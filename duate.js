@@ -101,7 +101,7 @@ const ZT = MKL ? ['Намали', 'Зголеми'] : ['Largo', 'Afro'];
 const ZI = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.8 10.5h5.4${p ? 'M10.5 7.8v5.4' : ''}"/></svg>`;
 const ZB = () => `<button class="mb-z o" data-z="-1" disabled>${ZI(0)}${ZT[0]}</button><button class="mb-z i" data-z="1">${ZT[1]}${ZI(1)}</button>`;
 const ZS = [0, 1.2, 1.5, 1.85];   // 0 = all of it inside the square, then three steps nearer
-const fit = m => { const n = m.querySelector('.mb-in'); if (!n || !n.clientHeight) return; const lv = +m.dataset.zl || 0; m.classList.remove('w1', 'w2', 'sc', 'end'); n.scrollTop = 0;
+const fit = m => { const n = m.querySelector('.mb-in'); if (!n || !n.offsetWidth) return; if (window.HXOLD) m.style.height = m.offsetWidth + 'px'; if (!n.clientHeight) return; const lv = +m.dataset.zl || 0; m.classList.remove('w1', 'w2', 'sc', 'end'); n.scrollTop = 0;
   const go = zs => zs.some(z => { m.style.setProperty('--mz', z); return n.scrollHeight <= n.clientHeight + 1; });
   const wide = innerWidth > 759;
   if (lv) { if (wide) m.classList.add('w2'); if (go([ZS[lv]])) return; }

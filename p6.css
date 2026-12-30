@@ -2,7 +2,7 @@
    Written last: these rules win over style.css / rregullat.css / p5.css. */
 
 /* ---------- a clean 16:9 picture for every video ---------- */
-.v .th{border-radius:18px;container-type:inline-size;isolation:isolate}
+.v .th{border-radius:18px;container-type:inline-size;isolation:isolate;aspect-ratio:auto;flex:none;width:100%;height:0;padding-top:56.25%}
 .v .th::before{display:none!important}
 .v .th .vy{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:cover}
 .v .dur,.v .play{z-index:3}
