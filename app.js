@@ -369,7 +369,8 @@ function home() {
   $('#homeTopics').innerHTML = V.topics.filter(t => t.c).map(t => `<a class="tp" href="#video-${t.k}">${ticon(t.k)}<b>${esc(t.n)}</b><small>${t.c} video</small></a>`).join('');
   // user 4 Dec (speed): the carousel is far down the Kreu, so it is built only when the finger comes near it (was ~40% of the start-up work)
   const hc = $('#hoxCar');
-  if (hc && !hc.dataset.b && window.IntersectionObserver) { if (!hc.dataset.lz) { hc.dataset.lz = 1; const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); hoxCarousel(); } }, { rootMargin: '900px 0px' }); io.observe(hc); } }
+  if (hc && !hc.dataset.b && window.IntersectionObserver) { if (!hc.dataset.lz) { hc.dataset.lz = 1; const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) go(); }, { rootMargin: '60px 0px' });
+      let dn = 0; const go = () => { if (dn) return; dn = 1; io.disconnect(); hoxCarousel(); }; io.observe(hc); setTimeout(() => window.HX.idle(() => cur === 'kreu' && go(), 3000), 1800); } }
   else hoxCarousel();
 }
 function hoxList() {
@@ -403,7 +404,7 @@ function homeDhikrTile() {
     const ic = m === 's' ? ICON_BED : m === 'm' ? ICON.sun : ICON.moon, sub = m === 's' ? 'para gjumit' : m === 'm' ? 'i mëngjesit' : 'i mbrëmjes';
     return `<button class="hk-c${m === mode ? ' now' : ''}" type="button" data-dm="${m}"><span class="hk-top"><span class="ic">${ic}</span><span class="ar">→</span></span>
       <span class="tx"><b>Dhikri</b><span class="l">${sub}</span><small>${done === items.length ? 'u krye sot ✓' : done + ' / ' + items.length}</small></span></button>`; };
-  $('#tDhikr').innerHTML = hkBan('Lexo', 'çdo ditë', 'Dhikri', 'Mëngjes · Mbrëmje · Gjumë') + `<div class="hk-dh">${one('m')}${one('e')}${one('s')}</div>`;
+  $('#tDhikr').innerHTML = one('m') + one('e') + one('s');
 }
 // poster banner (user ref 12 Dec: white paper, dark curved band with a glow + thin arcs in the app colour, big white word with halftone, serif + script above)
 function hkBan(k, em, w, sub, idx) {
@@ -510,6 +511,10 @@ const GEM = k => `<i class="gem" aria-hidden="true"><svg><use href="#ti-${k}"/><
 const dIcon = d => { const s = ((d.ti || '') + ' ' + (/kuran|кур/i.test(d.src || '') ? 'kuran ' : '') + (d.sq || '')).toLowerCase();
   return /ajetul|sure[tj]|surja|kuran|сура|курс/.test(s) || (d.parts && d.parts.length) ? 'kurani' : /mbroj|kërkoj mbrojtje|strehoh|заштит|засол/.test(s) ? 'mburoja' : /fal(më|je)|mëshir|прост|милост/.test(s) ? 'zemra'
     : /gjum|flejm|fle |спие/.test(s) ? 'gjumi' : /salavat|muhamed|мухамед/.test(s) ? 'dhikri' : /zgjuam|mëngjes|осамн|утро/.test(s) && dMode === 'm' ? 'mengjesi' : /mbrëmj|вечер/.test(s) && dMode === 'e' ? 'mbremja' : 'duart'; };
+// user 30 Dec 2026 ("pa ngecje"): the first cards at once, the others in small pieces while the phone is free
+window.HX.idle = (f, ms) => window.requestIdleCallback ? requestIdleCallback(f, { timeout: ms || 300 }) : setTimeout(f, 30);
+let dRest = [], dGen = 0;
+const dMore = all => { if (!dRest.length) return; $('#dl').insertAdjacentHTML('beforeend', dRest.splice(0, all ? 99 : 1).join('')); };
 function dhikr() {
   $('#segM').setAttribute('aria-pressed', dMode === 'm'); $('#segE').setAttribute('aria-pressed', dMode === 'e'); $('#segS').setAttribute('aria-pressed', dMode === 's');
   const W = dMode === 'm' ? 'MËNGJESIT' : dMode === 's' ? 'GJUMIT' : 'MBRËMJES';
@@ -518,8 +523,8 @@ function dhikr() {
   $('#v-dhikri').classList.toggle('eve', dMode !== 'm');
   const gp = $('#dhGem'); if (gp) gp.querySelector('use').setAttribute('href', '#ti-' + (dMode === 'm' ? 'mengjesi' : dMode === 's' ? 'gjumi' : 'mbremja')), gp.closest('.dw-paper').className = 'dw-paper gt' + (dMode === 'm' ? 0 : dMode === 's' ? 3 : 1);
   const items = dItems(dMode), st = dState(dMode);
-  $('#dl').innerHTML = `<div class="dkp-dots">${items.map((x, k) => `<i data-dj="${k}" class="${(st[x.id] || 0) >= x.x ? 'ok' : ''}"></i>`).join('')}</div>` +
-    items.map((_, i) => { const d = dGet(i), n = st[d.id] || 0, left = Math.max(0, d.x - n), done = left === 0;
+  const dots = `<div class="dkp-dots">${items.map((x, k) => `<i data-dj="${k}" class="${(st[x.id] || 0) >= x.x ? 'ok' : ''}"></i>`).join('')}</div>`,
+    cards = items.map((_, i) => { const d = dGet(i), n = st[d.id] || 0, left = Math.max(0, d.x - n), done = left === 0;
       // user 2 Dec: plain, light reading page (like his reference app): number, how many times, Latin light, Albanian bold, source small, wide ✓ button
       const named = !!d.ti && !/^Lutja Nr\./.test(d.ti);
       return `<article class="dk dz gt${i % 6}${done ? ' done' : ''}" data-i="${i}" id="dk${i}">${GEM(dIcon(d))}
@@ -530,7 +535,10 @@ function dhikr() {
         <button class="dz-btn dz-sq rdone" data-ddone="${i}" aria-label="U krye"><b>${ICON.check.replace('<svg', '<svg width="22" height="22"')}</b><small>${done ? 'tjetri' : 'u krye'}</small></button>
         <button class="dz-btn dz-wide rtap" data-tap="${i}" ${done ? 'disabled' : ''} aria-label="Lexova, mbeten ${left}"><b class="num">${done || d.x === 1 ? '✓' : n + ' / ' + d.x}</b><small>${done ? 'u lexua' : d.x > 1 ? 'prek pas çdo leximi' : 'prek kur ta lexosh'}</small></button>
       </div>
-    </article>`; }).join('');
+    </article>`; });
+  $('#dl').innerHTML = dots + cards.slice(0, 2).join(''); dRest = cards.slice(2);
+  const g = ++dGen, next = () => { if (g !== dGen || !dRest.length) return; dMore(); requestAnimationFrame(() => window.HX.idle(next, 1500)); };
+  requestAnimationFrame(() => window.HX.idle(next));
   dProgress();
 }
 function dProgress() {
@@ -538,7 +546,7 @@ function dProgress() {
   $('#dhCount').textContent = `${done} / ${items.length}`; $('#dhBar').style.width = (items.length ? 100 * done / items.length : 0) + '%';
   $$('#dl .dkp-dots i').forEach((e, k) => e.classList.toggle('ok', (st[items[k].id] || 0) >= items[k].x));
 }
-const dScroll = i => { const el = document.getElementById('dk' + i); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+const dScroll = i => { dMore(1); const el = document.getElementById('dk' + i); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 function dFinish(i) {
   const d = dGet(i), st = dState(dMode); st[d.id] = d.x; store.set(dKey(dMode), st);
   const card = document.getElementById('dk' + i); if (card) { card.classList.add('done'); const b = card.querySelector('.rtap'); b.disabled = true; b.querySelector('.num').textContent = '✓'; b.querySelector('small').textContent = 'u lexua'; card.querySelector('.rdone small').textContent = 'tjetri'; }

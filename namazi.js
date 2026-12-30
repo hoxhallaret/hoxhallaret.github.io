@@ -116,7 +116,7 @@ function tick() {
     const now = cityNow(city), cur = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
     let s = Math.max(0, n.at * 60 - cur); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); s = s % 60;
     el.innerHTML = `<b>${pad(h)}:${pad(m)}<sup>${pad(s)}</sup></b><span>${deriNe[n.key] || ''} · ${esc(n.place)}</span>`;
-    el.dataset.k = n.key; $('#tkCountIc').innerHTML = icon(n.key);
+    if (el.dataset.k !== n.key) { el.dataset.k = n.key; $('#tkCountIc').innerHTML = icon(n.key); }
   });
 }
 function build() {

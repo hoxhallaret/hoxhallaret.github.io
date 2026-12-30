@@ -137,7 +137,7 @@ const times = r => TM[r] ? Promise.resolve(TM[r]) : tLoad[r] || (tLoad[r] = Prom
 /* word by word (user 30 Dec 2026: "ngjyra rri te fjala arabisht ku është recituesi dhe e ndjek; nëse e mban me texhvid, ngjyra qëndron aty"):
    data/quran/t/w-<reciter>.json = for every ayah the start of every word, tenths of a second after the ayah, base 36. Only the letters change colour. */
 const WT = {}, wLoad = {};
-const words = r => WT[r] ? Promise.resolve(WT[r]) : wLoad[r] || (wLoad[r] = fetch(`data/quran/t/w-${r}.json?v=1`).then(q => q.ok ? q.json() : Promise.reject()).then(j => (WT[r] = j)).catch(() => { wLoad[r] = null; return null; }));
+const words = r => WT[r] ? Promise.resolve(WT[r]) : wLoad[r] || (wLoad[r] = fetch(`data/quran/t/w-${r}.json?v=2`).then(q => q.ok ? q.json() : Promise.reject()).then(j => (WT[r] = j)).catch(() => { wLoad[r] = null; return null; }));
 const wAt = v => { const q = cur && WT[cur.r] && WT[cur.r][cur.n - 1], s = q && q[v - 1]; if (!s) return -1; let k = -1; const w = Array.isArray(s) ? s : (q[v - 1] = s.split(' ').map(x => { const y = x.split('.'); k = y[1] ? parseInt(y[0], 36) : k + 1; return [parseInt(y[1] || y[0], 36), k]; })), t = (want || au.currentTime || 0) * 10 - TM[cur.r][cur.n - 1][v - 1] + .6; let i = -1; while (i + 1 < w.length && w[i + 1][0] <= t) i++; return w[Math.max(0, i)][1]; };   // "w.t" = he went back to the word w
 /** the Arabic words of an ayah on the page, in order (in "Përkthim" the line is split into words once, when it is recited) */
 function wEls(els) {
@@ -148,50 +148,62 @@ function wEls(els) {
 }
 let wOn = null;
 function word(els, v) { const i = els && els.length && cur && v ? wAt(v) : -1, w = i >= 0 ? wEls(els)[i] : null; if (w === wOn) return; if (wOn) wOn.classList.remove('rz-c'); if (w) w.classList.add('rz-c'); wOn = w || null; }
-let raf = 0; const tick = () => { raf = 0; if (!cur || au.paused || document.hidden || !inBook() || !WT[cur.r]) return; const a = at(); if (a && a.v && cur.n + ':' + a.v === now) word([...document.querySelectorAll(`#mPage [data-k="${now}"]`)], a.v); raf = setTimeout(tick, 90); };
+const tE = { k: '', e: [] }; let raf = 0; const tick = () => { raf = 0; if (!cur || au.paused || document.hidden || !inBook() || !WT[cur.r]) return; const a = at(); if (a && a.v && cur.n + ':' + a.v === now) { if (tE.k !== now || !tE.e.length || !tE.e[0].isConnected) { tE.k = now; tE.e = [...document.querySelectorAll(`#mPage [data-k="${now}"]`)]; } word(tE.e, a.v); move(a, tE.e); } else if (a) sync(); raf = setTimeout(tick, 90); };
 const pageOf = (n, v) => { if (!PG) return window.QM.s[n - 1].p; const k = n * 1000 + v; let a = 0, b = 603; while (a < b) { const m = (a + b + 1) >> 1; if (PG[m] <= k) a = m; else b = m - 1; } return a + 1; };
 const at = () => { const t = cur && TM[cur.r] && TM[cur.r][cur.n - 1]; if (!t || !t.length) return null; const x = (want || (au && au.currentTime) || 0) * 10 + 1; let v = 0; while (v < t.length - 1 && t[v] <= x) v++; return { v, p: v ? Math.min(1, Math.max(0, (x - t[v - 1]) / Math.max(1, t[v] - t[v - 1]))) : 0 }; };
 const inBook = () => location.hash.startsWith('#mushaf-');
 function light(k) {
   const f = $('#mPage'); if (!f) return;
-  f.classList.toggle('rz-f', !!(k && follow));
+  f.classList.toggle('rz-f', !!k);
   const mine = [...f.querySelectorAll('.rz-w')], want2 = k ? [...f.querySelectorAll(`[data-k="${k}"]`)] : [];
   mine.forEach(e => want2.includes(e) || e.classList.remove('rz-w')); want2.forEach(e => e.classList.add('rz-w'));
   return want2;
 }
-let lastGo = 0, topOf = '';
+let lastGo = 0;
 function sync() {
   const a = at(); if (!a) { if (now) { now = ''; light(''); } return; }
   const v = Math.max(1, a.v), k = cur.n + ':' + v, moved = k !== now; if (moved) { now = k; sub2(); }
   if (!inBook()) return;
-  const el = light(a.v || cur.n === 1 ? k : ''); f0(el, a.v);
-  if (!a.v && cur.n !== 1 && follow && !document.hidden && !au.paused && topOf !== cur.r + cur.n) { const x = document.querySelector(`#mPage [data-k="${cur.n}:1"]`); if (x) { topOf = cur.r + cur.n; lastGo = Date.now(); const m = document.querySelector('#v-mushaf .mbar'), y = x.getBoundingClientRect().top - (m ? m.getBoundingClientRect().bottom : 60) - Math.min(190, innerHeight * .24); if (Math.abs(y) > 40) scrollBy({ top: y, behavior: 'smooth' }); } } if (!follow || document.hidden || au.paused) return;
-  if (!el || !el.length) { const f = $('#mPage'); if (f.querySelector(`[data-k="${k}"]`) || Date.now() - lastGo < 1500) { if (!a.v) return; } if (!f.querySelector(`[data-k="${k}"]`) && Date.now() - lastGo > 1500) { lastGo = Date.now(); const p = pageOf(cur.n, v); if (location.hash !== '#mushaf-' + p) location.hash = 'mushaf-' + p; } return; }
-  const mb = document.querySelector('#v-mushaf .mbar'), top = (mb ? mb.getBoundingClientRect().bottom : 60) + 12, bot = (bar && !bar.hidden ? bar.getBoundingClientRect().top : innerHeight) - 16, view = bot - top;
-  const y0 = el[0].getBoundingClientRect().top, y1 = el[el.length - 1].getBoundingClientRect().bottom, h = y1 - y0;
-  // a long ayah is moved line by line with the voice; a short one is brought up when it is not whole on the screen
-  let d = 0; if (h > view * .86) { d = y0 + Math.max(0, h - view * .7) * a.p - top - view * .08; if (Math.abs(d) < view * .16) d = 0; } else if (y0 < top || y1 > bot) d = y0 - top - view * .14;
-  if (d && Date.now() - lastGo > 700) { lastGo = Date.now(); scrollBy({ top: d, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' }); }
+  const el = light(a.v || cur.n === 1 ? k : ''); f0(el, a.v); move(a, el);
 }
-const f0 = (el, v) => { const p = $('#mPage'); if (p) p.classList.toggle('rz-nw', !(cur && WT[cur.r])); word(el, v); if (!raf && au && !au.paused) raf = setTimeout(tick, 90); };
+/* the page goes with the voice by itself: the recited word stays in the upper part of the screen. A touch only waits a few seconds. */
+let hold = 0, own = 0;
+const goPage = p => { if (location.hash !== '#mushaf-' + p) { own = 1; location.hash = 'mushaf-' + p; } };
+function move(a, el) {
+  if (!follow || document.hidden || au.paused || Date.now() < hold || Date.now() - lastGo < 900) return;
+  const f = $('#mPage'), v = Math.max(1, a.v); if (!f || !f.firstElementChild) return;
+  const L2 = el && el.length ? el : [...f.querySelectorAll(`[data-k="${cur.n}:${v}"]`)];
+  if (!L2.length) { if (Date.now() - lastGo > 1500) { lastGo = Date.now(); goPage(pageOf(cur.n, v)); } return; }
+  const mb = document.querySelector('#v-mushaf .mbar'), top = (mb ? mb.getBoundingClientRect().bottom : 60) + 8, bot = (bar && !bar.hidden ? bar.getBoundingClientRect().top : innerHeight) - 12, view = bot - top;
+  let y; if (wOn && a.v && wOn.isConnected) { const r = wOn.getBoundingClientRect(); y = (r.top + r.bottom) / 2; }
+  else { const y0 = L2[0].getBoundingClientRect().top, y1 = L2[L2.length - 1].getBoundingClientRect().bottom; y = y0 + 24 + Math.max(0, y1 - y0 - 48) * (a.v ? a.p : 0); }
+  if (y > top + view * .08 && y < top + view * .56) return;
+  lastGo = Date.now(); scrollBy({ top: y - top - view * .27, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches || Math.abs(y - top) > innerHeight * 3 ? 'instant' : 'smooth' });
+}
+const f0 = (el, v) => { const p = $('#mPage'); if (p) p.classList.toggle('rz-nw', !(cur && v && WT[cur.r] && WT[cur.r][cur.n - 1] && WT[cur.r][cur.n - 1][v - 1])); word(el, v); if (!raf && au && !au.paused) raf = setTimeout(tick, 90); };
 const sub2 = () => { const s = bar && bar.querySelector('.rz-nm small'); if (s && cur) s.textContent = rName(cur.r) + (now ? `\n${L('Ajeti', 'Ајет')} ${now.split(':')[1]}` : ''); };
-function setFollow(f) { if (follow === f) return; follow = f; const g = $('#mPage'); if (g && !f) g.classList.remove('rz-f'); paint(); if (f) sync(); }
+function setFollow(f) { if (follow === f) return; follow = f; const g = $('#mPage'); paint(); if (f) sync(); }
 /** opens the page of the ayah that is being recited and follows it */
-function show() { if (!cur) return; const go = () => { const a = at(), p = pageOf(cur.n, Math.max(1, a ? a.v : 1)); follow = true; lastGo = 0; topOf = ''; if (location.hash !== '#mushaf-' + p) location.hash = 'mushaf-' + p; paint(); setTimeout(sync, 350); }; times(cur.r).then(() => cur && go()); }
+function show() { if (!cur) return; const go = () => { const a = at(), p = pageOf(cur.n, Math.max(1, a ? a.v : 1)); follow = true; lastGo = 0; hold = 0; goPage(p); paint(); setTimeout(sync, 350); }; times(cur.r).then(() => cur && go()); }
 function from(n, v) { times(rec).then(t => { const x = t && t[n - 1] && t[n - 1][v - 1]; play(n, rec, x && v > 1 ? x / 10 : 0); follow = true; paint(); }); }
-['touchmove', 'wheel'].forEach(e => addEventListener(e, x => { if (follow && inBook() && !(x.target.closest && x.target.closest('#rzBar'))) setFollow(false); }, { passive: true }));
+['touchmove', 'wheel'].forEach(e => addEventListener(e, x => { if (follow && inBook() && !(x.target.closest && x.target.closest('#rzBar'))) hold = Date.now() + 4000; }, { passive: true }));
+// he opened another page himself: the voice goes on, the page stays where he reads ("Ndiq ajetin" brings it back)
+addEventListener('hashchange', () => { if (!own && follow && inBook()) setFollow(false); own = 0; });
 
 /* ---------- the bar above the tabs ---------- */
-const wc = () => store.get('rzCol', 'g'); document.documentElement.dataset.rzc = wc();
-let bar = null, drag = false;
+// without a choice of his own: green, and yellow in the looks that are green themselves
+const wc = () => { const c = store.get('rzCol', ''); return 'gpvo'.includes(c) && c ? c : /smerald|mint|tyrkez/.test(document.documentElement.dataset.pal || '') ? 'v' : 'g'; };
+const wcSet = () => { document.documentElement.dataset.rzc = wc(); if (bar) bar.querySelectorAll('[data-wcol]').forEach(x => x.setAttribute('aria-pressed', x.dataset.wcol === wc())); };
+if (window.MutationObserver) new MutationObserver(wcSet).observe(document.documentElement, { attributes: true, attributeFilter: ['data-pal'] });
+let bar = null, drag = false; wcSet();
 function buildBar() {
   bar = document.createElement('div'); bar.id = 'rzBar'; bar.className = 'rz hx-keep'; bar.hidden = true;
   bar.innerHTML = `<button type="button" class="rz-fw" data-z="w" hidden>${L('Ndiq ajetin', 'Следи го ајетот')}</button><div class="rz-top"><button type="button" class="rz-b rz-pv rz-a" data-z="ap" aria-label="${L('Ajeti para', 'Претходен ајет')}">${I.av}</button><button type="button" class="rz-pl" data-z="t"></button><button type="button" class="rz-b rz-a" data-z="an" aria-label="${L('Ajeti tjetër', 'Следен ајет')}">${I.av}</button><button type="button" class="rz-nm" data-z="o" aria-expanded="false"><b></b><small></small></button><button type="button" class="rz-b" data-z="x" aria-label="${L('Mbylle', 'Затвори')}">${I.x}</button></div>
   <div class="rz-sk"><span id="rzA">0:00</span><input type="range" min="0" max="1000" value="0" aria-label="${L('Vendi në recitim', 'Место во рецитацијата')}"><span id="rzD">0:00</span></div>
-  <div class="rz-more"><div class="rz-ctl"><button type="button" class="rz-b rz-pv" data-z="p" aria-label="${L('Surja para', 'Претходна сура')}">${I.next}</button><button type="button" class="rz-s" data-z="b">−15</button><button type="button" class="rz-s" data-z="f">+15</button><button type="button" class="rz-b" data-z="n" aria-label="${L('Surja tjetër', 'Следна сура')}">${I.next}</button><button type="button" class="rz-s rz-dl" data-z="d"></button><button type="button" class="rz-s" data-z="g">${L('Lexo', 'Читај')}</button></div><div class="rz-rs"></div><div class="rz-cs" role="group" aria-label="${L('Ngjyra e fjalës', 'Боја на зборот')}">${[['g', '#35e08a', L('Jeshile', 'Зелена')], ['p', '#ff6fbe', L('Pink', 'Розова')], ['v', '#ffd84a', L('E verdhë', 'Жолта')], ['o', '#ff9640', L('Portokalli', 'Портокалова')]].map(([k, c, n]) => `<button type="button" data-wcol="${k}" style="--d:${c}" aria-label="${n}" aria-pressed="${wc() === k}"></button>`).join('')}</div></div>`;
+  <div class="rz-more"><div class="rz-ctl"><button type="button" class="rz-b rz-pv" data-z="p" aria-label="${L('Surja para', 'Претходна сура')}">${I.next}</button><button type="button" class="rz-s" data-z="b">−15</button><button type="button" class="rz-s" data-z="f">+15</button><button type="button" class="rz-b" data-z="n" aria-label="${L('Surja tjetër', 'Следна сура')}">${I.next}</button><button type="button" class="rz-s rz-dl" data-z="d"></button><button type="button" class="rz-s" data-z="g">${L('Lexo', 'Читај')}</button></div><div class="rz-rs"></div><div class="rz-cs" role="group" aria-label="${L('Ngjyra e fjalës', 'Боја на зборот')}">${[['g', '#3dffa0', L('Jeshile', 'Зелена')], ['p', '#ff7fc8', L('Pink', 'Розова')], ['v', '#ffe63d', L('E verdhë', 'Жолта')], ['o', '#ffa53d', L('Portokalli', 'Портокалова')]].map(([k, c, n]) => `<button type="button" data-wcol="${k}" style="--d:${c}" aria-label="${n}" aria-pressed="${wc() === k}"></button>`).join('')}</div></div>`;
   document.body.append(bar);
   bar.addEventListener('click', e => {
-    const cc = e.target.closest('[data-wcol]'); if (cc) { store.set('rzCol', cc.dataset.wcol); document.documentElement.dataset.rzc = cc.dataset.wcol; bar.querySelectorAll('[data-wcol]').forEach(x => x.setAttribute('aria-pressed', x === cc)); return; }
+    const cc = e.target.closest('[data-wcol]'); if (cc) { store.set('rzCol', cc.dataset.wcol); wcSet(); return; }
     const r = e.target.closest('[data-r]'); if (r) { pick(r.dataset.r); return; }
     const b = e.target.closest('[data-z]'); if (!b || !cur) return;
     ({ ap: () => step(-1), an: () => step(1), t: toggle, x: stop, o: () => { open = !open; paint(); }, n: () => cur.n < 114 && play(cur.n + 1, cur.r, 0), p: () => cur.n > 1 && play(cur.n - 1, cur.r, 0), b: () => seek(-15), f: () => seek(15), d: () => IN(cur.n) ? toast(L('Kjo sure është brenda aplikacionit.', 'Оваа сура е во апликацијата.')) : keep(cur.r, cur.n), g: () => { open = false; show(); }, w: show })[b.dataset.z]();
@@ -232,13 +244,15 @@ function paint() {
   }
   const l = list();
   document.querySelectorAll('.rz-box').forEach(b => {
-    b.innerHTML = `<h2><i>${L('Dëgjo', 'Слушај го')}</i> <b>${L("Kur'anin", 'Куранот')}</b></h2><div class="rz-rs">${chips()}</div>`
+    const v = b.closest('.view'); if (v && !v.classList.contains('on') && b._h) { b._h = '-'; return; }
+    const h = `<h2><i>${L('Dëgjo', 'Слушај го')}</i> <b>${L("Kur'anin", 'Куранот')}</b></h2><div class="rz-rs">${chips()}</div>`
       + (l.length ? `<p class="rz-lt">${L('Dëgjimet e fundit', 'Последни слушања')}</p><div class="rz-ls">` + l.slice(0, 4).map(x => { const me = cur && cur.r === x.r && cur.n === x.n, q = x.d ? Math.min(100, x.t / x.d * 100) : 0;
         return `<button type="button" class="rz-it" data-c="${x.r}/${x.n}"><i>${me && on ? I.pause : I.play}</i><span><b>${esc(sName(x.n))}</b><small>${esc(rName(x.r))} · ${mm(x.t)}</small><em style="width:${q.toFixed(0)}%"></em></span></button>`; }).join('') + '</div>' : '')
       + insBtn() + `<p class="rz-src">${L('Recitimet', 'Рецитации')}: mp3quran.net</p>`
       + (b.dataset.k === 'ku' ? `<a class="rz-all" href="#mushaf">${L('Zgjidh suren', 'Избери сура')} →</a>` : '');
+    if (b._h !== h) { b._h = h; b.innerHTML = h; }
   });
-  document.querySelectorAll('#mList .sura').forEach(a => {
+  const ix = $('#mIndex'); if (ix && !ix.hidden && ix.closest('.view.on')) document.querySelectorAll('#mList .sura').forEach(a => {
     const n = +a.dataset.n, me = on && cur.n === n; let s = a.querySelector('.rz-go');
     if (!s) { s = document.createElement('span'); s.className = 'rz-go'; s.setAttribute('role', 'button'); s.tabIndex = 0; s.setAttribute('aria-label', L('Dëgjo ', 'Слушај ') + sName(n)); a.append(s); }
     const w = me ? '1' : '0'; if (s.dataset.w !== w) { s.dataset.w = w; s.innerHTML = me ? I.pause : I.play; s.classList.toggle('on', me); }

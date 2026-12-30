@@ -13,8 +13,10 @@ const logo = new Image(); logo.src = 'logo.png';
 const FONT = 'Poppins, "Segoe UI", sans-serif', HAND = 'Hand, "Segoe Print", cursive';
 
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const GR = {};
 function grain(x, W, H, a = 18) {
-  const t = document.createElement('canvas'); t.width = t.height = 256; const tc = t.getContext('2d'), d = tc.createImageData(256, 256);
+  if (GR[a]) { x.fillStyle = x.createPattern(GR[a], 'repeat'); x.fillRect(0, 0, W, H); return; }
+  const t = GR[a] = document.createElement('canvas'); t.width = t.height = 256; const tc = t.getContext('2d'), d = tc.createImageData(256, 256);
   for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = a; }
   tc.putImageData(d, 0, 0); x.fillStyle = x.createPattern(t, 'repeat'); x.fillRect(0, 0, W, H);
 }
@@ -232,11 +234,14 @@ async function render() {
   const [, W, H] = SIZES[size]; cv.width = W; cv.height = H;
   ctx.textBaseline = 'alphabetic'; list()[cur()].f(ctx, W, H, it);
 }
+let tGen = 0;
 async function thumbs() {
   const it = mode === 'q' ? null : item(); await ensureFonts(it);
   $('#styles').innerHTML = list().map((s, i) => `<button class="sty" data-st="${i}" aria-pressed="${i === cur()}"><canvas width="216" height="270"></canvas>${esc(s.n)}</button>`).join('');
-  const off = document.createElement('canvas'); off.width = 1080; off.height = 1350; const ox = off.getContext('2d');
-  [...document.querySelectorAll('#styles canvas')].forEach((c, i) => { ox.clearRect(0, 0, 1080, 1350); list()[i].f(ox, 1080, 1350, it); c.getContext('2d').drawImage(off, 0, 0, 216, 270); });
+  // one small picture at a time, at the size it is seen (a full 1080 picture for each one stopped the phone)
+  const g = ++tGen, L = list(), cs = [...document.querySelectorAll('#styles canvas')]; let i = 0;
+  const one = () => { if (g !== tGen || i >= cs.length) return; const c = cs[i], x = c.getContext('2d'); c.width = 324; c.height = 405; x.scale(.3, .3); L[i++].f(x, 1080, 1350, it); requestAnimationFrame(() => window.HX.idle(one)); };
+  requestAnimationFrame(() => window.HX.idle(one));
 }
 function hoxKeys() {
   const P = window.PROFILES || {}, L = window.HOXLOOK || {}, I = new Set(window.HOXIMG || []);

@@ -44,8 +44,9 @@ function uq(d) {
 }
 const uqC = {};
 function uqStarts(y) {   // first day of every month of year y in the phone's Umm al-Qura calendar (only when our table has no date)
-  if (uqC[y]) return uqC[y]; const r = {}; let d = add(new Date(), -420);
-  for (let i = 0; i < 1300; i++, d = add(d, 1)) { const u = uq(d); if (u && u.y === y && u.day === 1) r[u.m] = d; if (u && u.y > y) break; }
+  if (uqC[y]) return uqC[y]; const r = {}; let d = add(new Date(), -420), u = uq(d); if (!u) return (uqC[y] = r);
+  d = add(d, 1 - u.day);   // from first day to first day (months have 29 or 30 days), not day by day
+  for (let i = 0; i < 46; i++) { u = uq(d); if (!u || u.y > y) break; if (u.y === y) r[u.m] = d; const n = add(d, 31), v = uq(n); d = add(n, 1 - v.day); }
   return (uqC[y] = r);
 }
 const startOf = (y, m) => { if (m > 12) { y++; m = 1; } const t = T.find(x => x.y === y && x.m === m); return t ? t.d : uqStarts(y)[m]; };

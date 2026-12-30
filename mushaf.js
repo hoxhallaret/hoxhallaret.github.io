@@ -138,19 +138,20 @@ function setZoom(k, d) {
 // make the Mushaf lines fill the width like the printed page (user 15 Dec 2026: "jo kaq larg"):
 // measure the real width of the words at a test size, then set the size so the longest line fills the
 // line width; the words keep only the small space that is left, not big gaps
+const FW = '26025m34i38f38i3eq3bj3ag39v3ba3b83a835s38w38j3dh3fu3b839538r39138x3aw39j38k39b3br37t37x3a338n38t3a238x38z3863e137l38a37u37t3a937s37838u37m3883863843aq38z38y38t3a839n3993913a937u37o39o38m38y38w38g38b38p37u37u3bj3b33am38i39d39339d3a338z37u37n38736y38d37439t39k3ay37r39x3a738k39s38h3ap38q39l38739v38h3bz3b339z39f3aq3cs3az3eh3ak3903bm3bz3ak3al3ag39j3943bs39o39j3b33a139j3b13a33by3903ay39r3an3a737r37z3a83c43dg38j3b83a238c3eq39e38g38u38v38p3aj39437t3aj3cs3a03af3dc3ah38p3cq38p3bd39j37m3cr3c737k3f43e73a839j3az3bx3a43ao3bc3b93dm3d73bd3kv3dm3ax3c739r3933973bu3ce3cu3b23ba3hy3df3bz3bw3ew3ee3at3b13c63fc3bz3b43b339938r39q3b53ac39x39a3f63gk3d039a3e23dn3b33gc39o3as3b73aq3at3b53af3fz3ah3bf37r3at38r3dv3bp39o3af3aj3d238t39i39f3a539x39i3a43913cs3ac3aq3an3943c539s3ck3be3b73e13ce3cc3bb3ba3dp3e33cc3d33cn3dn3dh3d23cs3co3dg3e53aq3d73fh3dy3a23bt3c23cp3a23a63e93by3b63cz3dw3cd3ct3b93d63cy3ft3bi3du3dn3ay3al3cx3ec3b03aj3an39i3ak39i37s38c37r3dk39s3833c23av3d63cp3ba3at3ct3ag3a23cu3ac39m3fc3dd39p3bg3b53ao39h38l3973c03b73a33az3gf3cj3ea3b13913al3db3a43a63fb3cv3dc3bs3di3ao3aw3a23cq3cu3bf39239y3a23b239339l3a63a43bp3c738l3df3dj3ez3bo3b53e13ct3d33cd3de3cw3aw3a539b39639238y3av3a73983af38t39i3a639139i39c36j38z38z38c39439h38z3cb39q3e03cf3bp3a73ed3b23d43cw3by3d43e23a939o3br3c03cu3b83an3a33ak3fl39f3a43br3b839l3ag3cb3cw3ah3eb3c83e43973cr3bu3a63dh3dy3ab3yh3d439o3g03c63b83eg3df3d33e23cj3ev3f43co3ex39k39p39y3bq3ay39m39n3c33a939839i3a439w3ai3ah38z37b39e3b33c639r3ac38n3cj3be3cf3cw3b53c43cp3av3a93ca3bu3cc3ce3a839s3bb3du38i39s3br3ao3a13ar3c139n39v3dm3c53aw39b39l3af3a339k3ag3az3a43c93d53fk3f63dz3dh3ax3cs3gb3ex3dg3d53bi3b63dk3dn3d03et39x3c839437939n38238j3b53ap39b39b39838p3a83863933ap37y39o37q38t36j3cn3ce39h3913a138w39z3d23c23ez3bq3ct3b23a039o3an3az3f63bw3ez3e23cc3c43ct3dj3cq3em3hb3eq3bk3cs3co3bz3dg3bp3an3c43db3893fm3943ck39n3es39q39a37s';   // widest line of every page at 30px (tenths, base 36), measured once for all phones: no page is laid out twice
 function fitBlock(sec) {
   const fr = sec.querySelector('.mframe'); if (!fr || fr.classList.contains('qu')) return;
   const lines = fr.querySelectorAll('.ml:not(.mh):not(.mb)'); if (!lines.length) return;
   const T = 30, first = sec.classList.contains('first'), mz = zoomNow();
-  fr.classList.add('meas'); fr.style.setProperty('--fs', T + 'px');
-  let w = 0;
-  lines.forEach(l => {
+  let w = first || window.HX.fwOff ? 0 : parseInt(FW.substr((+sec.dataset.p - 1) * 3, 3), 36) / 10 * mz || 0;
+  if (!w) { fr.classList.add('meas'); fr.style.setProperty('--fs', T + 'px'); lines.forEach(l => {
     const c = l.children; if (!c.length) return;
     let s = 0;
     if (first) { let lo = 1e9, hi = -1e9; for (const x of c) { const r = x.getBoundingClientRect(); lo = Math.min(lo, r.left); hi = Math.max(hi, r.right); } s = hi - lo; }
     else for (const x of c) s += x.getBoundingClientRect().width;
     w = Math.max(w, s);
-  });
+  }); }
+  if (window.HX.fwOff) window.HX.fwOff[sec.dataset.p] = w;
   const avail = lines[0].clientWidth;
   // user 15 Dec 2026 ("buton për ta afruar tekstin ose për ta larguar"): the fit size is multiplied by the chosen text size;
   // bigger than 100% the Mushaf lines may wrap (data-zbig), smaller keeps the page lines
@@ -176,7 +177,7 @@ async function addBottom() {
   busyBot = true; const g = gen, q = last + 1;
   try { const sec = await makeBlock(q); if (g !== gen) return; feed().append(sec); fitBlock(sec); last = q; warm(q + 1, q + 2); }
   catch (e) { if (g === gen) toast(navigator.onLine ? 'Faqja nuk u hap. Kontrollo internetin.' : 'Kjo faqe ende nuk është ruajtur në telefon. Hape aplikacionin një herë me internet që Kur\'ani të ruhet i tëri.'); }
-  finally { if (g === gen) { busyBot = false; requestAnimationFrame(ensure); } }
+  finally { if (g === gen) { busyBot = false; window.HX.idle(ensure); } }
 }
 async function addTop() {
   if (busyTop || !first || first <= 1) return;
@@ -188,13 +189,13 @@ async function addTop() {
     scrollBy({ top: anchor.getBoundingClientRect().top - before, behavior: 'instant' });   // keep what the reader is looking at in place (no smooth scroll)
     first = q; warm(q - 1);
   } catch (e) {}
-  finally { if (g === gen) { busyTop = false; requestAnimationFrame(ensure); } }
+  finally { if (g === gen) { busyTop = false; window.HX.idle(ensure); } }
 }
 function ensure() {
   if ($('#mRead').hidden || !feed().firstElementChild || !first) return;
   const r = feed().getBoundingClientRect();
-  if (r.bottom < innerHeight * 3) addBottom();
-  if (r.top > -innerHeight * 0.8) addTop();
+  // one page at a time: the next one first, the one before when that is ready
+  if (r.bottom < innerHeight * 3 && last < 604) addBottom(); else if (r.top > -innerHeight * 0.8 && !busyBot) addTop();
   track();
 }
 // translation mode: the reader can hide the Arabic text and keep only the Albanian
@@ -224,8 +225,8 @@ async function openAt(p) {
   let sec; warm(p + 1, p + 2, p - 1);
   try { sec = await makeBlock(p); } catch (e) { if (g === gen) el.innerHTML = navigator.onLine ? '<p class="mmsg">Faqja nuk u hap. Kontrollo internetin dhe provo përsëri.</p>' : '<p class="mmsg">Kjo faqe ende nuk është ruajtur në telefon. Hape aplikacionin një herë me internet dhe Kur\'ani do të ruhet i tëri, që të punojë pa internet.</p>'; return; }
   if (g !== gen) return;
-  el.innerHTML = ''; el.append(sec); fitBlock(sec); first = last = p;
-  ensure();
+  el.innerHTML = ''; el.append(sec); fitBlock(sec); first = last = p; track();
+  requestAnimationFrame(() => window.HX.idle(ensure));
 }
 let tick = false;
 addEventListener('scroll', () => { if (tick) return; tick = true; requestAnimationFrame(() => { tick = false; if ($('#v-mushaf').classList.contains('on')) ensure(); }); }, { passive: true });
@@ -287,7 +288,7 @@ const offList = () => {
   for (let p = 1; p <= 604; p++) f.push(`fonts/qcf/p${p}.woff`);
   // recitation: the times of every ayah and word + the surahs that come with the app, of the chosen reciter (user 30 Dec 2026)
   const T = ['mishary-alafasy', 'yasser-dosari', 'maher-muaiqly', 'idrees-abkar'], rc = store.get('rzR', T[0]); a.push('data/quran/t/pages.json?v=1');
-  T.forEach(r => a.push(`data/quran/t/${r}.json?v=1`, `data/quran/t/w-${r}.json?v=1`));
+  T.forEach(r => a.push(`data/quran/t/${r}.json?v=1`, `data/quran/t/w-${r}.json?v=2`));
   if (!window.HX_APP) (window.HX.duaImgs || []).forEach(x => a.push(`img/dua/${x}.webp`)), Array.from({ length: 13 }, (_, i) => a.push(`img/hadith/h${String(i + 1).padStart(2, '0')}.webp`)), a.push('fonts/caveat.woff');
   if (!window.HX_APP) [1].concat(Array.from({ length: 22 }, (_, i) => 93 + i)).forEach(n => a.push(`data/ze/${rc}/${String(n).padStart(3, '0')}.m4a`));
   // the takvim: first the chosen town, at the end all the others
