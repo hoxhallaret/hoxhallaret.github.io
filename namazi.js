@@ -328,7 +328,7 @@ document.addEventListener('visibilitychange', () => { widgetSend().catch(() => {
    In the Android / iPhone app the phone plays it with the notification. On the website (and the iPhone home-screen
    version) it can only play while the page is open: a 5-second check, once per prayer, with a bar to stop it. */
 let ezA = null, ezDay = '', ezT = null;
-const ezOn = () => !!(ezA && !ezA.paused);
+const ezOn = window.HX.ezOn = () => !!(ezA && !ezA.paused);
 function ezBar(txt) {
   let b = document.getElementById('ezBar');
   if (!txt) { if (b) b.remove(); return; }
