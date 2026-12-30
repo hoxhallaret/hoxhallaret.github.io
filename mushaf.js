@@ -15,7 +15,7 @@ const loadPage = p => pageCache[p] || (pageCache[p] = getJSON(`data/quran/p/${p}
 const warm = (...ps) => ps.forEach(p => { if (p >= 1 && p <= 604) { loadPage(p).catch(() => {}); face(p); } });
 // the surah-name and bismillah fonts: wait only for these two, not for every font of the app
 let fixedF = null;
-const fixedFonts = () => fixedF || (fixedF = Promise.all([document.fonts.load('30px SNames'), document.fonts.load('30px QBsml')]).catch(() => {}));
+const fixedFonts = () => fixedF || (fixedF = Promise.all([document.fonts.load('30px SNames'), document.fonts.load('30px QBsml')]).then(() => { window.HX.fontWarm('SNames', String.fromCodePoint(parseInt(QM.s[0].cp, 16))); window.HX.fontWarm('QBsml', '\xF3'); }).catch(() => {}));
 // translation: Albanian (Hasan Efendi Nahi) or Macedonian ("Превод на значењето на благородниот Куран", 2024, text only) by the chosen language
 const MK = store.get('lang', 'sq') === 'mk';
 const loadSq = n => sqCache[n] || (sqCache[n] = getJSON(`data/quran/${MK ? 'mk' : 'sq'}/${n}.json${MK ? '?v=2' : ''}`));
@@ -89,11 +89,10 @@ async function makeBlock(p) {
     const ns = [...new Set(ay.filter(a => a.k).map(a => +a.k.split(':')[0]))];
     const tr = {};
     try { (await Promise.all(ns.map(loadSq))).forEach((t, i) => tr[ns[i]] = t); } catch (e) {}
-    // Android 11 / 12 with an old engine (Chrome 83-91) broke an Arabic line one word too late and the first letters ran off the screen: there every word is its own box
     const arHTML = a => {
       if (U) return uni(a.k);
       let out = '', f = 0, run = [];
-      const fl = () => { if (run.length) out += `<span style="font-family:qcf${f}">${(OW ? run.map(c => `<span class="rw rwb">${c}</span>`) : run).join(' ')}</span>`; run = []; };
+      const fl = () => { if (run.length) out += `<span style="font-family:qcf${f}">${run.join(' ')}</span>`; run = []; };
       a.w.forEach(([c, fp]) => { if (fp !== f) { fl(); f = fp; } run.push(c); });
       fl(); return out;
     };
@@ -106,7 +105,7 @@ async function makeBlock(p) {
       }
       const [n, v] = a.k.split(':').map(Number), t = tr[n] && tr[n][v - 1];
       html += `<div class="ay" data-k="${a.k}"><div class="ay-top"><span class="ay-k">${n}:${v}</span><button class="ay-more" type="button" aria-label="${MK ? 'Повеќе' : 'Më shumë'}">&#x2026;</button></div>`
-        + `<div class="ay-ar${U ? ' qu' : ''}"${OW && !U ? ' data-sp="1"' : ''}>${arHTML(a)}</div><p class="ay-tr">${t ? esc(t) : ''}</p></div>`;
+        + `<div class="ay-ar${U ? ' qu' : ''}">${arHTML(a)}</div><p class="ay-tr">${t ? esc(t) : ''}</p></div>`;
     });
     sec.className = 'mblk mpage apg';
     sec.innerHTML = `<div class="apg-in">${html}</div><div class="mno">${p}</div>`;
@@ -115,7 +114,6 @@ async function makeBlock(p) {
 }
 /* text size (user 15 Dec 2026): one "+ −" button on the bar opens − / + for the Arabic and − / + for the Albanian, each on its own
    (and, in Përkthim, the Arabic on/off). Saved as mZoomAr / mZoomSq. */
-const OW = false;   // word boxes for old engines: OFF 30 Dec, on Android 11 the first word of the page vanished
 const ZS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const zIdx = v => { const i = ZS.indexOf(v); return i < 0 ? 2 : i; };
 // user 30 Dec 2026 (his picture, El-Fatir): from the first opening Arabic 80 % and translation 90 %; the printed Mushaf page stays full (100 %) until he changes it himself

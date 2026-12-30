@@ -104,11 +104,18 @@ function drawSky() {
    Loaded with the FontFace API, so we know when a page font is ready or has failed.
    If it fails (blocked fonts, very slow internet), the same ayat are shown in plain Arabic (Uthmani text). */
 const qcfP = {};
+// Android 11 / 12 with an old engine (Chrome 83-91) gives the first letter measured in a new font the width 0: the first word of every
+// Mushaf page ran off the screen. One hidden measuring on a canvas, before the text is laid out, makes every width right (measured 30 Dec 2026).
+let warmX = null;
+const fontWarm = (fam, c) => { try { warmX = warmX || document.createElement('canvas').getContext('2d'); warmX.font = `30px ${fam}`; warmX.measureText(c); } catch (e) {} };
+// a font added when it is already loaded sends no 'loadingdone': tell the dua cards, which fit their text to the real letters
+let newsT = 0;
+const fontNews = () => { if (!newsT) newsT = setTimeout(() => { newsT = 0; document.fonts.dispatchEvent(new Event('loadingdone')); }, 60); };
 function qcfFace(p) {
   if (qcfP[p]) return qcfP[p];
   const f = new FontFace('qcf' + p, `url(fonts/qcf/p${p}.woff) format("woff")`, { display: 'block' });
-  document.fonts.add(f);
-  return (qcfP[p] = f.load().then(() => true, () => false));
+  // the page gets the font only when it is loaded, and it is measured in the same moment: no text can be laid out in between
+  return (qcfP[p] = f.load().then(() => { document.fonts.add(f); fontWarm('qcf' + p, '\uFB51\uFB52'); fontNews(); return true; }, () => false));
 }
 // verses = [[ [glyph, page], … ], …]; ref = "2:201", "94:5-6" or "El-Bekare 201" (for the plain-text fallback)
 function qcfHTML(verses, ref) {
@@ -178,7 +185,7 @@ function arHTML(ar) {
   const seg = window.DA && window.DA[h.toString(36)]; if (!seg) return esc(ar).replace(/\n/g, '<br>');
   return seg.map(s => typeof s === 'string' ? esc(s) : qcfHTML([s[0]], '').replace('data-qk=""', `data-qo="${esc(s[1])}"`)).join(' ');
 }
-Object.assign(window.HX, { arHTML, qcfFace, qcfHTML, qcfUnicode, verseKeys, uthmani, arDigits });
+Object.assign(window.HX, { arHTML, fontWarm, qcfFace, qcfHTML, qcfUnicode, verseKeys, uthmani, arDigits });
 
 /* ---------- copy / share ---------- */
 async function copyText(t) {
