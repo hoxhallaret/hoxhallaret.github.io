@@ -46,6 +46,8 @@ const cell = () => { const c = navigator.connection; return !!(c && (c.type === 
 async function keep(r, n, q0) {   // q0 = quietly, by itself: 1 = while he listens, 2 = the whole Qur'an
   const k = r + '/' + n;
   if (q0 && (busy[k] || saved.has(k))) return true;
+  if (q0 === 1) try { const e = await navigator.storage.estimate(); if (e.quota && e.quota - e.usage < 4e8) return false; } catch (e) {}
+  if (busy[k] && q0) return true;
   if (busy[k]) { busy[k].abort(); return; }
   if (saved.has(k)) { try { await tx('readwrite', s => s.delete(k)); saved.delete(k); toast(L('Recitimi u hoq nga telefoni.', 'Рецитацијата е избришана од телефонот.')); } catch (e) {} paint(); return; }
   if (!navigator.onLine) { if (q0) return false; toast(L('Për ta ruajtur duhet internet vetëm një herë.', 'За зачувување е потребен интернет само еднаш.')); return; }
@@ -97,21 +99,43 @@ function audio() {
   if (au) return au;
   au = new Audio(); au.preload = 'auto';
   au.addEventListener('loadedmetadata', () => { if (want) { try { au.currentTime = Math.min(want, au.duration - 1); } catch (e) {} want = 0; } prog(); });
-  au.addEventListener('timeupdate', () => { prog(); remember(); sync(); });
+  au.addEventListener('timeupdate', () => { prog(); remember(); sync(); if (bad && !au.paused && Math.abs(au.currentTime - badT) > 3) bad = 0; const d = au.duration; if (isFinite(d) && d - au.currentTime < 180) prep(); });
+  ['loadedmetadata', 'seeked', 'playing'].forEach(e => au.addEventListener(e, place2));
+  au.addEventListener('waiting', () => { clearTimeout(slow); const my = tok; slow = setTimeout(() => { if (my === tok && cur && !au.paused && au.readyState < 3 && navigator.onLine && !blobU) play(cur.n, cur.r, au.currentTime || want); }, 25000); });
+  ['playing', 'pause'].forEach(e => au.addEventListener(e, () => clearTimeout(slow)));
   ['play', 'playing', 'pause', 'waiting'].forEach(e => au.addEventListener(e, () => { if (e === 'pause') remember(true); paint(); }));
-  au.addEventListener('ended', () => { if (!cur) return; want = 0; const o = cur; store.set('rzl', list().map(x => x.r === o.r && x.n === o.n ? { ...x, t: 0 } : x)); if (o.n < 114) play(o.n + 1, o.r, 0); else paint(); });
-  au.addEventListener('error', () => { if (!cur || !au.getAttribute('src')) return; want = want || au.currentTime || 0; remember(true); cur.bad = 1; toast(navigator.onLine ? L('Recitimi nuk u hap. Provo përsëri.', 'Рецитацијата не се отвори. Обиди се повторно.') : L('Kjo sure nuk është e ruajtur. Ruaje me ↓ kur ke internet, që ta dëgjosh pa internet.', 'Оваа сура не е зачувана. Зачувај ја со ↓ кога имаш интернет.')); paint(); });
+  au.addEventListener('ended', () => { if (!cur) return; want = 0; const o = cur; store.set('rzl', list().map(x => x.r === o.r && x.n === o.n ? { ...x, t: 0 } : x)); play(nx && nx.f === o.r + '/' + o.n ? nx.n : nextN(o.r, o.n), o.r, 0); });
+  au.addEventListener('error', () => { if (!cur || !au.getAttribute('src')) return; want = want || au.currentTime || 0; badT = want; remember(true); cur.bad = 1; bad++; const net = navigator.onLine;
+    if (bad === 1) toast(net ? L('Lidhja u ndërpre. Po provoj përsëri…', 'Врската се прекина. Се обидувам повторно…') : L('Nuk ka internet. Recitimi vazhdon vetë kur të kthehet.', 'Нема интернет. Рецитацијата продолжува сама кога ќе се врати.'));
+    const my = tok; if (bad < 60) setTimeout(() => { if (my === tok) again(); }, Math.min(15000, 1500 * bad)); paint(); });
   return au;
 }
+/* user 30 Dec 2026: "nëse mbaron surja, të fillojë vetë tjetra, edhe me ekran të fikur … Kurani i lëshuar pa ndalë … në makinë me Bluetooth":
+   the next surah is made ready before this one ends (a phone with the screen off lets only an immediate start through), after 114 comes 1;
+   without internet it goes on with the surahs that are on the phone; when the line breaks it tries again by itself. */
+let nx = null, bad = 0, badT = 0, slow = 0, reload = null, ezR = 0;
+const inPh = (r, n) => IN(r, n) || saved.has(r + '/' + n);
+const nextN = (r, n) => { if (!navigator.onLine) for (let i = 1; i <= 114; i++) { const m = (n - 1 + i) % 114 + 1; if (inPh(r, m)) return m; } return n % 114 + 1; };
+const blobOf = (r, n) => saved.has(r + '/' + n) ? tx('readonly', s => s.get(r + '/' + n)) : IN(r, n) ? fetch(inU(r, n)).then(q => q.ok ? q.blob() : Promise.reject()).then(b => b.type.startsWith('audio') ? b : new Blob([b], { type: 'audio/mp4' })) : Promise.reject();
+const drop = () => { if (nx && nx.u) URL.revokeObjectURL(nx.u); nx = null; };
+function prep() {
+  const f = cur.r + '/' + cur.n; if (nx && nx.f === f) return; drop(); const r = cur.r, o = nx = { f, n: nextN(r, cur.n), u: '' }, k = r + '/' + o.n;
+  const get = () => blobOf(r, o.n).then(b => { if (nx === o) { o.u = URL.createObjectURL(b); o.k = k; } }).catch(() => {});
+  if (inPh(r, o.n)) get(); else keep(r, o.n, 1).then(() => nx === o && saved.has(k) && get());
+}
+function again() { if (!cur || !cur.bad) return; if (navigator.onLine || inPh(cur.r, cur.n)) play(cur.n, cur.r, want); else { const m = nextN(cur.r, cur.n); if (bad > 3 && inPh(cur.r, m)) play(m, cur.r, 0); else if (bad < 60) { bad++; const my = tok; setTimeout(() => { if (my === tok) again(); }, 8000); } } }
+addEventListener('online', () => setTimeout(again, 500));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && cur && au) { if (cur.blk) { cur.blk = 0; const p = au.play(); if (p) p.catch(() => {}); } again(); if (reload && au.paused) reload(); } });
 function play(n, r, t) {
   const a = audio(), my = ++tok; if (cur && !a.paused) remember(true);
   r = r || rec; const k = r + '/' + n; if (t == null) { const l = list().find(x => x.r === r && x.n === n); t = l && l.d && l.t < l.d - 5 ? l.t : 0; }
   cur = { r, n, d: 0 }; rec = r; store.set('rzR', r); want = t || 0;
-  const go = src => { if (my !== tok) return; a.src = src; const p = a.play(); if (p) p.catch(() => paint()); media(); paint(); };
+  const me = cur, go = src => { if (my !== tok) return; a.src = src; const p = a.play(); if (p) p.catch(e => { if (e && e.name === 'NotAllowedError' && document.hidden) me.blk = 1; paint(); }); media(); paint(); };
   const old = blobU; blobU = '';
-  if (saved.has(k)) tx('readonly', s => s.get(k)).then(b => { if (my !== tok) return; blobU = URL.createObjectURL(b); go(blobU); }).catch(() => go(url(r, n)));
+  if (nx && nx.k === k && nx.u) { blobU = nx.u; nx = null; go(blobU); }
+  else if (saved.has(k)) tx('readonly', s => s.get(k)).then(b => { if (my !== tok) return; blobU = URL.createObjectURL(b); go(blobU); }).catch(() => go(url(r, n)));
   else if (IN(r, n)) fetch(inU(r, n)).then(q => q.ok ? q.blob() : Promise.reject()).then(b => { if (my !== tok) return; if (blobU) URL.revokeObjectURL(blobU); blobU = URL.createObjectURL(b.type.startsWith('audio') ? b : new Blob([b], { type: 'audio/mp4' })); go(blobU); }).catch(() => go(url(r, n)));
-  else { go(url(r, n)); setTimeout(() => { if (my === tok && au && !au.paused) keep(r, n, 1); }, 12000); }
+  else { go(url(r, n)); setTimeout(() => { if (my === tok && au && !au.paused && !saved.has(k)) keep(r, n, 1); }, 12000); }
   if (old) setTimeout(() => URL.revokeObjectURL(old), 1000);
   now = ''; times(r).then(() => { if (my === tok) sync(); }); words(r);
   remember(true); paint();
@@ -131,15 +155,21 @@ function toggle() {
   if (a.paused) { const p = a.play(); if (p) p.catch(() => {}); } else a.pause();
 }
 const seek = d => { if (au && isFinite(au.duration)) { au.currentTime = Math.max(0, Math.min(au.duration - 1, au.currentTime + d)); remember(true); } };
-function stop() { if (!cur) return; remember(true); tok++; au.pause(); cur = null; au.removeAttribute('src'); au.load(); if (blobU) { URL.revokeObjectURL(blobU); blobU = ''; } open = false; follow = false; now = ''; light(''); if ('mediaSession' in navigator) navigator.mediaSession.metadata = null; paint(); }
+function stop() { if (!cur) return; remember(true); tok++; bad = 0; drop(); au.pause(); cur = null; if (reload) setTimeout(reload, 300); au.removeAttribute('src'); au.load(); if (blobU) { URL.revokeObjectURL(blobU); blobU = ''; } open = false; follow = false; now = ''; light(''); if ('mediaSession' in navigator) navigator.mediaSession.metadata = null; paint(); }
 function media() {
   if (!('mediaSession' in navigator) || !window.MediaMetadata || !cur) return;
   const m = navigator.mediaSession, set = (a, f) => { try { m.setActionHandler(a, f); } catch (e) {} };
   try { m.metadata = new MediaMetadata({ title: L('Surja ', 'Сура ') + sName(cur.n), artist: rName(cur.r), album: L("Kur'ani", 'Куранот'), artwork: [{ src: new URL('icon512.png', location.href).href, sizes: '512x512', type: 'image/png' }] }); } catch (e) {}
-  set('play', toggle); set('pause', () => au && au.pause()); set('previoustrack', () => cur && cur.n > 1 && play(cur.n - 1, cur.r, 0)); set('nexttrack', () => cur && cur.n < 114 && play(cur.n + 1, cur.r, 0));
-  set('seekbackward', () => step(-1)); set('seekforward', () => step(1));
+  set('play', toggle); set('pause', () => au && au.pause()); set('previoustrack', () => key('prev')); set('nexttrack', () => key('next'));   // steering wheel, headphones, screen off: surah back / forward
+  set('seekto', e => { if (e && isFinite(e.seekTime)) { au.currentTime = e.seekTime; remember(true); } });
 }
-window.HX.rzPause = () => { if (au && !au.paused) au.pause(); };
+function place2() { if (!cur || !isFinite(au.duration)) return; const m = navigator.mediaSession; if (m) try { m.playbackState = au.paused ? 'paused' : 'playing'; m.setPositionState({ duration: au.duration, position: Math.min(au.currentTime, au.duration), playbackRate: 1 }); } catch (e) {} nat(1); }
+/* the Android app: its own service keeps the voice alive with the screen off and takes the buttons of the car / headphones */
+let nS = ''; const nat = f => { if (!window.HX_ANDROID) return; const on = !!(cur && au && !au.paused), k = cur ? cur.r + '/' + cur.n + on : ''; if (k === nS && !f) return; nS = k; try { window.webkit.messageHandlers.hx.postMessage(cur ? { t: 'rz', on, title: L('Surja ', 'Сура ') + sName(cur.n), sub: rName(cur.r), d: isFinite(au.duration) ? Math.round(au.duration * 1000) : 0, p: Math.round((want || au.currentTime || 0) * 1000) } : { t: 'rz', stop: 1 }); } catch (e) {} };
+/** one command from outside: play, pause, toggle, next, prev, stop */
+function key(k) { if (!cur || !au) return; if (k === 'next') play(nextN(cur.r, cur.n), cur.r, 0); else if (k === 'prev') play(au.currentTime > 6 || cur.n === 1 ? cur.n : cur.n - 1, cur.r, 0); else if (k === 'stop') stop(); else if (k === 'play' ? au.paused : k === 'pause' ? !au.paused : 1) toggle(); }
+window.HX.rzPause = z => { if (au && !au.paused) { au.pause(); if (z) ezR = 1; } };
+window.HX.rzBack = () => { if (ezR && cur && au.paused) { const p = au.play(); if (p) p.catch(() => {}); } ezR = 0; };   // after the ezan it goes on by itself
 addEventListener('pagehide', () => remember(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) remember(true); });
 
 /* ---------- the ayat follow the voice (user 30 Dec 2026: "si reciton recituesi edhe si ndrohen ajetet") ----------
@@ -228,7 +258,7 @@ function buildBar() {
     const cc = e.target.closest('[data-wcol]'); if (cc) { store.set('rzCol', cc.dataset.wcol); wcSet(); return; }
     const r = e.target.closest('[data-r]'); if (r) { pick(r.dataset.r); return; }
     const b = e.target.closest('[data-z]'); if (!b || !cur) return;
-    ({ ap: () => step(-1), an: () => step(1), t: toggle, x: stop, o: () => { open = !open; paint(); }, n: () => cur.n < 114 && play(cur.n + 1, cur.r, 0), p: () => cur.n > 1 && play(cur.n - 1, cur.r, 0), b: () => seek(-15), f: () => seek(15), d: () => IN(cur.r, cur.n) ? toast(L('Kjo sure është brenda aplikacionit.', 'Оваа сура е во апликацијата.')) : keep(cur.r, cur.n), g: () => { open = false; show(); }, w: show })[b.dataset.z]();
+    ({ ap: () => step(-1), an: () => step(1), t: toggle, x: stop, o: () => { open = !open; paint(); }, n: () => play(cur.n % 114 + 1, cur.r, 0), p: () => cur.n > 1 && play(cur.n - 1, cur.r, 0), b: () => seek(-15), f: () => seek(15), d: () => IN(cur.r, cur.n) ? toast(L('Kjo sure është brenda aplikacionit.', 'Оваа сура е во апликацијата.')) : keep(cur.r, cur.n), g: () => { open = false; show(); }, w: show })[b.dataset.z]();
   });
   const i = bar.querySelector('input');
   i.addEventListener('input', () => { drag = true; if (isFinite(au.duration)) $('#rzA').textContent = mm(i.value / 1000 * au.duration); });
@@ -253,7 +283,7 @@ function pick(r) { rsO = false; if (r === rec) { paint(); return; } rec = r; sto
 /* ---------- pages: Kur'ani + list of surahs ---------- */
 function paint() {
   if (cur && !bar) buildBar();
-  document.documentElement.classList.toggle('rz-on', !!cur);
+  document.documentElement.classList.toggle('rz-on', !!cur); nat();
   const on = !!(cur && au && !au.paused);
   if (bar) {
     bar.hidden = !cur;
@@ -307,5 +337,5 @@ const on2 = () => { const h = location.hash; if (h === '#kuran' || h.startsWith(
 addEventListener('hashchange', on2); on2(); [1200, 5000].forEach(t => setTimeout(on2, t));   // a slow phone: the page may be shown after the first painting
 if (window.MutationObserver) ['v-kuran', 'v-mushaf'].forEach(id => { const v = document.getElementById(id); if (v) new MutationObserver(() => v.classList.contains('on') && on2()).observe(v, { attributes: true, attributeFilter: ['class'] }); });
 if ('indexedDB' in window) (window.requestIdleCallback || (f => setTimeout(f, 800)))(loadSaved);
-window.HX.rz = { play, toggle, stop, list, from, show, step, install, state: () => ({ now, follow, w: wOn && wOn.textContent, t: au && au.currentTime }) };
+window.HX.rz = { play, toggle, stop, key, at: s => { if (cur && isFinite(au.duration)) { au.currentTime = Math.max(0, Math.min(s, au.duration - 1)); remember(true); } }, on: () => !!(cur && au && !au.paused), later: f => { reload = f; }, list, from, show, step, install, state: () => ({ now, follow, w: wOn && wOn.textContent, t: au && au.currentTime }) };
 })();

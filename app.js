@@ -1012,7 +1012,7 @@ document.addEventListener('click', async e => {
 // and the app checks for a new version every time it comes back to the screen
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   const hadSW = !!navigator.serviceWorker.controller; let swReloaded = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !swReloaded) { swReloaded = true; location.reload(); } });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !swReloaded) { swReloaded = true; const f = () => location.reload(), z = window.HX.rz; if (z && z.on && z.on()) z.later(f); else f(); } });
   navigator.serviceWorker.register('sw.js').then(r => {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); });
   }).catch(() => {});

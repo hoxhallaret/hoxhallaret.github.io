@@ -337,7 +337,7 @@ function ezBar(txt) {
   b.innerHTML = `<div class="upd-t"><b>${esc(txt)}</b><span>${mk ? 'Езанот повикува' : 'Ezani po thërret'}</span></div><div class="upd-b"><button type="button" class="upd-go">⏹ ${mk ? 'Запри го езанот' : 'Ndal ezanin'}</button></div>`;
   b.querySelector('button').onclick = ezStop;
 }
-function ezStop() { ezWant = false; if (ezA) { ezA.pause(); try { ezA.currentTime = 0; } catch (e) {} } ezBar(''); ezSync(); }
+function ezStop() { ezWant = false; if (ezA) { ezA.pause(); try { ezA.currentTime = 0; } catch (e) {} } ezBar(''); ezSync(); if (window.HX.rzBack) window.HX.rzBack(); }
 // the Android app does not carry audio/ (kept small; the phone has its own copy for the notification):
 // if the app cannot give the file, it comes from the site (the apps allow sound without a second tap)
 const EZ_WEB = 'https://hoxhallaret.github.io/audio/ezan.mp3';
@@ -345,7 +345,7 @@ let ezWant = false;
 function ezMake() {
   if (ezA) return;
   ezA = new Audio('audio/ezan.mp3'); ezA.preload = 'auto';
-  ezA.onended = () => { ezWant = false; ezBar(''); ezSync(); };
+  ezA.onended = () => { ezWant = false; ezBar(''); ezSync(); if (window.HX.rzBack) window.HX.rzBack(); };
   ezA.onerror = () => { if (!window.HX_APP || ezA.src === EZ_WEB) return; ezA.src = EZ_WEB; if (ezWant) { const p = ezA.play(); if (p && p.catch) p.catch(() => {}); } };
 }
 // every "Dëgjo ezanin" button (Namazi page, Cilësimet) shows the same state
@@ -356,7 +356,7 @@ function ezPlay(name, time) {
   ezMake(); ezWant = true;
   try { ezA.currentTime = 0; } catch (e) {}
   ezA.muted = false;
-  if (window.HX.rzPause) window.HX.rzPause();   // the recitation stops for the ezan
+  if (window.HX.rzPause) window.HX.rzPause(1);   // the recitation stops for the ezan and goes on after it
   const pr = ezA.play(); if (pr && pr.catch) pr.catch(() => {});
   ezBar(name ? `${name} ${time}` : 'Ezani');
 }
