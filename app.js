@@ -849,8 +849,8 @@ function hoxCarousel() {
     const w = cw;
     cards.forEach((c, i) => { let d = (((i - pos) % N) + N) % N; if (d > N / 2) d -= N;
       const a = Math.abs(d);
-      if (a > 3.4) { if (c.dataset.far !== '1') { c.dataset.far = '1'; c.style.visibility = 'hidden'; c.style.opacity = 0; c.classList.remove('on'); } return; }
-      if (c.dataset.far === '1') { c.dataset.far = '0'; c.style.visibility = ''; }
+      if (a > 3.4) { if (c.dataset.far !== '1') { c.dataset.far = '1'; c.style.display = 'none'; c.style.opacity = 0; c.classList.remove('on'); } return; }
+      if (c.dataset.far === '1') { c.dataset.far = '0'; c.style.display = ''; }
       if (!c.dataset.ld) { c.dataset.ld = '1'; c.innerHTML = card(gs[i], i); c.querySelectorAll('.torn').forEach((e, j) => torn(e, i * 2 + j + 3)); ftLater(c); const im = c.querySelector('img[data-src]'); if (im) im.src = im.dataset.src; }
       const sc = d === 0 ? 1 : Math.max(0.55, 0.82 - (a - 1) * 0.1);
       c.style.transform = `translate3d(${(d * w * 0.62 + Math.sign(d) * Math.min(a, 1) * w * 0.12).toFixed(1)}px,0,0) scale(${sc.toFixed(3)}) rotateY(${(-Math.sign(d) * Math.min(a, 3) * 14).toFixed(1)}deg)`;
@@ -859,7 +859,7 @@ function hoxCarousel() {
     const ci = $('#cfI'); if (ci) ci.textContent = ((Math.round(pos) % N) + N) % N + 1;
   };
   const go = t => { cur = t; el.classList.add('anim'); pos = cur; place(); };
-  const auto = () => { clearInterval(timer); timer = setInterval(() => { if (document.hidden || !el.isConnected || el.classList.contains('offscreen') || document.documentElement.classList.contains('is-scrolling') || !$('#v-kreu').classList.contains('on')) return; go(cur + 1); }, 2800); };
+  const auto = () => { clearInterval(timer); timer = setInterval(() => { if (document.hidden || !el.isConnected || el.classList.contains('offscreen') || window.HX_SCROLL || !$('#v-kreu').classList.contains('on')) return; go(cur + 1); }, 2800); };
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-cfm]'); if (b) { e.preventDefault(); go(cur + +b.dataset.cfm); auto(); return; }
     const c = e.target.closest('.cf'); if (!c) return;

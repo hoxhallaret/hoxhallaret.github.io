@@ -207,7 +207,7 @@
 .cf-echo.t{top:8px}.cf-echo.b{bottom:58px}
 .cf-stage{position:relative;height:calc(min(300px,62vw) * 1.25 + 92px);perspective:1200px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .cf-track{position:absolute;inset:0}
-.cf{position:absolute;left:50%;top:22px;width:min(300px,62vw);margin-left:calc(min(300px,62vw) / -2);display:block;text-decoration:none;color:#fff;transform-origin:50% 60%;will-change:transform;-webkit-user-drag:none}
+.cf{position:absolute;left:50%;top:22px;width:min(300px,62vw);margin-left:calc(min(300px,62vw) / -2);display:block;text-decoration:none;color:#fff;transform-origin:50% 60%;-webkit-user-drag:none}
 .cf img{-webkit-user-drag:none;pointer-events:none}
 .hcar.anim .cf{transition:transform .65s cubic-bezier(.2,.8,.2,1),opacity .5s}
 .cf-fr{display:block;border-radius:26px;padding:6px;background:linear-gradient(160deg,var(--oc67,#6b4220),#2a170a);box-shadow:0 20px 40px -18px rgba(0,0,0,.85);transition:box-shadow .4s,background .4s}
@@ -434,8 +434,8 @@ b,strong{font-weight:800}
   .dk-box,.hc-box{-webkit-clip-path:none;clip-path:none}
 }
 /* smooth scroll (user 2 Dec): everything that moves stands still while scrolling */
-.is-scrolling .hw-track,.is-scrolling .cf-beam,.is-scrolling .dw-t{animation-play-state:paused}
-.is-scrolling .hcar.anim .cf{transition:none}
+#heroWall.scr .hw-track,#heroWall.scr .hw-it,#hoxCar.scr .cf-beam{animation-play-state:paused}
+.hcar.scr.anim .cf{transition:none}
 /* carousel lighter on phones (user 2 Dec: "mezi bëhen rolling") */
 @media (hover:none),(pointer:coarse){
   .cf-fr,.cf .pc-hero{-webkit-clip-path:none!important;clip-path:none!important}

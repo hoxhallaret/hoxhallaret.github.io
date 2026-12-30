@@ -132,13 +132,17 @@ addEventListener('pagehide', () => remember(true)); document.addEventListener('v
    data/quran/t/<reciter>.json = start of every ayah in tenths of a second (last number = end); pages.json = first ayah of every page.
    Without the file (old copy, no internet) the recitation simply plays. */
 const TM = {}, tLoad = {}; let PG = null, now = '', follow = false;
-const times = r => TM[r] ? Promise.resolve(TM[r]) : tLoad[r] || (tLoad[r] = Promise.all([fetch(`data/quran/t/${r}.json?v=1`).then(q => q.ok ? q.json() : Promise.reject()), PG || fetch('data/quran/t/pages.json?v=1').then(q => q.ok ? q.json() : Promise.reject())])
+const times = r => TM[r] ? Promise.resolve(TM[r]) : tLoad[r] || (tLoad[r] = Promise.all([fetch(`data/quran/t/${r}.json?v=2`).then(q => q.ok ? q.json() : Promise.reject()), PG || fetch('data/quran/t/pages.json?v=1').then(q => q.ok ? q.json() : Promise.reject())])
   .then(([t, p]) => { PG = p; return (TM[r] = t); }).catch(() => { tLoad[r] = null; return null; }));
 /* word by word (user 30 Dec 2026: "ngjyra rri te fjala arabisht ku është recituesi dhe e ndjek; nëse e mban me texhvid, ngjyra qëndron aty"):
    data/quran/t/w-<reciter>.json = for every ayah the start of every word, tenths of a second after the ayah, base 36. Only the letters change colour. */
 const WT = {}, wLoad = {};
-const words = r => WT[r] ? Promise.resolve(WT[r]) : wLoad[r] || (wLoad[r] = fetch(`data/quran/t/w-${r}.json?v=3`).then(q => q.ok ? q.json() : Promise.reject()).then(j => (WT[r] = j)).catch(() => { wLoad[r] = null; return null; }));
-const wAt = v => { const q = cur && WT[cur.r] && WT[cur.r][cur.n - 1], s = q && q[v - 1]; if (!s) return -1; let k = -1; const w = Array.isArray(s) ? s : (q[v - 1] = s.split(' ').map(x => { const y = x.split('.'); k = y[1] ? parseInt(y[0], 36) : k + 1; return [parseInt(y[1] || y[0], 36), k]; })), t = (want || au.currentTime || 0) * 10 - TM[cur.r][cur.n - 1][v - 1] + .6; let i = -1; while (i + 1 < w.length && w[i + 1][0] <= t) i++; return w[Math.max(0, i)][1]; };   // "w.t" = he went back to the word w
+/* the exact second of the voice (user 30 Dec 2026: "ngjyra të bjerë saktë në kohën e fjalës"): some phones renew currentTime only a few times a second, so the time between is counted by the clock */
+let cT = -1, cP = 0; const clk = () => { if (want) return want; if (!au) return 0; const c = au.currentTime || 0, p = performance.now(); if (c !== cT || au.paused || au.seeking || au.readyState < 3) { cT = c; cP = p; return c; } return c + Math.min(.4, (p - cP) / 1000 * (au.playbackRate || 1)); };
+const LEAD = .8;   // tenths: the colour needs a moment to be seen, so it starts just before the word
+const words = r => WT[r] ? Promise.resolve(WT[r]) : wLoad[r] || (wLoad[r] = fetch(`data/quran/t/w-${r}.json?v=4`).then(q => q.ok ? q.json() : Promise.reject()).then(j => (WT[r] = j)).catch(() => { wLoad[r] = null; return null; }));
+let wNext = 90;   // milliseconds until the next word
+const wAt = v => { const q = cur && WT[cur.r] && WT[cur.r][cur.n - 1], s = q && q[v - 1]; if (!s) return -1; let k = -1; const w = Array.isArray(s) ? s : (q[v - 1] = s.split(' ').map(x => { const y = x.split('.'); k = y[1] ? parseInt(y[0], 36) : k + 1; return [parseInt(y[1] || y[0], 36), k]; })), t = clk() * 10 - TM[cur.r][cur.n - 1][v - 1] + LEAD; let i = -1; while (i + 1 < w.length && w[i + 1][0] <= t) i++; wNext = i + 1 < w.length ? (w[i + 1][0] - t) * 100 : 90; return w[Math.max(0, i)][1]; };   // "w.t" = he went back to the word w
 /** the Arabic words of an ayah on the page, in order (in "Përkthim" the line is split into words once, when it is recited) */
 function wEls(els) {
   if (!els || !els.length) return []; if (!els[0].classList.contains('ay')) return els;
@@ -148,9 +152,9 @@ function wEls(els) {
 }
 let wOn = null;
 function word(els, v) { const i = els && els.length && cur && v ? wAt(v) : -1, w = i >= 0 ? wEls(els)[i] : null; if (w === wOn) return; if (wOn) wOn.classList.remove('rz-c'); if (w) w.classList.add('rz-c'); wOn = w || null; }
-const tE = { k: '', e: [] }; let raf = 0; const tick = () => { raf = 0; if (!cur || au.paused || document.hidden || !inBook() || !WT[cur.r]) return; const a = at(); if (a && a.v && cur.n + ':' + a.v === now) { if (tE.k !== now || !tE.e.length || !tE.e[0].isConnected) { tE.k = now; tE.e = [...document.querySelectorAll(`#mPage [data-k="${now}"]`)]; } word(tE.e, a.v); move(a, tE.e); } else if (a) sync(); raf = setTimeout(tick, 90); };
+const tE = { k: '', e: [] }; let raf = 0; const tick = () => { raf = 0; if (!cur || au.paused || document.hidden || !inBook() || !WT[cur.r]) return; const a = at(); if (a && a.v && cur.n + ':' + a.v === now) { if (tE.k !== now || !tE.e.length || !tE.e[0].isConnected) { tE.k = now; tE.e = [...document.querySelectorAll(`#mPage [data-k="${now}"]`)]; } word(tE.e, a.v); move(a, tE.e); } else if (a) sync(); raf = setTimeout(tick, Math.max(12, Math.min(70, wNext + 4))); };
 const pageOf = (n, v) => { if (!PG) return window.QM.s[n - 1].p; const k = n * 1000 + v; let a = 0, b = 603; while (a < b) { const m = (a + b + 1) >> 1; if (PG[m] <= k) a = m; else b = m - 1; } return a + 1; };
-const at = () => { const t = cur && TM[cur.r] && TM[cur.r][cur.n - 1]; if (!t || !t.length) return null; const x = (want || (au && au.currentTime) || 0) * 10 + 1; let v = 0; while (v < t.length - 1 && t[v] <= x) v++; return { v, p: v ? Math.min(1, Math.max(0, (x - t[v - 1]) / Math.max(1, t[v] - t[v - 1]))) : 0 }; };
+const at = () => { const t = cur && TM[cur.r] && TM[cur.r][cur.n - 1]; if (!t || !t.length) return null; const x = clk() * 10 + LEAD; let v = 0; while (v < t.length - 1 && t[v] <= x) v++; return { v, p: v ? Math.min(1, Math.max(0, (x - t[v - 1]) / Math.max(1, t[v] - t[v - 1]))) : 0 }; };
 const inBook = () => location.hash.startsWith('#mushaf-');
 function light(k) {
   const f = $('#mPage'); if (!f) return;
@@ -250,7 +254,7 @@ function paint() {
     const h = `<h2><i>${L('Dëgjo', 'Слушај го')}</i> <b>${L("Kur'anin", 'Куранот')}</b></h2><div class="rz-rs">${chips()}</div>`
       + (l.length ? `<p class="rz-lt">${L('Dëgjimet e fundit', 'Последни слушања')}</p><div class="rz-ls">` + l.slice(0, 4).map(x => { const me = cur && cur.r === x.r && cur.n === x.n, q = x.d ? Math.min(100, x.t / x.d * 100) : 0;
         return `<button type="button" class="rz-it" data-c="${x.r}/${x.n}"><i>${me && on ? I.pause : I.play}</i><span><b>${esc(sName(x.n))}</b><small>${esc(rName(x.r))} · ${mm(x.t)}</small><em style="width:${q.toFixed(0)}%"></em></span></button>`; }).join('') + '</div>' : '')
-      + insBtn() + `<p class="rz-src">${L('Recitimet', 'Рецитации')}: mp3quran.net</p>`
+      + insBtn() + `<p class="rz-src">${L('Recitimet', 'Рецитации')}: mp3quran.net · ${L('kohët e fjalëve', 'времиња на зборовите')}: quran.com</p>`
       + (b.dataset.k === 'ku' ? `<a class="rz-all" href="#mushaf">${L('Zgjidh suren', 'Избери сура')} →</a>` : '');
     if (b._h !== h) { b._h = h; b.innerHTML = h; }
   });
