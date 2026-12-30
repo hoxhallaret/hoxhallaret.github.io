@@ -164,7 +164,8 @@ const hoxImgs = {};
 function hoxImg(k) {   // black & white copy made once (canvas filter is missing on some phones / Safari)
   if (hoxImgs[k]) return hoxImgs[k]; const PF = (window.PROFILES || {})[k] || (window.HOXLOOK || {})[k], im = new Image(), out = { complete: false, naturalWidth: 0, im }; out.ready = new Promise(r => { out.done = r; });
   im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
-    try { const d = g.getImageData(0, 0, c.width, c.height), a = d.data; for (let i = 0; i < a.length; i += 4) { let v = .3 * a[i] + .59 * a[i + 1] + .11 * a[i + 2]; v = Math.max(0, Math.min(255, (v - 128) * 1.12 + 128)); a[i] = a[i + 1] = a[i + 2] = v; } g.putImageData(d, 0, 0); } catch (e) {}
+    try { const d = g.getImageData(0, 0, c.width, c.height), a = d.data; for (let i = 0; i < a.length; i += 4) { let v = .3 * a[i] + .59 * a[i + 1] + .11 * a[i + 2]; v = Math.max(0, Math.min(255, (v - 128) * 1.12 + 128)); a[i] = a[i + 1] = a[i + 2] = v; } g.putImageData(d, 0, 0);
+      const N = 72, m = []; for (let r = 0; r < N; r++) for (let q = 0; q < N; q++) m.push(a[((r + .5) * c.height / N | 0) * c.width * 4 + ((q + .5) * c.width / N | 0) * 4 + 3] > 60); out.mask = m; } catch (e) {}
     out.c = c; out.naturalWidth = c.width; out.naturalHeight = c.height; out.complete = true; out.done && out.done(); };
   im.onerror = () => { out.complete = true; out.done && out.done(); };
   im.src = PF ? PF.img : `img/hox/${k}.webp?v=22`; hoxImgs[k] = out; return out;
@@ -177,6 +178,25 @@ function tornRect(x, X, Y, w, h, seedN, fill) {
   for (let i = 24; i >= 0; i--) x.lineTo(X + w * i / 24, Y + h - r() * j);
   for (let i = 6; i >= 0; i--) x.lineTo(X + r() * j, Y + h * i / 6);
   x.closePath(); x.fillStyle = fill; x.fill();
+}
+function nameTag(x, nm, fig, W, top, bot) {
+  const M = 26, two = ['Hoxhë', nm.replace(/^Hoxhë\s+/, '')], w2 = two[1].split(' '), sets = [[nm], two];
+  if (w2.length > 1) { const k = Math.ceil(w2.length / 2); sets.push(['Hoxhë ' + w2.slice(0, k).join(' '), w2.slice(k).join(' ')], ['Hoxhë', w2.slice(0, k).join(' '), w2.slice(k).join(' ')]); }
+  const hit = (X, Y, w, h) => {      // is any part of the hoxha under this rectangle?
+    if (!fig) return false; if (!fig.m) return X < W * .7 && X + w > W * .3;
+    const N = 72, c0 = Math.max(0, Math.floor((X - fig.X) / fig.w * N)), c1 = Math.min(N - 1, Math.floor((X + w - fig.X) / fig.w * N)), r0 = Math.max(0, Math.floor((Y - fig.Y) / fig.h * N)), r1 = Math.min(N - 1, Math.floor((Y + h - fig.Y) / fig.h * N));
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (fig.m[r * N + c]) return true; return false;
+  };
+  let best = null;
+  for (let fs = 46; fs >= 34 && !best; fs -= 3) for (const L of sets) {
+    x.font = `700 ${fs}px ${HAND}`; const lh = fs * 1.12, w = Math.max(...L.map(t => x.measureText(t).width)) + 56, h = L.length * lh + 26;
+    for (const dy of [14, 60, 110, 160]) for (const X of [44, W - 44 - w]) if (!best && w < W - 88 && !hit(X - M, top + dy - M, w + 2 * M, h + 2 * M)) best = { L, fs, lh, w, h, X, Y: top + dy };
+    if (best) break;
+  }
+  if (!best) { const fs = 42; x.font = `700 ${fs}px ${HAND}`; const w = x.measureText(nm).width + 60; best = { L: [nm], fs, lh: fs * 1.12, w, h: fs * 1.12 + 26, X: (W - w) / 2, Y: bot - 150 }; }   // no room beside the head: low on the chest
+  x.save(); x.translate(best.X + best.w / 2, best.Y + best.h / 2); x.rotate(best.X > W / 2 ? .03 : -.03); x.translate(-best.w / 2, -best.h / 2);
+  tornRect(x, 0, 0, best.w, best.h, 3, '#f2ebdf'); x.fillStyle = '#1a1a1a'; x.font = `700 ${best.fs}px ${HAND}`; best.L.forEach((t, i) => x.fillText(t, 28, 13 + best.lh * i + best.fs * .92)); x.restore();
+  return best;
 }
 function wall(x, W, H) {
   const g = x.createRadialGradient(W * .5, H * .38, 0, W * .5, H * .45, W * .95); g.addColorStop(0, '#8d8d8d'); g.addColorStop(1, '#3a3a3a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
@@ -191,17 +211,17 @@ const QSTY = [
    const top = H * .07, bot = H * .66;
    [[.14, .2, P[0]], [.62, .27, P[2]], [.34, .13, P[1]]].forEach(([l, t, c], i) => { x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 30; x.fillStyle = c; x.fillRect(W * l, top + H * t * .5, W * (i === 2 ? .32 : .24), bot - top - H * t * .5); x.restore(); });
    const gl = x.createRadialGradient(W * .5, H * .3, 0, W * .5, H * .3, W * .4); gl.addColorStop(0, 'rgba(255,240,215,.55)'); gl.addColorStop(1, 'rgba(255,240,215,0)'); x.fillStyle = gl; x.fillRect(0, 0, W, H);
-   const im = hoxImg(hox);
+   const im = hoxImg(hox); let fig = null;
    if (im.complete && im.naturalWidth) {
      const ih = bot - top * .4, iw = ih * im.naturalWidth / im.naturalHeight, cw = Math.min(iw, W * .9), sx = (iw - cw) / 2 * im.naturalWidth / iw;
      x.save(); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 30;
      x.drawImage(im.c, sx, 0, im.naturalWidth - 2 * sx, im.naturalHeight, (W - cw) / 2, bot - ih, cw, ih); x.restore();
+     fig = { X: (W - iw) / 2, Y: bot - ih, w: iw, h: ih, m: im.mask };
    }
    const fade = x.createLinearGradient(0, bot - 140, 0, bot + 40); fade.addColorStop(0, 'rgba(40,40,40,0)'); fade.addColorStop(1, 'rgba(40,40,40,.95)'); x.fillStyle = fade; x.fillRect(0, bot - 140, W, H - bot + 140);
    x.fillStyle = 'rgba(40,40,40,.95)'; x.fillRect(0, bot + 40, W, H);
-   // name tag, torn paper, handwritten
-   const nm = 'Hoxhë ' + hoxName(hox); x.font = `700 46px ${HAND}`; const tw = x.measureText(nm).width;
-   x.save(); x.translate(70, top + 10); x.rotate(-.04); tornRect(x, 0, 0, tw + 60, 78, 3, '#f2ebdf'); x.fillStyle = '#1a1a1a'; x.fillText(nm, 30, 54); x.restore();
+   // name tag, torn paper, handwritten: always in the free space beside the head, never on the face
+   nameTag(x, 'Hoxhë ' + hoxName(hox), fig, W, top, bot);
    // the user's text: black Poppins ExtraBold on white torn strips, auto size; long text gets more room
    const t = qtext.trim();
    if (t) {
