@@ -116,9 +116,12 @@ async function makeBlock(p) {
    (and, in Përkthim, the Arabic on/off). Saved as mZoomAr / mZoomSq. */
 const ZS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const zIdx = v => { const i = ZS.indexOf(v); return i < 0 ? 2 : i; };
-const Z = { ar: zIdx(store.get('mZoomAr', store.get('mZoom', 1))), sq: zIdx(store.get('mZoomSq', store.get('mZoom', 1))) };
-const zoomNow = () => ZS[Z.ar];
+// user 30 Dec 2026 (his picture, El-Fatir): from the first opening Arabic 80 % and translation 90 %; the printed Mushaf page stays full (100 %) until he changes it himself
+const zMy = store.get('mZoom', 0), Z = { ar: zIdx(store.get('mZoomAr', zMy || .8)), sq: zIdx(store.get('mZoomSq', zMy || .9)) };
+let zOwn = !!(zMy || store.get('mZoomAr', 0)); const zDef = () => { if (!zOwn) Z.ar = zIdx(mode === 'tr' ? .8 : 1); };
+const zoomNow = () => { zDef(); return ZS[Z.ar]; };
 function zState() {
+  zDef();
   const f = $('#mPage'), ar = $('#mZmAr'); if (!f) return;
   f.style.setProperty('--mza', ZS[Z.ar]); f.style.setProperty('--mzs', ZS[Z.sq]); f.toggleAttribute('data-zbig', ZS[Z.ar] > 1);
   document.querySelectorAll('#mZmPop .mzrow').forEach(r => { r.querySelector('b').textContent = Math.round(ZS[Z[r.dataset.zk]] * 100) + '%'; });
@@ -131,7 +134,7 @@ function setZoom(k, d) {
   const y = $('#v-mushaf .mbar').getBoundingClientRect().bottom + 10;
   const a = [...$('#mPage').querySelectorAll('.ay, .ml')].find(x => x.getBoundingClientRect().bottom > y);
   const before = a ? a.getBoundingClientRect().top : 0;
-  Z[k] = nz; store.set(k === 'ar' ? 'mZoomAr' : 'mZoomSq', ZS[nz]); zState();
+  if (k === 'ar') zOwn = true; Z[k] = nz; store.set(k === 'ar' ? 'mZoomAr' : 'mZoomSq', ZS[nz]); zState();
   if (k === 'ar' && mode === 'mushaf') $('#mPage').querySelectorAll('.mblk').forEach(fitBlock);
   if (a) scrollBy({ top: a.getBoundingClientRect().top - before, behavior: 'instant' });
 }
