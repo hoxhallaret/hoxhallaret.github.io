@@ -251,6 +251,7 @@ function build() {
       const box = m.closest('.ay'), [n, v] = box.dataset.k.split(':').map(Number);
       const txt = `${box.querySelector('.ay-tr').textContent}\n(${sName(QM.s[n - 1])}, ${n}:${v})`;
       m.closest('.ay-menu').remove();
+      if (m.dataset.a === 'p') { window.HX.rz && window.HX.rz.from(n, v); return; }
       (m.dataset.a === 'c' ? window.HX.copyText : window.HX.shareText)(txt);
       return;
     }
@@ -258,7 +259,7 @@ function build() {
     if (!more) return;
     const old = more.parentNode.querySelector('.ay-menu'); if (old) { old.remove(); return; }
     const d = document.createElement('div'); d.className = 'ay-menu';
-    d.innerHTML = `<button type="button" data-a="c">${MK ? 'Копирај' : 'Kopjo'}</button><button type="button" data-a="s">${MK ? 'Сподели' : 'Shpërndaj'}</button>`;
+    d.innerHTML = `<button type="button" data-a="p">${MK ? 'Слушај од тука' : 'Dëgjo nga këtu'}</button><button type="button" data-a="c">${MK ? 'Копирај' : 'Kopjo'}</button><button type="button" data-a="s">${MK ? 'Сподели' : 'Shpërndaj'}</button>`;
     more.parentNode.append(d);
   });
   $('#mGo').onchange = e => { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 604) location.hash = 'mushaf-' + v; else toast('Shkruaj një faqe nga 1 deri në 604'); e.target.value = ''; };
@@ -284,7 +285,14 @@ const offList = () => {
   for (let n = 1; n <= 114; n++) a.push(MK ? `data/quran/mk/${n}.json?v=2` : `data/quran/sq/${n}.json`);
   a.push('data/quran/uthmani.json');
   for (let p = 1; p <= 604; p++) f.push(`fonts/qcf/p${p}.woff`);
-  return a.concat(f);
+  // recitation: the times of every ayah and word + the surahs that come with the app, of the chosen reciter (user 30 Dec 2026)
+  const T = ['mishary-alafasy', 'yasser-dosari', 'maher-muaiqly', 'idrees-abkar'], rc = store.get('rzR', T[0]); a.push('data/quran/t/pages.json?v=1');
+  T.forEach(r => a.push(`data/quran/t/${r}.json?v=1`, `data/quran/t/w-${r}.json?v=1`));
+  if (!window.HX_APP) (window.HX.duaImgs || []).forEach(x => a.push(`img/dua/${x}.webp`));
+  if (!window.HX_APP) [1].concat(Array.from({ length: 22 }, (_, i) => 93 + i)).forEach(n => a.push(`data/ze/${rc}/${String(n).padStart(3, '0')}.m4a`));
+  // the takvim: first the chosen town, at the end all the others
+  const P = window.HX.prayer, me = P && P.city(), tk = P ? Object.keys(P.cities()).map(k => `data/takvim/${k}.js?v=2`) : []; if (me) a.unshift(`data/takvim/${me}.js?v=2`);
+  return a.concat(f, tk.filter(u => u !== a[0]));
 };
 let offDone = 0, offTotal = 0, offRun = false;
 function offShow() {

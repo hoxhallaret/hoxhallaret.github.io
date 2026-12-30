@@ -30,6 +30,7 @@ const PAL = { gjumi: '#1f3a6b', veshja: '#7a5a3a', pastertia: '#2f6f7a', shtepia
   brenga: '#2b3f55', shoqeria: '#5a6b2a', gjynahu: '#4a2a2a', familja: '#a0523a', semundja: '#5e5e6e', natyra: '#2f5a6b', ushqimi: '#8a3a1a',
   udhetimi: '#24406e', dhikri: '#8a6a1a', haxhi: '#2a2a2a' };
 // user 5 Dec: quick duas on the Dhikri wall (travel, WC, leaving / entering home, joy … all of them), each opens its own page
+window.HX.duaImgs = ['brenga', 'dhikri', 'familja', 'gjumi', 'gjynahu', 'haxhi', 'mengjesi', 'namazi', 'natyra', 'pastertia', 'semundja', 'shoqeria', 'shtepia', 'udhetimi', 'ushqimi', 'veshja', 'xhamia'];
 // [key, label, photo (img/dua/<photo>.webp), mburoja category indexes]
 const QK = MKL ? MKL.qk : [
   ['udhetimi', 'Udhëtimi', 'udhetimi', [93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103]],
@@ -80,17 +81,18 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-vis]
 document.querySelectorAll('#duQ, #dl').forEach(el => { const box = el.closest('label') || el; box.insertAdjacentHTML('beforebegin', visHTML); });
 visApply();
 
+// one icon per topic (symbols #ti-… in index.html)
+const tIcon = k => document.getElementById('ti-' + k) ? k : 'duart';
 function envelope(g) {
   const [k, n, w, ids] = g, t3 = ids.slice(0, 3), ph = g[4] || k;
-  return `<button class="env" data-env="${k}" style="--ec:${PAL[ph]}" aria-label="${esc(n)}">
-    <span class="env-ph"><img loading="lazy" src="img/dua/${ph}.webp" alt=""><i class="env-ov"></i><b class="env-w">${esc(w)}</b></span>
-    <span class="env-tk">${t3.map((i, j) => `<span class="tk t${j}"><em>${j + 1}</em><span>${T(cap(MB[i].n))}</span></span>`).join('')}</span>
-    <span class="env-po"><span class="env-fl"></span><span class="env-tx"><b>${esc(n)}</b><small>${ids.length} tema · ${nP(g)} lutje</small></span><span class="env-go">→</span></span>
+  return `<button class="gc gt${GR.indexOf(g) % 6}" data-env="${k}" aria-label="${esc(n)}">
+    <span class="gc-ph"><img loading="lazy" decoding="async" src="img/dua/${ph}.webp" alt=""></span>${window.HX.gem(tIcon(ph))}
+    <span class="gc-tx"><b>${esc(n)}</b><em>${ids.length} tema · ${nP(g)} lutje</em>${t3.map(i => `<small>${T(cap(MB[i].n))}</small>`).join('')}</span>
   </button>`;
 }
 function ticket(i, openIt, no) {
   const c = MB[i];
-  return `<article class="dtk${openIt ? ' open' : ''}" data-tk="${i}">
+  return `<article class="dtk gt${i % 6}${openIt ? ' open' : ''}" data-tk="${i}">${window.HX.gem(tIcon((G => G ? G[4] || G[0] : 'duart')(GR.find(x => x[3].includes(i)))))}
     <button class="dtk-h" data-tkh="${i}" aria-expanded="${openIt ? 'true' : 'false'}"><span class="dtk-no"><small>TEMA</small>${no || i + 1}</span><span class="dtk-t"><b>${T(cap(c.n))}</b><small>${c.p.length} ${c.p.length === 1 ? 'lutje' : 'lutje'}</small></span><span class="dtk-ar">⌄</span></button>
     <div class="dtk-b">${openIt ? prayers(i) : ''}</div>
   </article>`;
@@ -100,7 +102,7 @@ function prayers(i) {
   if (MKL) return c.p.map((p, j) => { const guide = !p.ar, B = t => T(t).replace(/\n/g, '<br>');
     return `<div class="mbp${guide ? ' guide' : ''}">
       <span class="eyebrow">${guide ? 'Упатство' : esc(p.ti)}</span>
-      ${p.pre ? `<p class="sq mk-pre">${B(p.pre)}</p>` : ''}${p.ar ? `<p class="ar" lang="ar" dir="rtl">${esc(p.ar).replace(/\n/g, '<br>')}</p>` : ''}
+      ${p.pre ? `<p class="sq mk-pre">${B(p.pre)}</p>` : ''}${p.ar ? `<p class="ar" lang="ar" dir="rtl">${window.HX.arHTML(p.ar)}</p>` : ''}
       ${p.tr ? `<p class="tr">${B(p.tr)}</p>` : ''}${p.sq ? `<p class="sq">${B(p.sq)}</p>` : ''}
       ${p.src ? `<p class="src"><b>Извор:</b> ${T(p.src)}</p>` : ''}
       <div class="row-actions"><button class="act" data-mbc="${i}.${j}">Kopjo</button><button class="act" data-mbs="${i}.${j}">Shpërndaj</button></div>
@@ -108,7 +110,7 @@ function prayers(i) {
   return c.p.map((p0, j) => { const F = (window.MB_FULL || {})[p0.id], p = F ? Object.assign({}, p0, F) : p0, guide = p.ar.trim() === '(Tekst udhëzimi)';
     return `<div class="mbp${guide ? ' guide' : ''}">
       <span class="eyebrow">${esc(p.ti.replace(/^Lutja Nr\. \d+/, 'Lutja ' + (j + 1)))}${guide ? ' · Udhëzim' : ''}</span>
-      ${F && F.parts ? window.HX.duaBody(p, T, x => x) : `${guide ? '' : `<p class="ar" lang="ar" dir="rtl">${esc(p.ar)}</p>`}
+      ${F && F.parts ? window.HX.duaBody(p, T, x => x) : `${guide ? '' : /[ء-ي]/.test(p.ar) ? `<p class="ar" lang="ar" dir="rtl">${window.HX.arHTML(p.ar)}</p>` : `<p class="tr">${esc(p.ar)}</p>`}
       ${p.tr ? `<p class="tr">${esc(p.tr)}</p>` : ''}
       <p class="sq">${T(p.sq)}</p>`}
       <p class="src"><b>Burimi:</b> ${T(window.HX.vf(p.src))}</p>
@@ -184,7 +186,7 @@ function quickPaint() {
 window.HX.duQuickPaint = quickPaint;
 quickPaint();
 window.HX.duaCount = () => MB.reduce((a, c) => a + c.p.length, 0);
-if (MKL) { const h = document.querySelector('#v-duate .page-head p'); if (h) { h.classList.add('hx-keep'); h.textContent = `${window.HX.duaCount()} дови во ${MB.length} теми, со арапски, транскрипција и македонски. Избери плик.`; }
+if (MKL) { const h = document.querySelector('#v-duate .page-head p'); if (h) { h.classList.add('hx-keep'); h.textContent = `${window.HX.duaCount()} дови во ${MB.length} теми, со арапски, транскрипција и македонски. Избери тема.`; }
   const qi = $('#duQ'); if (qi) qi.placeholder = 'Барај: сон, патување, страв, заем…'; }
 if (location.hash === '#duate' || location.hash.startsWith('#duate-')) window.HX.duateOpen(location.hash.slice(7));
 })();

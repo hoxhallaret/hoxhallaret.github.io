@@ -33,6 +33,13 @@
   var nm = function (k) { var p = PR()[k]; return p ? (p.pre || 'Hoxhë') + ' ' + p.name : ''; };   // scholars: "Shejh …"
   var plain = function (s) { s = String(s).toLowerCase(); return s.normalize ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : s; };
 
+  /* hoxha on Kreu: shown (default) or hidden; saved on the phone, class p5-nohox is set in index.html before the first picture */
+  var noHox = function () { return !!get('hx-nohox'); };
+  function setHox(hide) {
+    put('hx-nohox', !!hide); R.classList.toggle('p5-nohox', !!hide); paintHox();
+    try { window.HX.toast(hide ? T('Hoxha u hoq nga Kreu. E kthen kur të duash.', 'Оџата е тргнат од почетната. Врати го кога сакаш.') : T('Hoxha u kthye në Krye.', 'Оџата е вратен на почетната.')); } catch (e) {}
+  }
+
   /* ---------- Kreu ---------- */
   var built = false;
   function buildHero() {
@@ -47,7 +54,10 @@
       var b = D.createElement('button'); b.type = 'button'; b.className = 'p5-chg'; b.id = 'p5Chg';
       b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span></span>';
       b.onclick = openSheet;
-      paper.insertBefore(b, $('#hero .hero-cta'));
+      // user 30 Dec 2026: "vendos një buton … hoxhallarët mos i shohë, ora në mes": one tap hides / shows the hoxha
+      var hb = D.createElement('button'); hb.type = 'button'; hb.className = 'p5-chg p5-hid'; hb.id = 'p5Hid'; hb.onclick = function () { setHox(!noHox()); };
+      var br = D.createElement('div'); br.className = 'p5-chgr'; br.appendChild(hb); br.appendChild(b);
+      paper.insertBefore(br, $('#hero .hero-cta'));
       // YouTube + TikTok as two more buttons at the end of the row (the round icons are hidden in this look)
       var row = $('#hero .hero-cta');
       var seen = {};
@@ -77,27 +87,32 @@
     paintHox(); paintDk();
   }
   var hd = function (k) { var p = PR()[k]; return HEAD[k] || (p && p.hd) || [50, 22]; };   // new profiles carry their own head centre
-  var HEAD = {"abdyl":[49.2,28.2],"agim":[61.0,21.3],"ahmed":[46.7,22.8],"amir":[52.8,20.2],"arif":[53.0,20.5],"bajram":[62.0,22.3],"bedri":[44.4,28.6],"bekir":[50.2,20.9],"bexhet":[45.5,23.5],"blerim":[51.7,35.6],"dauti":[39.1,24.6],"ekrem":[46.8,29.3],"enis":[50.9,18.4],"enver":[45.5,18.6],"erald":[44,24],"ernes":[41.7,21.1],"fatmir":[50.5,24.5],"ferid":[50.1,24.9],"fitim":[46.9,23.3],"hajredin":[46.9,23.1],"hasan":[49.0,26.1],"ismail":[47.1,19.1],"jusuf":[51.1,29.5],"kujtim":[42.5,16.4],"lukman":[49.8,21.0],"mazllam":[45.4,24.8],"metush":[44.5,24.4],"mirel":[53.6,18.2],"muharem":[51.9,18.6],"nehat":[52.2,28.3],"omer":[50.3,22.3],"ramadan":[62,30],"refat":[58.9,28.4],"remzi":[49.3,28.4],"sabahudin":[46.4,18.9],"sabit":[45.4,26.1],"sadullah":[42.2,25.0],"selman":[46.7,26.7],"shefqet":[34.4,28.1],"talha":[49.9,25.7],"ubejd":[54.9,20.7],"uvejs":[44.3,22.8],"vedat":[59.8,20.8],"xheladin":[51.9,27.5],"zekerija":[48.4,22.4],"zeki":[48.8,27.0]};
+  var HEAD = {"abdyl":[49.2,28.2],"agim":[61.0,21.3],"ahmed":[46.7,22.8],"amir":[52.8,20.2],"arif":[53.0,20.5],"bajram":[62.0,22.3],"bedri":[44.4,28.6],"bekir":[50.2,20.9],"bexhet":[45.5,23.5],"dauti":[39.1,24.6],"ekrem":[46.8,29.3],"enis":[50.9,18.4],"enver":[45.5,18.6],"erald":[44,24],"ernes":[41.7,21.1],"fatmir":[50.5,24.5],"ferid":[50.1,24.9],"fitim":[46.9,23.3],"hajredin":[46.9,23.1],"hasan":[49.0,26.1],"ismail":[47.1,19.1],"jusuf":[51.1,29.5],"kujtim":[42.5,16.4],"lukman":[49.8,21.0],"mazllam":[45.4,24.8],"metush":[44.5,24.4],"mirel":[53.6,18.2],"muharem":[51.9,18.6],"nehat":[52.2,28.3],"omer":[50.3,22.3],"ramadan":[62,30],"refat":[58.9,28.4],"remzi":[49.3,28.4],"sabahudin":[46.4,18.9],"sabit":[45.4,26.1],"sadullah":[42.2,25.0],"selman":[46.7,26.7],"shefqet":[34.4,28.1],"talha":[49.9,25.7],"uvejs":[44.3,22.8],"vedat":[59.8,20.8],"xheladin":[51.9,27.5],"zekerija":[48.4,22.4],"zeki":[48.8,27.0]};
+  window.HX.hd = hd; window.HX.hoxSheet = function () { openSheet(); };
   // the whole head always shows: if a photo puts the head too far right (cut by the screen edge), slide it left
   function fitHox() {
     var w = $('#p5Hox .p5-hw'), im = w && w.firstChild, bd = $('#hero .board'); if (!im || !im.naturalWidth || !bd) return;
     var c = hd($('#p5Hox').getAttribute('data-k'));
     w.style.transform = '';
     var r = im.getBoundingClientRect(), B = bd.getBoundingClientRect(); if (!r.width) return;
-    var dx = Math.min(0, (B.left + B.width * 0.72) - (r.left + r.width * c[0] / 100));
+    var dx = Math.min(0, (B.left + B.width * (B.width > 700 ? 0.74 : 0.735)) - (r.left + r.width * c[0] / 100));
     if (dx) w.style.transform = 'translateX(' + Math.round(dx) + 'px)';
   }
   addEventListener('resize', function () { requestAnimationFrame(fitHox); }, { passive: true });
   function paintHox() {
     var k = favKey(), P = PR()[k], h = $('#p5Hox'), b = $('#p5Chg'); if (!P || !h) return;
     // user 15 Dec 05:50: the rings sit exactly behind the hoxha's head (head centre of every cut-out, % of the photo)
-    if (h.getAttribute('data-k') !== k) { var c = hd(k); h.setAttribute('data-k', k); h.innerHTML = '<span class="p5-hw" style="--hx:' + c[0] + '%;--hy:' + c[1] + '%"><img decoding="async" src="' + esc(md(P.img)) + '" alt=""></span>'; h.firstChild.firstChild.onload = fitHox; }
-    fitHox();
+    if (!noHox() && h.getAttribute('data-k') !== k) { var c = hd(k); h.setAttribute('data-k', k); h.innerHTML = '<span class="p5-hw" style="--hx:' + c[0] + '%;--hy:' + c[1] + '%"><img decoding="async" src="' + esc(md(P.img)) + '" alt=""></span>'; h.firstChild.firstChild.onload = fitHox; }
+    if (noHox()) { h.removeAttribute('data-k'); h.innerHTML = ''; } else requestAnimationFrame(fitHox);
+    var hb = $('#p5Hid'); if (hb) hb.innerHTML = (noHox() ? EYE : EYX) + '<span>' + (noHox() ? T('Shfaq hoxhën', 'Прикажи го оџата') : T('Hiqe hoxhën', 'Тргни го оџата')) + '</span>';
     if (b) b.lastChild.textContent = T('Ndrysho hoxhën', 'Смени го оџата');
   }
-  var IC = { m: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
-    e: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>',
-    s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>' };
+  var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg>'.replace(/(\.\d)00/g, '$1');
+  var EYX = EYE.replace('</svg>', '<path d="M4 20 20 4"/></svg>');
+  // two-tone solid icons, one family with the bottom bar (user 30 Dec 2026: "më modern, më të bukur")
+  var IC = { m: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5.2"/><g opacity=".5">' + [0, 45, 90, 135, 180, 225, 270, 315].map(function (r) { return '<rect x="10.9" y="1.5" width="2.2" height="3.7" rx="1.1" transform="rotate(' + r + ' 12 12)"/>'; }).join('') + '</g></svg>',
+    e: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 3.7c.6-.2 1.1.4.9 1a7.2 7.2 0 0 0 8.8 9c.7-.2 1.2.4 1 1A8.9 8.9 0 1 1 10 3.7z"/><path opacity=".5" d="M16.7 3.3c.2-.5.8-.5 1 0l.5 1.3 1.3.5c.5.2.5.8 0 1l-1.3.5-.5 1.3c-.2.5-.8.5-1 0l-.5-1.3-1.3-.5c-.5-.2-.5-.8 0-1l1.3-.5z"/></svg>',
+    s: '<svg viewBox="0 0 24 24" fill="currentColor"><path opacity=".5" d="M10.8 8h6.4a4 4 0 0 1 4 4v2.2H10.8z"/><circle cx="6.900" cy="10.700" r="2.300"/><path d="M2 6.200a1.100 1.100 0 0 1 2.200 0v7h16.500c.6 0 1.100.5 1.100 1.100V18a1.100 1.100 0 0 1-2.200 0v-1.700H4.200V18A1.100 1.100 0 0 1 2 18z"/></svg>'.replace(/(\.\d)00/g, '$1') };
   function paintDk() {
     var dk = $('#p5Dk'); if (!dk) return;
     var dh = $('#p5Dkh'); if (dh) dh.innerHTML = T('<b>Dhikret</b> <span>e ditës</span>', '<b>Зикрови</b> <span>за денот</span>');
@@ -111,9 +126,10 @@
   var tick = 0;
   function clock() {
     var c = $('#p5Clock'); if (!c) return;
+    var g = $('#heroTitle'); if (g && !g.querySelector('b')) { g.classList.add('hx-keep'); g.innerHTML = T('<i>Esselamu</i> <b>alejkum.</b>', '<i>Есселаму</i> <b>алејкум.</b>'); }   // Light + ExtraBold
     var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
     var s = p(d.getHours()) + ':' + p(d.getMinutes());
-    if (c.getAttribute('data-s') !== s) { c.setAttribute('data-s', s); c.innerHTML = s + '<small></small>'; }
+    if (c.getAttribute('data-s') !== s) { c.setAttribute('data-s', s); c.innerHTML = '<b>' + s.slice(0, 2) + '</b><i>' + s.slice(2) + '</i><small></small>'; }
     c.lastChild.textContent = ':' + p(d.getSeconds());
   }
   setInterval(function () {
@@ -213,5 +229,5 @@
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', run); else run();
   // the palette can change in Cilësimet without a reload
   if (window.MutationObserver) new MutationObserver(run).observe(R, { attributes: true, attributeFilter: ['data-pal'] });
-  window.HX = window.HX || {}; window.HX.p5Sheet = openSheet;
+  window.HX = window.HX || {}; window.HX.p5Sheet = openSheet; window.HX.noHox = noHox; window.HX.setHox = setHox;
 })();

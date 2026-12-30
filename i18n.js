@@ -65,7 +65,7 @@ const D = {
   // cilësimet
   'Vendi': 'Место', 'Për kohët e namazit.': 'За времињата за намаз.', 'Njoftimet e namazit': 'Известувања за намаз', 'Pa zë': 'Без звук', 'Me zë e vibrim': 'Со звук и вибрација', 'Me ezan e vibrim': 'Со езан и вибрација',
   'Fikur': 'Исклучено', 'E errët': 'Темно', 'E çelët': 'Светло', 'Si telefoni': 'Како телефонот', 'Rreth aplikacionit': 'За апликацијата', 'Shiko hapat e parë': 'Види ги првите чекори',
-  'Ngjyra e aplikacionit': 'Боја на апликацијата', 'E zezë tamam': 'Целосно црна', 'Blu e natës': 'Ноќно сина', 'Pamja e aplikacionit': 'Изглед на апликацијата', 'Ngjyra të tjera': 'Други бои', 'E zezë me kafe': 'Црна со кафена', 'E zezë': 'Црна', 'E bardhë': 'Бела',
+  'Ngjyra e aplikacionit': 'Боја на апликацијата', 'E zezë tamam': 'Целосно црна', 'Blu e natës': 'Ноќно сина', 'E zezë': 'Црна', 'Smerald': 'Смарагд', 'Tyrkez': 'Тиркизна', 'Vjollcë': 'Виолетова', 'Bakër': 'Бакар', 'Çelik': 'Челик', 'Perëndim': 'Зајдисонце', 'E bardhë': 'Бела', 'Blu': 'Сина', 'Pamja e aplikacionit': 'Изглед на апликацијата', 'Ngjyra të tjera': 'Други бои', 'E zezë me kafe': 'Црна со кафена', 'E zezë': 'Црна', 'E bardhë': 'Бела',
   'E kuqe': 'Црвена', 'Pink': 'Розова', 'E zezë me pink': 'Црна со розова', 'Jeshile': 'Зелена', 'E verdhë': 'Жолта',
   'Gradient perëndimi': 'Градиент зајдисонце', 'Gradient deti': 'Градиент море', 'Blu mesnate': 'Полноќно сина', 'E kuqe Ferrari': 'Ферари црвена', 'Bordo': 'Бордо', 'E kuqe me të zezë': 'Црвена со црна', 'Ari': 'Злато', 'Portokalli': 'Портокалова',
   'Gjuha': 'Јазик', 'Po': 'Да', 'Jo': 'Не', 'Kujtesë për dhikrin e mëngjesit (pas Sabahut) dhe të mbrëmjes (30 minuta para Akshamit)': 'Потсетник за утринскиот зикр (по Сабах) и вечерниот зикр (30 минути пред Акшам)',
@@ -111,7 +111,7 @@ Object.assign(D, {
 Object.assign(D, {
   'Nga': 'Од', 'Hadithi i ditës': 'Хадис на денот', 'Ligjërata sipas temave': 'Предавања по теми', 'herë dhikër sot me numëruesin': 'пати зикр денес со бројачот',
   'Lexo me radhë, me numërues për secilin.': 'Читај по ред, со бројач за секој.',
-  'Videot publike të kanalit, sipas temës ose sipas hoxhës.': 'Јавните видеа на каналот, по тема или по оџа.', 'Hoxhallarë të tjerë': 'Други оџи',
+  'Videot publike të kanalit, sipas temës ose sipas hoxhës.': 'Јавните видеа на каналот, по тема или по оџа.', 'Hoxhallarë të tjerë': 'Други оџи', 'Hoxhallarë të përzier': 'Разни оџи', 'Seria «Prej Fillimit»': 'Серија «Од почетокот»', 'Komplet Kur’ani me titra shqip': 'Целиот Куран со албански превод',
   'Ramazani': 'Рамазан', 'Durimi dhe sprovat': 'Трпеливост и искушенија', 'Lutja dhe dhikri': 'Дова и зикр', 'Vdekja dhe ahireti': 'Смртта и ахиретот',
   'Familja dhe prindërit': 'Семејството и родителите', 'Morali dhe zemra': 'Моралот и срцето', 'Besimi dhe teuhidi': 'Верата и техвидот',
   'Pejgamberi ﷺ dhe sahabët': 'Пејгамберот ﷺ и асхабите', 'Dija dhe Kur’ani': 'Знаењето и Куранот', 'Rinia dhe koha': 'Младоста и времето',

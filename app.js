@@ -26,32 +26,34 @@ const ICON = {
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M8 5.5v13l11-6.5z"/></svg>',
-  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
-  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5.2"/><g opacity=".5"><rect x="10.9" y="1.5" width="2.2" height="3.7" rx="1.1" transform="rotate(0 12 12)"/><rect x="10.9" y="1.5" width="2.2" height="3.7" rx="1.1" transform="rotate(45 12 12)"/><rect x="10.9" y="1.5" width="2.2" height="3.7" rx="1.1" transform="rotate(90 12 12)"/><rect x="10.9" y="1.5" width="2.2" height="3.7" rx="1.1" transform="rotate(135 12 12)"/><rect x="10.9" y="1.5" width="2.2" height="3.7" rx="1.1" transform="rotate(180 12 12)"/><rect x="10.9" y="1.5" width="2.2" height="3.7" rx="1.1" transform="rotate(225 12 12)"/><rect x="10.9" y="1.5" width="2.2" height="3.7" rx="1.1" transform="rotate(270 12 12)"/><rect x="10.9" y="1.5" width="2.2" height="3.7" rx="1.1" transform="rotate(315 12 12)"/></g></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 3.7c.6-.2 1.1.4.9 1a7.2 7.2 0 0 0 8.8 9c.7-.2 1.2.4 1 1A8.9 8.9 0 1 1 10 3.7z"/><path opacity=".5" d="M16.7 3.3c.2-.5.8-.5 1 0l.5 1.3 1.3.5c.5.2.5.8 0 1l-1.3.5-.5 1.3c-.2.5-.8.5-1 0l-.5-1.3-1.3-.5c-.5-.2-.5-.8 0-1l1.3-.5z"/></svg>',
   yt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8ZM10 15V9l5.2 3z"/></svg>'
 };
 
 /* ---------- theme ---------- */
 const root = document.documentElement;
-const th = store.get('theme', null); if (th) root.dataset.theme = th;
 /* app colour (palettes.css, user 30 Nov). '' = the default look (black with brown), unchanged. */
 /* 16 Dec 2026 (P5, user "publikoje"): 'qielli' = the new blue look like ahmadalsayed.net, now the DEFAULT for everyone.
    The old default "E zezë me kafe" is kept as a choice: it is stored as 'kafe' (no palette rules = the old look). */
 /* P6 (user 22 Dec 2026): 'zeze' = "E zezë tamam": really black, only white letters (p5.css PUREBLACK block), offered at the first start. */
 /* P6b (user 22 Dec 2026, Pinterest gradient cards): every colour except the black = his exact pairs (first, second hex). */
-const PALS = [['qielli', 'Blu e natës', '#061722', '#5D9DC1'], ['zeze', 'E zezë tamam', '#17181a', '#ecebe8'],
-  ['jeshile', 'Jeshile', '#0C5051', '#92FD6F'], ['verdhe', 'E verdhë', '#FFAE00', '#F9E866'], ['mesnate', 'Blu mesnate', '#02060E', '#0356C5'],
-  ['kuqe', 'E kuqe Ferrari', '#500B28', '#E21C34'], ['bordo', 'Bordo', '#47001C', '#971132'], ['kuqezi', 'E kuqe me të zezë', '#000000', '#FF0000'],
-  ['ari', 'Ari', '#57370D', '#FFE998'], ['portok', 'Portokalli', '#FEB42F', '#FFFDCD']];
-function setPal(k) {
-  const pal = k === 'bardhe' || k === '' ? 'kafe' : k;
-  root.dataset.pal = pal;
-  store.set('pal', pal); store.set('palBack', null);
-  root.dataset.theme = k === 'bardhe' ? 'light' : 'dark'; store.set('theme', root.dataset.theme);
+// user 30 Dec 2026: "ngjyrat e aplikacionit të jenë këta": exactly these seven, with his exact gradients (site/p6.css --fr has the same stops)
+const PALS = [['qielli', 'Blu', 'linear-gradient(135deg,#cbe9fd,#6bbafb 22%,#3781fc 44%,#1951fc 62%,#0b2cb1 80%,#03195b)'], ['zeze', 'E zezë', 'linear-gradient(135deg,#2b2c30,#111214 60%)'],
+  ['bardhe', 'E bardhë', 'linear-gradient(135deg,#ffffff,#e9e7e2)'], ['roze', 'Cyber Bloom', 'linear-gradient(135deg,#ff0099,#493240)'], ['mint', 'Mint Eclipse', 'linear-gradient(135deg,#90eac7,#1f4037)'],
+  ['holo', 'Hologram', 'linear-gradient(135deg,#DA9EE2,#B07EF0,#FDFDFD,#F7C3DB,#BC68DB,#EFB5E3,#F7EEFA,#CF76E0)'], ['metal', 'Metallic Red', 'linear-gradient(135deg,#902E31,#E6292C,#EF9092,#E62629,#8C2D30,#E62629)'],
+  ['smerald', 'Smerald', 'linear-gradient(135deg,#0f7a52,#3ddc97 30%,#b8f5d8 48%,#3ddc97 64%,#052a1d)'], ['tyrkez', 'Tyrkez', 'linear-gradient(135deg,#0d7480,#38d6e0 30%,#b9f3f6 48%,#38d6e0 64%,#04272e)'], ['vjollce', 'Vjollcë', 'linear-gradient(135deg,#4c35b5,#a08bff 30%,#ded6ff 48%,#a08bff 64%,#1b1244)'], ['baker', 'Bakër', 'linear-gradient(135deg,#8a4b2a,#e6a679 30%,#fbe0cc 48%,#e6a679 64%,#2c1810)'], ['celik', 'Çelik', 'linear-gradient(135deg,#566578,#b7c5d6 30%,#eef3f8 48%,#b7c5d6 64%,#1c232d)'], ['perendim', 'Perëndim', 'linear-gradient(135deg,#b23a1c,#ff8d5c 30%,#ffd9c7 48%,#ff8d5c 64%,#35120c)']];
+const palPaint = k => { root.dataset.pal = k; root.dataset.theme = k === 'bardhe' ? 'light' : 'dark'; const m = $('meta[name=theme-color]'); if (m) m.content = { zeze: '#111214', bardhe: '#f4f3f0', roze: '#493240', mint: '#0f2321', holo: '#2c1238', metal: '#3a1214', smerald: '#052a1d', tyrkez: '#04272e', vjollce: '#1b1244', baker: '#2c1810', celik: '#1c232d', perendim: '#35120c' }[k] || '#03195b'; };
+function setPal(k, auto) {
+  if (!PALS.some(p => p[0] === k)) k = 'qielli';
+  if (k === 'bardhe' && root.dataset.pal !== 'bardhe') store.set('palBack', root.dataset.pal);
+  palPaint(k); store.set('auto', !!auto); store.set('pal', k); store.set('theme', root.dataset.theme);
 }
-const curPal = () => { const p = root.dataset.pal; return p && p !== 'kafe' ? p : (root.dataset.theme === 'light' ? 'bardhe' : ''); };
-const palHTML = () => `<div class="pals" role="group" aria-label="Ngjyra e aplikacionit">${PALS.map(([k, n, a, b]) =>
-  `<button type="button" class="palsw" data-pal="${k}" aria-pressed="${curPal() === k}" aria-label="${n}" title="${n}" style="background:linear-gradient(135deg,${a} 0 50%,${b} 50% 100%)"></button>`).join('')}</div>
+const curPal = () => root.dataset.pal || 'qielli';
+if (!/[?&]pal=/.test(location.search) && !store.get('auto', false) && store.get('pal', 'qielli') !== curPal()) { const o = store.get('pal', ''); setPal(curPal()); if (curPal() === 'bardhe') store.set('palBack', { zeze: 'zeze', jeshile: 'mint', kuqe: 'metal', bordo: 'metal', kuqezi: 'metal' }[o] || 'qielli'); }
+palPaint(curPal());
+const palHTML = () => `<div class="pals" role="group" aria-label="Ngjyra e aplikacionit">${PALS.map(([k, n, g]) =>
+  `<button type="button" class="palsw" data-pal="${k}" aria-pressed="${curPal() === k}" aria-label="${n}" title="${n}" style="background:${g}"></button>`).join('')}</div>
   <p class="palname">${(PALS.find(p => p[0] === curPal()) || PALS[0])[1]}</p>`;
 document.addEventListener('click', e => {
   const b = e.target.closest('.palsw'); if (!b) return;
@@ -61,13 +63,8 @@ document.addEventListener('click', e => {
   const nm = box.nextElementSibling; if (nm && nm.classList.contains('palname')) nm.textContent = (PALS.find(p => p[0] === b.dataset.pal) || PALS[0])[1];
 });
 window.HX.palHTML = palHTML; window.HX.setPal = setPal; window.HX.curPal = curPal;
-$('#btnTheme').onclick = () => {
-  if (root.dataset.pal === 'zeze') { setPal('qielli'); root.dataset.theme = 'light'; store.set('theme', 'light'); store.set('palBack', 'zeze'); return; }   // the pure black look has no light variant: the moon goes to the light blue look
-  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  // user 22 Dec 2026: black -> moon (light) -> moon again must give the BLACK look back, not the blue one
-  if (!dark && store.get('palBack', null) === 'zeze') return setPal('zeze');
-  root.dataset.theme = dark ? 'light' : 'dark'; store.set('theme', root.dataset.theme);
-};
+// the moon: the colour you use <-> white
+$('#btnTheme').onclick = () => curPal() === 'bardhe' ? setPal(store.get('palBack', null) || 'zeze') : setPal('bardhe');
 
 /* ---------- time of day: the sky follows the hour ---------- */
 const PH = [
@@ -152,6 +149,7 @@ function qcfStart(el) {
   const fallback = async () => {
     if (done) return; done = true; fell = true;
     const keys = verseKeys(el.dataset.qk);
+    if (el.dataset.qo) { el.textContent = el.dataset.qo; el.classList.add('qu'); el.classList.remove('qwait'); return; }
     try { if (keys.length) { el.innerHTML = await qcfUnicode(keys); el.classList.add('qu'); } } catch (e) {}
     el.classList.remove('qwait');
   };
@@ -174,7 +172,13 @@ function qcfGuard(el) {
 let qScan = 0;
 new MutationObserver(() => { if (qScan) return; qScan = requestAnimationFrame(() => { qScan = 0; document.querySelectorAll('.qx:not([data-qg])').forEach(qcfGuard); }); })
   .observe(document.documentElement, { childList: true, subtree: true });
-Object.assign(window.HX, { qcfFace, qcfHTML, qcfUnicode, verseKeys, uthmani, arDigits });
+// user 30 Dec 2026: the ayat inside Dhikri + Lutjet in the Mushaf fonts of his videos (data/dua_ayat.js); hadith duas keep their letters
+function arHTML(ar) {
+  let h = 5381; for (let i = 0; i < ar.length; i++) h = (h * 33 ^ ar.charCodeAt(i)) >>> 0;
+  const seg = window.DA && window.DA[h.toString(36)]; if (!seg) return esc(ar).replace(/\n/g, '<br>');
+  return seg.map(s => typeof s === 'string' ? esc(s) : qcfHTML([s[0]], '').replace('data-qk=""', `data-qo="${esc(s[1])}"`)).join(' ');
+}
+Object.assign(window.HX, { arHTML, qcfFace, qcfHTML, qcfUnicode, verseKeys, uthmani, arDigits });
 
 /* ---------- copy / share ---------- */
 async function copyText(t) {
@@ -279,6 +283,7 @@ const ticon = k => { const [c1, c2] = TCOL[k] || ['#f3872e', '#92490c']; return 
 // the full 1100 px photos made weak phones decode ~130 MB of pictures for the Kreu wall
 const SM = u => String(u).replace(/^img\/(profil|hox)\//, 'img/$1/sm/');
 function heroFilm() {
+  if (document.documentElement.dataset.pal) return;   // 30 Dec: the photo wall is hidden in every colour of the new look -> not built at all
   const names = Object.fromEntries(V.groups.map(g => [g.k, g.n.replace(/^Hoxhë\s+/, '')]));
   // the user's order: these hoxhas in the first view, Erald Krifca at the very back
   // (row 0 shows its frames 1-4 first, row 1 runs backwards and shows its last frame + 0-2, row 2 shows 0-3)
@@ -344,8 +349,8 @@ function home() {
   $('#heroTime').textContent = `${phase.l} · ${DY[now.getDay()]}, ${now.getDate()} ${MO[now.getMonth()]}`;
   const hd = $('#heroDhikr'); hd.querySelector('span').textContent = mode === 'm' ? 'Dhikri i mëngjesit' : 'Dhikri i mbrëmjes';
   hd.querySelector('svg').outerHTML = mode === 'm' ? ICON.sun : ICON.moon;
-  const PRF = window.PROFILES || {}, nHox = new Set(V.groups.map(g => g.k).filter(k => !['quran', 'dua', 'komplet', 'others'].includes(k)).concat(Object.keys(PRF).filter(k => !PRF[k].dij))).size;   // 24 Dec: with all the profiles
-  $('#heroStats').innerHTML = `<span><b>${C.H.length}</b>hadithe</span><span><b id="statDua">${nDua() || '—'}</b>lutje</span><span><b>${V.videos.length}</b>video</span><span><b>${nHox}</b>hoxhallarë</span>`;
+  const PRF = window.PROFILES || {}, nHox = new Set(V.groups.map(g => g.k).filter(k => !['quran', 'dua', 'komplet', 'others', 'fillimi'].includes(k)).concat(Object.keys(PRF).filter(k => !PRF[k].dij))).size;   // 24 Dec: with all the profiles
+  $('#heroStats').innerHTML = `<span><b>${C.H.length}</b>hadithe</span><span><b id="statDua">${nDua() || '—'}</b>lutje</span><span><b>${V.n}</b>video</span><span><b>${nHox}</b>hoxhallarë</span>`;
   const d = dayNo(), hi = d % C.H.length, ai = (d * 7 + 3) % C.A.length, h = C.H[hi], a = C.A[ai];
   // user 12 Dec 2026: Hadithi = poster banner + white paper note, the whole text in ONE size (key words in the app colour), nothing repeated
   $('#tHadith').innerHTML = hkBan('Pejgamberi <span class="saw">ﷺ</span>', 'ka thënë', 'Hadithi', 'Hadithi i ditës') + `<div class="hk-note"><div class="note">
@@ -372,8 +377,8 @@ function hoxList() {
   const imgs = new Set(window.HOXIMG || []);
   // the user's order (1 Dec 2026): these first, then the rest by photo + number of videos
   const FIRST = window.HOXORD, ord = k => { const i = FIRST.indexOf(k); return i < 0 ? 99 : i; };
-  const gs = V.groups.filter(g => (g.pl || (window.PROFILES || {})[g.k]) && !['quran', 'dua', 'komplet', 'others'].includes(g.k)).sort((a, b) => (ord(a.k) - ord(b.k)) || (imgs.has(b.k) - imgs.has(a.k)) || b.c - a.c);
-  const extra = V.groups.filter(g => g.pl && ['quran', 'dua', 'komplet', 'others'].includes(g.k));
+  const gs = V.groups.filter(g => (g.pl || (window.PROFILES || {})[g.k]) && !['quran', 'dua', 'komplet', 'others', 'fillimi'].includes(g.k)).sort((a, b) => (ord(a.k) - ord(b.k)) || (imgs.has(b.k) - imgs.has(a.k)) || b.c - a.c);
+  const extra = V.groups.filter(g => g.pl && ['quran', 'dua', 'komplet', 'others', 'fillimi'].includes(g.k));
   const frame = (g, i) => {
     const PF = (window.PROFILES || {})[g.k] || (window.HOXLOOK || {})[g.k], has = imgs.has(g.k) || !!PF, [h1, h2] = PAL[i % PAL.length], nm = g.n.replace(/^Hoxhë\s+/, '');
     const size = g.c >= 100 ? 'big' : g.c >= 20 ? 'mid' : 'sm';
@@ -391,7 +396,7 @@ function hoxList() {
   return strip(gs.slice(0, half), 0, 'a') + strip(gs.slice(half), half, 'b') +
     `<div class="hox" style="margin-top:18px">` + extra.map(g => `<a class="hx" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"><span class="av">${g.k === 'quran' || g.k === 'komplet' ? 'ق' : g.k === 'dua' ? 'د' : '+'}</span><span><b>${esc(g.n)}</b><small>${g.c ? g.c + ' video ↗' : 'Lista ↗'}</small></span></a>`).join('') + `</div>`;
 }
-const ICON_BED = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>';
+const ICON_BED = '<svg viewBox="0 0 24 24" fill="currentColor"><path opacity=".5" d="M10.8 8h6.4a4 4 0 0 1 4 4v2.2H10.8z"/><circle cx="6.9" cy="10.7" r="2.3"/><path d="M2 6.2a1.1 1.1 0 0 1 2.2 0v7h16.5c.6 0 1.1.5 1.1 1.1V18a1.1 1.1 0 0 1-2.2 0v-1.7H4.2V18A1.1 1.1 0 0 1 2 18z"/></svg>';
 function homeDhikrTile() {
   // user 12 Dec 2026: "Dhikret e ditës" = poster banner + three big cards (morning, evening, before sleep); icon in its own row, never over the name
   const one = m => { const items = dItems(m), st = dState(m), done = items.filter(x => (st[x.id] || 0) >= x.x).length;
@@ -412,10 +417,10 @@ function hkBan(k, em, w, sub, idx) {
   <svg class="sw" viewBox="0 0 300 22" aria-hidden="true"><path d="M6 15 C90 6 200 4 294 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M40 19 C120 13 200 12 270 14" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/></svg></div>
   <div class="s">${esc(sub)}</div></div>`;
 }
-$('#tDhikr').addEventListener('click', e => {
-  const b = e.target.closest('[data-dm]'); if (!b) return;
+document.addEventListener('click', e => {
+  const b = e.target.closest('#tDhikr [data-dm],#heroGo [data-dm]'); if (!b) return;
   dMode = b.dataset.dm; location.hash = '#dhikri';
-  setTimeout(() => { dhikr(); $('#dhGo').click(); }, 350);
+  const go = () => window.HXW ? setTimeout(go, 60) : (dhikr(), $('#dhGo').click()); setTimeout(go, 350);
 });
 function homeCountTile() {
   if (!$('#tCount')) return;   // user 12 Dec: not on Kreu any more (Numëruesi is in the menu)
@@ -481,36 +486,43 @@ const F_ = id => (window.MB_FULL || {})[id];
 window.HX.duaBody = (p, TSf, sqClean) => {
   const F = F_(p.id);
   if (F && F.parts) return (p.sq ? `<p class="sq">${TSf(sqClean(p.sq.split('\n\n')[0]))}</p>` : '') + F.parts.map(s => `<div class="sura-b"><h4 class="sura-h">${esc(s.n)}</h4>
-      <p class="ar" lang="ar" dir="rtl">${esc(s.ar)}</p><p class="tr">${esc(s.tr)}</p><p class="sq">${esc(s.sq)}</p></div>`).join('');
-  return `<p class="ar" lang="ar" dir="rtl">${esc(p.ar)}</p><p class="tr">${esc(p.tr)}</p><p class="sq">${TSf(sqClean(p.sq))}</p>`;
+      <p class="ar" lang="ar" dir="rtl">${window.HX.arHTML(s.ar)}</p><p class="tr">${esc(s.tr)}</p><p class="sq">${esc(s.sq)}</p></div>`).join('');
+  return `<p class="ar" lang="ar" dir="rtl">${window.HX.arHTML(p.ar)}</p><p class="tr">${esc(p.tr)}</p><p class="sq">${TSf(sqClean(p.sq))}</p>`;
 };
 const dClean = s => s.replace(/\s*\((Thuhet katër herë\. )?Kur (të )?ngrysemi, themi:[\s\S]*$/, '');
 // user 2 Dec: Albanian in plain, simple words (data/dhikr_thjeshte.js); the full translation stays one tap away
 function dBody(d) {
   if (d.ref && /^mk/.test(d.id)) { const B = t => TS(t).replace(/\n/g, '<br>');   // Macedonian book: intro, Arabic, transcription, meaning, surahs, note
-    return `${d.pre ? `<p class="dz-note">${B(d.pre)}</p>` : ''}${d.ar ? `<p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p>` : ''}${d.tr ? `<p class="tr">${B(d.tr)}</p>` : ''}${d.sq ? `<p class="sq">${B(d.sq)}</p>` : ''}`
-      + (d.parts || []).map(x => `<div class="sura-b"><h4 class="sura-h">${esc(x.n)}</h4><p class="ar" lang="ar" dir="rtl">${esc(x.ar)}</p><p class="sq">${esc(x.sq)}</p></div>`).join('')
+    return `${d.pre ? `<p class="dz-note">${B(d.pre)}</p>` : ''}${d.ar ? `<p class="ar" lang="ar" dir="rtl">${window.HX.arHTML(d.ar)}</p>` : ''}${d.tr ? `<p class="tr">${B(d.tr)}</p>` : ''}${d.sq ? `<p class="sq">${B(d.sq)}</p>` : ''}`
+      + (d.parts || []).map(x => `<div class="sura-b"><h4 class="sura-h">${esc(x.n)}</h4><p class="ar" lang="ar" dir="rtl">${window.HX.arHTML(x.ar)}</p><p class="sq">${esc(x.sq)}</p></div>`).join('')
       + `${d.note ? `<p class="dz-note">${B(d.note)}</p>` : ''}`; }
-  if (d.ref) return `${d.ar ? `<p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p>` : ''}<p class="tr">${esc(d.tr)}</p>${d.sq ? `<p class="sq">${TS(d.sq)}</p>` : ''}${d.note ? `<p class="dz-note">${TS(d.note)}</p>` : ''}`;
+  if (d.ref) return `${d.ar ? `<p class="ar" lang="ar" dir="rtl">${window.HX.arHTML(d.ar)}</p>` : ''}<p class="tr">${esc(d.tr)}</p>${d.sq ? `<p class="sq">${TS(d.sq)}</p>` : ''}${d.note ? `<p class="dz-note">${TS(d.note)}</p>` : ''}`;
   // user 11 Dec: Ihlas, Felek, Nas (Dhikri, page 2): no explaining text above the surahs ("s'ka nevojë"), only the three surahs
   if (F_(d.id) && F_(d.id).parts) return window.HX.duaBody(Object.assign({}, d, { sq: '' }), TS, x => x);
   const S = (window.DH_SIMPLE || {})[d.id], simple = S && (dMode === 'e' && S.e ? S.e : S.m);
   if (!simple) return window.HX.duaBody(d, TS, dClean);
-  return `<p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p><p class="tr">${esc(d.tr)}</p><p class="sq sq-simple">${TS(simple)}</p>
+  return `<p class="ar" lang="ar" dir="rtl">${window.HX.arHTML(d.ar)}</p><p class="tr">${esc(d.tr)}</p><p class="sq sq-simple">${TS(simple)}</p>
     <details class="sq-full"><summary>Përkthimi i plotë</summary><p class="sq">${TS(dClean(d.sq))}</p></details>`;
 }
+// user 30 Dec 2026: no stones: every topic has its own icon on a shining orb
+const GEM = k => `<i class="gem" aria-hidden="true"><svg><use href="#ti-${k}"/></svg></i>`; window.HX.gem = GEM;
+// the icon of one dhikr follows its words: ayah / surah = Qur'an, protection = shield, forgiveness = heart, sleep = moon, else the raised hands
+const dIcon = d => { const s = ((d.ti || '') + ' ' + (/kuran|кур/i.test(d.src || '') ? 'kuran ' : '') + (d.sq || '')).toLowerCase();
+  return /ajetul|sure[tj]|surja|kuran|сура|курс/.test(s) || (d.parts && d.parts.length) ? 'kurani' : /mbroj|kërkoj mbrojtje|strehoh|заштит|засол/.test(s) ? 'mburoja' : /fal(më|je)|mëshir|прост|милост/.test(s) ? 'zemra'
+    : /gjum|flejm|fle |спие/.test(s) ? 'gjumi' : /salavat|muhamed|мухамед/.test(s) ? 'dhikri' : /zgjuam|mëngjes|осамн|утро/.test(s) && dMode === 'm' ? 'mengjesi' : /mbrëmj|вечер/.test(s) && dMode === 'e' ? 'mbremja' : 'duart'; };
 function dhikr() {
   $('#segM').setAttribute('aria-pressed', dMode === 'm'); $('#segE').setAttribute('aria-pressed', dMode === 'e'); $('#segS').setAttribute('aria-pressed', dMode === 's');
   const W = dMode === 'm' ? 'MËNGJESIT' : dMode === 's' ? 'GJUMIT' : 'MBRËMJES';
   $('#dhTitle').textContent = W; $('#dhEcho').textContent = W; $('#v-dhikri .dw-k').textContent = dMode === 's' ? 'Dhikri para' : 'Dhikri i';
   $('#v-dhikri .dw-s').textContent = dMode === 's' ? 'Mburoja jote çdo natë, me latinisht dhe shqip.' : 'Mburoja jote çdo ditë, me arabisht, latinisht dhe shqip.';
   $('#v-dhikri').classList.toggle('eve', dMode !== 'm');
+  const gp = $('#dhGem'); if (gp) gp.querySelector('use').setAttribute('href', '#ti-' + (dMode === 'm' ? 'mengjesi' : dMode === 's' ? 'gjumi' : 'mbremja')), gp.closest('.dw-paper').className = 'dw-paper gt' + (dMode === 'm' ? 0 : dMode === 's' ? 3 : 1);
   const items = dItems(dMode), st = dState(dMode);
   $('#dl').innerHTML = `<div class="dkp-dots">${items.map((x, k) => `<i data-dj="${k}" class="${(st[x.id] || 0) >= x.x ? 'ok' : ''}"></i>`).join('')}</div>` +
     items.map((_, i) => { const d = dGet(i), n = st[d.id] || 0, left = Math.max(0, d.x - n), done = left === 0;
       // user 2 Dec: plain, light reading page (like his reference app): number, how many times, Latin light, Albanian bold, source small, wide ✓ button
       const named = !!d.ti && !/^Lutja Nr\./.test(d.ti);
-      return `<article class="dk dz${done ? ' done' : ''}" data-i="${i}" id="dk${i}">
+      return `<article class="dk dz gt${i % 6}${done ? ' done' : ''}" data-i="${i}" id="dk${i}">${GEM(dIcon(d))}
       <div class="dz-top"><span class="dz-no">Faqja ${i + 1}</span>${named ? `<span class="dz-name">${esc(d.ti)}</span>` : ''}${d.x > 1 ? `<span class="dz-x dz-xn">${d.x} herë</span>` : ''}</div>
       <div class="dz-body">${dBody(d)}</div>
       ${d.src ? `<p class="src dz-src">${TS(window.HX.vf(d.src))}</p>` : ''}
@@ -613,11 +625,13 @@ $('#tCount') && $('#tCount').addEventListener('click', e => { const b = e.target
 /* ---------- videos ---------- */
 
 const G = Object.fromEntries(V.groups.map(g => [g.k, g]));
-const vIdx = V.videos.map(v => norm(v.t + ' ' + (G[v.g] ? G[v.g].n : '')));
+V.videos = V.videos || [];   // user 30 Dec 2026: ~2000 videos -> the list (data/videos_all.js) comes after the first picture, the search index only when asked
+let vIx = null; const vIdxs = () => vIx && vIx.length === V.videos.length ? vIx : (vIx = V.videos.map(v => norm(v.t + ' ' + (G[v.g] ? G[v.g].n : ''))));
 let vTp = '', vHx = '', vQ = '', vShown = 36;
 const fmt = s => { s = +s || 0; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
 function vFiltered() {
   const nq = norm(vQ.trim()).split(/\s+/).filter(Boolean);
+  const vIdx = nq.length ? vIdxs() : null;
   const l = V.videos.filter((v, i) => (!vTp || v.tp.includes(vTp)) && (!vHx || v.g === vHx) && nq.every(w => vIdx[i].includes(w)));
   // user 5 Dec: with "Të gjithë hoxhallarët" the first videos are the newest one of each hoxha in the order
   // Bekir Halimi, Sadullah, Omer, Zekerija … (HOXORD), then all the others by date as before
@@ -632,10 +646,35 @@ function vFiltered() {
   }
   return l;
 }
+// user 30 Dec 2026 "vendos foto në pamje të bukura me hoxhën … si punë thumbnails": every video has a clean 16:9 picture made here
+// (his clean cut-out, thin lines, short title, 8 colours x 4 designs; without a hoxha = a calm photo of the app). Own designed
+// YouTube pictures (v.y) lie on top, sharp and without black bars. Nothing extra to download, works offline too.
+const VC = [['#0b2cb1', '#050b2e', '#6bbafb'], ['#1f6b57', '#07211b', '#90eac7'], ['#902e31', '#26080a', '#ef9092'], ['#5b2a86', '#190a2b', '#d5a5f0'],
+  ['#0f5e78', '#04202b', '#8fd6ec'], ['#4a4d57', '#131418', '#d9dbe2'], ['#8a4b1d', '#241106', '#f2c39a'], ['#8d1d5a', '#2a0719', '#f59cc9']];
+const VBG = ['hadith/h01', 'hadith/h02', 'hadith/h03', 'hadith/h04', 'hadith/h06', 'hadith/h07', 'hadith/h08', 'hadith/h09', 'hadith/h10', 'hadith/h11', 'hadith/h12', 'hadith/h13', 'dua/brenga', 'dua/haxhi', 'dua/mengjesi', 'dua/namazi', 'dua/natyra', 'dua/udhetimi'];
+const vHash = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return (h ^ (h >>> 13)) >>> 0; };
+const vName = v => v.t || (v.g === 'quran' ? (LANG === 'mk' ? 'Рецитирање од Куранот' : 'Recitim kur’anor') : (LANG === 'mk' ? 'Кратко видео' : 'Video e shkurtër'));
+function vShort(v) {   // the title for the picture: only the thought itself, never cut in the middle of a word
+  let t = vName(v).split(/\s+[|–—]\s+|\s+-\s+(?=Hoxh|Dr|Hfz|Shejh)|\s*Hoxhë\s+(?=\S+\s+\S+$)/)[0].trim() || vName(v);
+  const s = t.match(/^.{12,}?[.!?…]+(?=\s|$)/); if (t.length > 58 && s) t = s[0];
+  if (t === t.toUpperCase() && t.length > 14) t = t.charAt(0) + t.slice(1).toLowerCase();
+  if (t.length > 74) { const w = t.slice(0, 70).replace(/\s+\S*$/, '').replace(/[,;:\s]+$/, ''); t = w + '…'; }
+  return t.replace(/\s*[.]$/, '');
+}
+function vArt(v) {
+  const h = vHash(v.id), c = VC[h % 8], P = v.g === 'arif' ? null : (window.PROFILES || {})[v.g], t = vShort(v), w = t.split(/\s+/).filter(x => !/^[-–—|]$/.test(x));
+  const k = w.length < 3 ? 0 : Math.max(1, Math.round(w.length * .45)), long = Math.max(...w.map(x => x.length));
+  const big = window.devicePixelRatio > 2 && !root.classList.contains('lite') ? 'md' : 'sm', W = P ? 53 : 84;
+  const fs = Math.max(4.6, Math.min(P ? 10 : 11, W / (long * .6), Math.sqrt((P ? 1420 : 1900) / (.6 * t.length)))).toFixed(1);
+  const hd = P && (window.HX.hd ? window.HX.hd(v.g) : P.hd || [50, 22]), L = h >> 5 & 1;
+  return `<span class="vc d${h >> 7 & 3}${P ? (L ? ' lf' : '') + (h >> 11 & 1 ? ' zz' : '') : ' sc'}" style="--a:${c[0]};--b:${c[1]};--c:${c[2]};--fs:${fs}">`
+    + (P ? `<i class="vc-l" style="left:${L ? 27 : 73}%"></i><img loading="lazy" decoding="async" class="vc-h" style="left:${L ? 27 : 73}%;transform:translateX(-${hd[0]}%)" src="${esc(String(P.img).replace(/^img\/profil\//, 'img/profil/' + big + '/'))}" alt="">` : `<img loading="lazy" decoding="async" class="vc-b" src="img/${VBG[(h >>> 9) % VBG.length]}.webp" alt=""><i class="vc-l" style="left:50%"></i>`)
+    + `<i class="vc-s"></i><span class="vc-t"><b>${k ? `<em>${esc(w.slice(0, k).join(' '))}</em> ` : ''}${esc(w.slice(k).join(' '))}</b></span></span>`;
+}
 function videoCard(v) {
   const g = G[v.g];
-  return `<button class="v" data-vid="${v.id}" data-s="${v.s}"><span class="th"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" onerror="this.remove()"><span class="dur">${fmt(v.d)}</span><span class="play"><span>${ICON.play}</span></span></span>
-    <span class="vt">${esc(v.t)}</span><span class="vh">${esc(g ? g.n : '')}</span></button>`;
+  return `<button class="v" data-vid="${v.id}" data-s="${v.s}"><span class="th">${vArt(v)}${v.y ? `<img class="vy" loading="lazy" decoding="async" src="https://i.ytimg.com/vi_webp/${v.id}/sddefault.webp" alt="" onerror="this.remove()">` : ''}${v.d ? `<span class="dur">${fmt(v.d)}</span>` : ''}<span class="play"><span>${ICON.play}</span></span></span>
+    <span class="vt hx-keep">${esc(vName(v))}</span><span class="vh">${esc(g ? g.n : '')}</span></button>`;
 }
 function videos() {
   $('#vtf').innerHTML = `<button class="fchip" data-vtp="" aria-pressed="${!vTp}">Të gjitha temat</button>` + V.topics.filter(t => t.c).map(t => `<button class="fchip" data-vtp="${t.k}" aria-pressed="${vTp === t.k}">${esc(t.n)}<small>${t.c}</small></button>`).join('');
@@ -645,7 +684,7 @@ function videos() {
 function vRender() {
   const list = vFiltered();
   $('#vCount').textContent = `${list.length} video`;
-  $('#vl').innerHTML = list.slice(0, vShown).map(videoCard).join('') || '<p class="empty">Nuk u gjet asnjë video.</p>';
+  $('#vl').innerHTML = list.slice(0, vShown).map(videoCard).join('') || (V.videos.length ? '<p class="empty">Nuk u gjet asnjë video.</p>' : '');
   $('#vMore').hidden = list.length <= vShown;
 }
 // user 5 Dec: a hoxha must never show "0 video" -> picking a hoxha clears the topic; a topic this hoxha has nothing on goes back to all hoxhas
@@ -656,6 +695,7 @@ $('#vq').oninput = e => { vQ = e.target.value; vShown = 36; vRender(); };
 $('#vMore').onclick = () => { vShown += 36; vRender(); };
 function openVideo(id, short, title) {
   const m = $('#modal');
+  if (window.HX.rzPause) window.HX.rzPause();
   m.innerHTML = `<div class="modal-box${short ? ' short' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title || 'Video')}"><div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1" title="${esc(title || 'Video')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
     <div class="mb"><b>${esc(title || '')}</b><a class="btn btn-line" style="color:#eeebe8;border-color:rgba(217,193,170,.2)" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${ICON.yt}Hape në YouTube</a><button class="btn btn-sun" id="mClose">Mbylle</button></div></div>`;
   m.hidden = false; $('#mClose').focus();
@@ -663,7 +703,7 @@ function openVideo(id, short, title) {
 const closeModal = () => { const m = $('#modal'); m.hidden = true; m.innerHTML = ''; };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-vid]'); if (b && !navigator.onLine) { toast('Ligjëratat hapen me internet. Kur\'ani, hadithet dhe dhikri punojnë edhe pa internet.'); return; }
-  if (b) { const v = V.videos.find(x => x.id === b.dataset.vid); openVideo(b.dataset.vid, b.dataset.s === '1', v ? v.t : b.dataset.title); return; }
+  if (b) { const v = V.videos.find(x => x.id === b.dataset.vid); openVideo(b.dataset.vid, b.dataset.s === '1', v ? vName(v) : b.dataset.title); return; }
   if (e.target.id === 'mClose' || e.target.id === 'modal') closeModal();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
@@ -688,6 +728,7 @@ $('#btnSearch').onclick = () => {
     const r = [];
     C.H.forEach((h, i) => hit(plain(h.t) + ' ' + h.src.join(' ')) && r.push(`<a class="sitem" href="#hadithe" data-gs="h"><span class="k">Hadith</span><span>${esc(plain(h.t).slice(0, 150))} <small style="color:var(--muted)">${esc(h.src[0])}</small></span></a>`));
     C.A.forEach((a, i) => hit(plain(a.t) + ' ' + a.s) && r.push(`<a class="sitem" href="#kuran"><span class="k">Ajet</span><span>${esc(plain(a.t).slice(0, 150))} <small style="color:var(--muted)">${esc(a.s)} ${esc(a.v)}</small></span></a>`));
+    const vIdx = vIdxs();
     V.videos.forEach((v, i) => vIdx[i] && w.every(x => vIdx[i].includes(x)) && r.push(`<button class="sitem" data-vid="${v.id}" data-s="${v.s}"><span class="k">Video</span><span>${esc(v.t)}</span></button>`));
     $('#gsr').innerHTML = r.slice(0, 60).join('') || '<p class="empty" style="padding:12px">Asgjë.</p>';
   };
@@ -771,11 +812,11 @@ function hoxCarousel() {
   const el = $('#hoxCar'); if (!el || el.dataset.b) return; el.dataset.b = '1';
   const imgs = new Set(window.HOXIMG || []), P = window.PROFILES || {}, L = window.HOXLOOK || {};
   const FIRST = window.HOXORD, ord = k => { const i = FIRST.indexOf(k); return i < 0 ? 99 : i; };
-  const gs = V.groups.filter(g => (g.pl || P[g.k]) && !['quran', 'dua', 'komplet', 'others'].includes(g.k) && (P[g.k] || L[g.k] || imgs.has(g.k)))
+  const gs = V.groups.filter(g => (g.pl || P[g.k]) && !['quran', 'dua', 'komplet', 'others', 'fillimi'].includes(g.k) && (P[g.k] || L[g.k] || imgs.has(g.k)))
     .sort((a, b) => (ord(a.k) - ord(b.k)) || ((!!P[b.k]) - (!!P[a.k])) || b.c - a.c);
   // user 5 Dec: a hoxha with a profile but no video on our channel (Shefqet Krasniqi) is still in the carousel
   Object.keys(P).filter(k => !gs.some(g => g.k === k)).forEach(k => gs.push({ k, n: (P[k].pre || 'Hoxhë') + ' ' + P[k].name, pl: '', c: 0 }));
-  const extra = V.groups.filter(g => g.pl && ['quran', 'dua', 'komplet', 'others'].includes(g.k));
+  const extra = V.groups.filter(g => g.pl && ['quran', 'dua', 'komplet', 'others', 'fillimi'].includes(g.k));
   // user 24 Dec 2026: ~140 hoxhas -> first only empty cards; the inside is made when a card comes near the middle (light, never blocks)
   const card = (g, i, shell) => {
     const PF = P[g.k] || L[g.k], nm = (P[g.k] && P[g.k].name) || g.n.replace(/^Hoxhë\s+/, ''), tag = (PF && PF.tag) || 'Hoxhë ' + nm, isP = !!P[g.k];
@@ -880,7 +921,7 @@ function toTop() {
 }
 const VIEWS = ['kreu', 'namazi', 'kalendari', 'kibla', 'hadithe', 'kuran', 'mushaf', 'duate', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio', 'hoxha'];
 const built = {};
-let cur = '';
+let cur = '', first = 1;
 function route() {
   let h = location.hash.replace('#', '') || 'kreu', sub = '';
   if (h.startsWith('video-')) { sub = h.slice(6); h = 'video'; }
@@ -893,9 +934,10 @@ function route() {
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + h));
   const navH = h === 'mushaf' ? 'kuran' : h === 'duate' || h === 'numeruesi' ? 'dhikri' : h === 'kibla' || h === 'kalendari' ? 'namazi' : h === 'hoxha' ? 'video' : h;
   $$('.nav a, .tabs a').forEach(a => a.getAttribute('href') === '#' + navH ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (window.HXW && h !== 'kreu') { toTop(); return; }   // the page's own files are still coming (HX.ready opens it)
   if (!built[h]) {
     built[h] = 1;
-    if (h === 'kreu') { home(); requestAnimationFrame(drawSky); }
+    if (h === 'kreu') { home(); if (!document.documentElement.dataset.pal) requestAnimationFrame(drawSky); }
     if (h === 'hadithe') listView({ items: C.H, card: hadithCard, listEl: $('#hl'), filterEl: $('#hf'), searchEl: $('#hq') });
     if (h === 'kuran') { listView({ items: C.A, card: ayahCard, listEl: $('#al'), filterEl: $('#af'), searchEl: $('#aq') });
       const g = k => V.groups.find(x => x.k === k);
@@ -918,8 +960,10 @@ function route() {
   if (h === 'duate' && window.HX.duateOpen) window.HX.duateOpen(sub);
   if (h === 'dhikri' && window.HX.duQuickPaint) window.HX.duQuickPaint();
   if (h === 'kuran') kuResume();
-  toTop();
+  if (first) { first = 0; try { history.scrollRestoration = 'manual'; } catch (e) {} } else toTop();   // opening: already at the top, no extra layout
 }
+window.HX.vReady = () => { vIx = null; if (cur === 'video' && built.video) vRender(); };   // the video list has come
+window.HX.ready = () => { window.HXW = 0; if (cur !== 'kreu') route(); };
 addEventListener('hashchange', route);
 // user 15 Dec 2026: on Kreu, scrolled down, one tap on the logo (or on the tab of the page you are on)
 // goes straight back to the top. The hash does not change then, so the router never ran before.
@@ -932,7 +976,7 @@ document.addEventListener('click', e => {
 });
 // the prayers (data/duas.js) load after this file: put their number on Kreu as soon as every script has run
 document.addEventListener('DOMContentLoaded', () => { const sd = document.getElementById('statDua'); if (sd && window.DUAS) sd.textContent = nDua(); });
-let rz, rzW = innerWidth; addEventListener('resize', () => { if (innerWidth === rzW) return; rzW = innerWidth; clearTimeout(rz); rz = setTimeout(() => cur === 'kreu' && drawSky(), 150); });
+let rz, rzW = innerWidth; addEventListener('resize', () => { if (innerWidth === rzW) return; rzW = innerWidth; clearTimeout(rz); rz = setTimeout(() => cur === 'kreu' && !document.documentElement.dataset.pal && drawSky(), 150); });
 route();
 
 

@@ -6,16 +6,16 @@ const IDX = window.TKI || {};
 const NAMES = [['imsak', 'Imsaku'], ['sabah', 'Sabahu'], ['lindja', 'Lindja e diellit'], ['dreka', 'Dreka'], ['ikindia', 'Ikindia'], ['akshami', 'Akshami'], ['jacia', 'Jacia']];
 const PRAY = ['sabah', 'dreka', 'ikindia', 'akshami', 'jacia'];
 const IC = {
-  // own icons (29 Nov): night with stars, dawn glow, sunrise, noon sun, stick + long shadow (Asr), sunset, dome under stars
-  imsak: '<path d="M15.5 15.8A6.5 6.5 0 0 1 9.2 6.5a6.5 6.5 0 1 0 6.3 9.3Z"/><path d="M17 4.5l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="currentColor"/><circle cx="20" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="14" cy="3.2" r=".7" fill="currentColor" stroke="none"/>',
-  sabah: '<path d="M2.5 17.5h19"/><path d="M7.5 17.5a4.5 4.5 0 0 1 9 0" stroke-dasharray="1.6 2.2"/><path d="M5 21h14" opacity=".6"/><circle cx="6" cy="6" r=".9" fill="currentColor" stroke="none"/><circle cx="18" cy="5" r=".9" fill="currentColor" stroke="none"/>',
-  lindja: '<path d="M5 16a7 7 0 0 1 14 0"/><path d="M3 19h18M7 21.5h10M12 4v2M4.9 8.9l1.4 1.4M19.1 8.9l-1.4 1.4"/>',
-  dreka: '<circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  ikindia: '<circle cx="5.5" cy="6" r="2.6" fill="currentColor" stroke="none"/><path d="M2.5 20h19"/><path d="M9 20V10.5"/><path d="M9 20l11-2.2" stroke-width="3.2" opacity=".45"/>',
-  akshami: '<path d="M5 16a7 7 0 0 1 14 0"/><path d="M3 19h18M7 21.5h10"/><path d="M12 3.5v5m0 0-2-2m2 2 2-2"/>',
-  jacia: '<path d="M4 20.5h16"/><path d="M6.5 20.5v-4.5a5.5 5.5 0 0 1 11 0v4.5"/><path d="M12 10.5V8.5"/><circle cx="12" cy="7.6" r=".9" fill="currentColor" stroke="none"/><path d="M5 4.5l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z" fill="currentColor"/><circle cx="19" cy="4" r=".8" fill="currentColor" stroke="none"/><circle cx="16" cy="2.6" r=".6" fill="currentColor" stroke="none"/>',
+  // 30 Dec 2026 (user: "më modern, më të bukur"): two-tone solid icons, one family with the bottom bar
+  imsak: '<path d="M9.4 2.9c.6-.2 1.1.4.9 1a6.3 6.3 0 0 0 7.7 7.9c.7-.2 1.2.4 1 1A7.7 7.7 0 1 1 9.4 2.9z"/><rect opacity=".45" x="2.5" y="19.5" width="19" height="2.2" rx="1.1"/><circle opacity=".6" cx="17.3" cy="5" r="1.5"/>',
+  sabah: '<path d="M8.6 16a3.4 3.4 0 0 1 6.8 0z"/><path opacity=".5" fill-rule="evenodd" d="M4 16a8 8 0 0 1 16 0h-2.2a5.8 5.8 0 0 0-11.6 0z"/><rect x="2.5" y="17.5" width="19" height="2.3" rx="1.15"/><circle opacity=".6" cx="5" cy="5.5" r="1.2"/><circle opacity=".6" cx="19" cy="4.5" r="1.2"/>',
+  lindja: '<path d="M5.6 15.3a6.4 6.4 0 0 1 12.8 0z"/><rect opacity=".5" x="2.5" y="17.3" width="19" height="2.3" rx="1.150"/><g opacity=".6"><rect x="11" y="2.8" width="2" height="3.8" rx="1"/><rect x="11" y="2.8" width="2" height="3.8" rx="1" transform="rotate(-52 12 15.3)"/><rect x="11" y="2.8" width="2" height="3.8" rx="1" transform="rotate(52 12 15.3)"/></g>',
+  dreka: '<circle cx="12" cy="12" r="5.2"/><g opacity=".5">' + [0, 45, 90, 135, 180, 225, 270, 315].map(r => `<rect x="10.9" y="1.5" width="2.2" height="3.7" rx="1.1" transform="rotate(${r} 12 12)"/>`).join('') + '</g>',
+  ikindia: '<circle cx="12" cy="9.3" r="4.6"/><g opacity=".5"><rect x="2.8" y="8.2" width="3.2" height="2.2" rx="1.1"/><rect x="18" y="8.2" width="3.2" height="2.2" rx="1.1"/><rect x="10.9" y=".6" width="2.2" height="2.9" rx="1.1"/></g><rect x="2.5" y="16.3" width="19" height="2.3" rx="1.15"/><rect opacity=".5" x="10" y="20.2" width="11.5" height="2.2" rx="1.1"/>',
+  akshami: '<path d="M5 14.2a7 7 0 0 1 14 0z"/><rect x="2.5" y="15.8" width="19" height="2.2" rx="1.1"/><rect opacity=".5" x="5.5" y="19.3" width="13" height="2.2" rx="1.1"/>',
+  jacia: '<path d="M10 3.7c.6-.2 1.1.4.9 1a7.2 7.2 0 0 0 8.8 9c.7-.2 1.2.4 1 1A8.9 8.9 0 1 1 10 3.7z"/><g opacity=".55"><path d="M16.7 3.3c.2-.5.8-.5 1 0l.5 1.3 1.3.5c.5.2.5.8 0 1l-1.3.5-.5 1.3c-.2.5-.8.5-1 0l-.5-1.3-1.3-.5c-.5-.2-.5-.8 0-1l1.3-.5z"/><circle cx="20.3" cy="10.3" r="1.1"/></g>',
 };
-const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const icon = k => `<svg viewBox="0 0 24 24" fill="currentColor">${IC[k]}</svg>`;
 const MO = ['Janar', 'Shkurt', 'Mars', 'Prill', 'Maj', 'Qershor', 'Korrik', 'Gusht', 'Shtator', 'Tetor', 'Nëntor', 'Dhjetor'];
 const DY = ['E diel', 'E hënë', 'E martë', 'E mërkurë', 'E enjte', 'E premte', 'E shtunë'];
 const loaded = {};
@@ -225,7 +225,7 @@ async function scheduleNotifs() {
           sub: mk ? `Акшам влегува во ${t[p]}` : `Akshami hyn në ${t[p]}` });
       }
       if (at.getTime() > now + 30000) items.push({ at: Math.floor(at.getTime() / 1000), title,
-        body: `${mk ? 'Езанот повикува' : 'Ezani po thërret'} · ${place}`, kicker, big: name, sub: `${t[p]} · ${place}`, icon: p, ez: 1 });
+        body: `${mk ? 'Езанот повикува' : 'Ezani po thërret'} · ${place}`, kicker, big: name, sub: `${t[p]} · ${place}`, icon: p, ez: st.snd === 'tel' ? 0 : 1 });
     }
   }
   if (!items.length) return;   // times not readable now (e.g. no internet, city not saved): keep the alarms already set
@@ -237,6 +237,25 @@ const NX = [['dhikr', 'Dhikri i mëngjesit dhe i mbrëmjes', 'Pas Sabahut dhe 30
   ['sal', 'Salavat natën e xhuma', 'Të enjten, 20 minuta pas Akshamit'],
   ['kehf', 'Sureja El-Kehf ditën e xhuma', 'Të premten në ora 09:00']];
 window.HX.NX = NX;
+/* user 30 Dec 2026 (picture 7): glowing switches with an icon. Three for the prayers: notifications on/off, the ezan, the phone's own sound.
+   Ezan and phone sound exclude each other; both off = a silent notification. Used here and in Cilësimet. */
+function ntfSw(place) {
+  const s = ntf(), mk = window.HX.lang === 'mk', ez = s.on && s.vib && s.snd !== 'tel', tel = s.on && s.vib && s.snd === 'tel';
+  const row = (k, ic, b, sm, on, off) => `<label class="ntfrow gl ic-${ic}${off ? ' dis' : ''}"><span><b class="hx-keep">${b}</b><small class="hx-keep">${sm}</small></span><input type="checkbox" role="switch" data-nsw="${k}" ${on ? 'checked' : ''}><i></i></label>`;
+  return row('on', 'bell', mk ? 'Известувања за намаз' : 'Njoftimet e namazit', place || (mk ? 'Кога влегува времето' : 'Kur hyn koha'), s.on)
+    + row('ez', 'ez', mk ? 'Езанот' : 'Ezani', mk ? (ez ? 'Вклучен' : 'Исклучен') : (ez ? 'Ndezur' : 'Fikur'), ez, !s.on)
+    + row('tel', 'tel', mk ? 'Звукот на телефонот' : 'Zëri i telefonit', mk ? (tel ? 'Вклучен' : 'Исклучен') : (tel ? 'Ndezur' : 'Fikur'), tel, !s.on);
+}
+window.HX.ntfSw = ntfSw;
+document.addEventListener('change', e => {
+  const c = e.target.closest && e.target.closest('[data-nsw]'); if (!c) return;
+  const s = ntf(), k = c.dataset.nsw, on = c.checked, mk = window.HX.lang === 'mk';
+  if (k === 'on') s.on = on; else { if (on) { s.on = true; s.vib = true; s.snd = k; } else s.vib = false; }
+  store.set('ntf', s); scheduleNotifs(); if (built) ntfUI();
+  document.querySelectorAll('.nswbox').forEach(b => { b.innerHTML = ntfSw(); });
+  window.HX.toast(k === 'on' ? (on ? (mk ? 'Известувањата се вклучени' : 'Njoftimet u ndezën') : (mk ? 'Известувањата се исклучени' : 'Njoftimet u fikën'))
+    : !on ? (mk ? 'Известувањата се без звук' : 'Njoftimet vijnë pa zë') : k === 'ez' ? (mk ? 'Се повикува езанот' : 'Thirret ezani') : (mk ? 'Со звукот на твојот телефон' : 'Me zërin e telefonit tënd'));
+});
 function ntfUI() {
   const box = document.getElementById('tkNtf'); if (!box) return;
   if (!window.HX_APP) {
@@ -252,25 +271,36 @@ function ntfUI() {
   // Android: something stops the notifications (not allowed, battery saving, alarms) -> one clear button
   const miss = S && window.HX_ANDROID ? [!S.n && 'njoftimet nuk janë lejuar', !S.b && 'kursimi i baterisë mund t’i ndalë', !S.e && 'mund të vonohen disa minuta'].filter(Boolean) : [];
   if (!S && window.HX_ANDROID && !ntfUI.q) { ntfUI.q = 1; try { window.webkit.messageHandlers.hx.postMessage({ t: 'ntfState' }); } catch (e) {} }
-  box.innerHTML = (st.on && miss.length ? `<div class="ntfwarn"><b>Njoftimet: ${esc(miss.join(' · '))}</b><button class="btn btn-sun" id="ntfFix">Rregulloji njoftimet</button><small>Shtyp «Lejo» në çdo pyetje që del.</small></div>` : '') + `<label class="ntfrow"><span><b>Më njofto kur hyn koha e namazit</b><small>${esc(IDX[city || defaultCity()].n)} · Sabahu, Dreka, Ikindia, Akshami, Jacia</small></span><input type="checkbox" id="ntfOn" ${st.on ? 'checked' : ''}><i></i></label>
-    <div class="seg ntfseg" ${st.on ? '' : 'hidden'}><button data-vib="0" aria-pressed="${!st.vib}">Pa zë, pa vibrim</button><button data-vib="1" aria-pressed="${st.vib}">Me ezan dhe vibrim</button></div>
-    <p class="tknote ntfez" ${st.on && st.vib ? '' : 'hidden'}>Kur hyn koha e namazit thirret ezani. Për ta ndalur: «Ndal ezanin» te njoftimi.</p>
-    <div class="ezprev"><button class="btn btn-sun ezTryBtn" id="ezTry" type="button">${ezOn() ? '⏹ Ndal ezanin' : '▶ Dëgjo ezanin'}</button></div>
+  const cityN = esc(IDX[city || defaultCity()].n);
+  box.innerHTML = (st.on && miss.length ? `<div class="ntfwarn"><b>Njoftimet: ${esc(miss.join(' · '))}</b><button class="btn btn-sun" id="ntfFix">Rregulloji njoftimet</button><small>Shtyp «Lejo» në çdo pyetje që del.</small></div>` : '') + ntfSw(cityN)
+    + `<div class="ezprev"><button class="btn btn-sun ezTryBtn" id="ezTry" type="button">${ezOn() ? '⏹ Ndal ezanin' : '▶ Dëgjo ezanin'}</button></div>
     <div class="ntfmore" ${st.on ? '' : 'hidden'}>${NX.map(([k, b, sm]) => `<label class="ntfrow ntfsm"><span><b>${b}</b><small>${sm}</small></span><input type="checkbox" data-nx="${k}" ${st[k] !== false ? 'checked' : ''}><i></i></label>`).join('')}</div>`;
-  if (window.HX_WPIN) { const w = document.createElement('div'); w.className = 'wpin'; const M = window.HX.lang === 'mk';
-    w.innerHTML = `<b>${M ? 'Времето на намазот на екранот' : 'Koha e namazit në ekranin e telefonit'}</b><small>${M ? 'Гледаш колку остана до следниот намаз без да ја отвориш апликацијата.' : 'Shikon sa ka mbetur deri në namazin tjetër, pa e hapur aplikacionin.'}</small><button class="btn btn-sun" type="button">${M ? 'Стави на екран' : 'Vendose në ekran'}</button>`;
-    w.querySelector('button').onclick = () => window.HX.widgetPin(); box.appendChild(w); }
   box.querySelectorAll('[data-nx]').forEach(c => c.onchange = () => { const s2 = ntf(); s2[c.dataset.nx] = c.checked; store.set('ntf', s2); scheduleNotifs(); });
-  box.querySelector('#ezTry').onclick = window.HX.ezToggle;
   const fx = box.querySelector('#ntfFix'); if (fx) fx.onclick = () => { try { window.webkit.messageHandlers.hx.postMessage({ t: 'ntfFix' }); } catch (e) {} };
-  box.querySelector('#ntfOn').onchange = e => { const s2 = ntf(); s2.on = e.target.checked; store.set('ntf', s2); ntfUI(); scheduleNotifs(); window.HX.toast(s2.on ? 'Njoftimet u ndezën' : 'Njoftimet u fikën'); };
-  box.querySelectorAll('[data-vib]').forEach(b => b.onclick = () => { const s2 = ntf(); s2.vib = b.dataset.vib === '1'; store.set('ntf', s2); ntfUI(); scheduleNotifs(); });
 }
 window.HX.scheduleNotifs = scheduleNotifs;
 /* user 23 Dec 2026: home-screen widget "sa ka deri në Ikindi / Jaci" (Android now, iPhone app ready). The page gives the phone
    the whole table of the chosen city (as "HH:MM" per day), so the widget counts by itself for months, without internet.
    Old apps ignore the message. Sent once after opening and again when city, language or colour changed. */
 const wPost = m => { try { window.webkit.messageHandlers.hx.postMessage(m); return true; } catch (e) { return false; } };
+// the letters of the widgets are always white: the black and the white look get a soft dark ground
+const wCol = () => { const R = document.documentElement, pal = R.dataset.pal || 'qielli', cs = getComputedStyle(R), v = (n, f) => cs.getPropertyValue(n).trim() || f;
+  return pal === 'zeze' ? ['#141518', '#FFFFFF'] : pal === 'bardhe' ? ['#34363B', '#FFFFFF'] : [v('--p5-0E3A5A', '#0E3A5A'), v('--p5-86BFDF', '#86BFDF')]; };
+/* user 30 Dec 2026: "ta vendosësh në ekran aplikacionin edhe të bën kujtesë me hadithe, ajete … pa ikonë like, koment; praktik, modern".
+   The phone gets the short ayat / hadith (data/ekran.js) and shows them itself: widget + quiet reminder on the lock screen, without internet. */
+const ekSet = () => Object.assign({ on: false, k: 'b', e: 3 }, store.get('ekr', {}));
+function ekList() {
+  const E = window.EKR, mk = window.HX.lang === 'mk'; if (!E) return [];
+  const o = ekSet(), A = E.a.filter(x => !mk || x[4]).map(x => [`${mk ? x[2] : x[1]} ${x[0]}`, mk ? x[4] : x[3]]), H = E.h.map(x => [x[0], x[1]]);
+  if (o.k === 'a') return A; if (o.k === 'h') return H;
+  const L = []; for (let i = 0; i < Math.max(A.length, H.length); i++) { L.push(A[i % A.length]); if (H[i]) L.push(H[i]); } return L;
+}
+function ekSend(force) {
+  if (!window.HX_APP || !window.EKR) return; const o = ekSet(), [bg, ac] = wCol(), sig = JSON.stringify([o, bg, window.HX.lang]); if (!force && ekSend.sig === sig) return; ekSend.sig = sig;
+  wPost({ t: 'ekran', on: !!o.on, e: o.e, bg, ac, i: ekList() });
+}
+window.HX.ek = { get: ekSet, set: (k, v) => { const o = ekSet(); o[k] = v; store.set('ekr', o); ekSend(); }, now: () => { const L = ekList(); return L.length ? L[Math.floor((Date.now() / 36e5 - new Date().getTimezoneOffset() / 60) / ekSet().e) % L.length] : null; }, pin: () => { ekSend(true); wPost({ t: 'ekranPin' }); } };
+setTimeout(ekSend, 5000); document.addEventListener('visibilitychange', () => ekSend());
 async function widgetSend() {
   if (!window.HX_APP) return;
   const k = city || defaultCity(), mk = window.HX.lang === 'mk', R = document.documentElement, pal = R.dataset.pal || 'qielli';
@@ -283,8 +313,8 @@ async function widgetSend() {
     d.push([`${ym(x)}-${pad(x.getDate())}`, t.sabah, t.lindja, t.dreka, t.ikindia, t.akshami, t.jacia].join(' '));
   }
   if (d.length < 2) { widgetSend.sig = ''; return; }          // times not readable now: the widget keeps what it has
-  const cs = getComputedStyle(R), v = (n, f) => pal === 'zeze' ? f[1] : (cs.getPropertyValue(n).trim() || f[0]);
-  wPost({ t: 'widget', city: (window.HX.t || (x => x))(IDX[k].n), bg: v('--p5-0E3A5A', ['#0E3A5A', '#000000']), ac: v('--p5-86BFDF', ['#86BFDF', '#FFFFFF']), d,
+  const [bg, ac] = wCol();
+  wPost({ t: 'widget', city: (window.HX.t || (x => x))(IDX[k].n), bg, ac, d,
     n: mk ? ['Сабах', 'Изгрејсонце', 'Пладне', 'Икиндија', 'Акшам', 'Јација', 'Џума'] : ['Sabahu', 'Lindja', 'Dreka', 'Ikindia', 'Akshami', 'Jacia', 'Xhumaja'],
     to: mk ? ['до Сабах', '', 'до Пладне', 'до Икиндија', 'до Акшам', 'до Јација', 'до Џума'] : [deriNe.sabah, '', deriNe.dreka, deriNe.ikindia, deriNe.akshami, deriNe.jacia, 'deri në Xhuma'] });
 }
@@ -326,6 +356,7 @@ function ezPlay(name, time) {
   ezMake(); ezWant = true;
   try { ezA.currentTime = 0; } catch (e) {}
   ezA.muted = false;
+  if (window.HX.rzPause) window.HX.rzPause();   // the recitation stops for the ezan
   const pr = ezA.play(); if (pr && pr.catch) pr.catch(() => {});
   ezBar(name ? `${name} ${time}` : 'Ezani');
 }
@@ -388,8 +419,17 @@ async function homeTimes() {
   const nm = n ? (mk ? { sabah: 'Сабах', dreka: fri ? 'Џума' : 'Пладне', ikindia: 'Икиндија', akshami: 'Акшам', jacia: 'Јација' }
     : { sabah: 'Sabah', dreka: fri ? 'Xhuma' : 'Drekë', ikindia: 'Ikindi', akshami: 'Aksham', jacia: 'Jaci' })[n.key] : '';
   if (n) { const d0 = cityNow(k); d0.setHours(0, 0, 0, 0); window.HX.npSet && window.HX.npSet(d0.getTime() + n.at * 60000 - zShift(k)); }
-  el.innerHTML = (n ? `<a class="hnext hx-keep" href="#namazi"><span class="hn-l"><small>${mk ? 'До' : 'Deri në'}</small><b>${esc(nm)}</b></span><em class="hn-c" id="npC"></em><span class="hn-r"><small>${esc(T(IDX[k].n))}</small><span>${mk ? 'Сите →' : 'Të gjitha →'}</span></span></a>` : '') + `<div class="hgrid">` +
-    NAMES.map(([key]) => `<a href="#namazi" class="hcard s-${key}${key === nk ? ' next' : ''}"><span class="hc-i">${icon(key)}</span><span class="hc-n">${esc(key === "lindja" ? "Lindja" : label(key, now))}</span><b class="hc-t">${t[key] || '—'}</b></a>`).join('') + '</div>';
+  // user 30 Dec 2026: small and clear: one light bar with the time left, below it always Sabahu, Lindja, Dreka, Ikindia, Akshami, Jacia big; then Dhikri i mëngjesit / Dhikri i mbrëmjes / Lutjet on the same screen.
+  const M = s => { const m = /^(\d+):(\d+)/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : -1; }, nowM = now.getHours() * 60 + now.getMinutes();
+  const F = NAMES.map(([key]) => M(t[key])).filter(v => v >= 0), at = n ? M(t[n.key]) : -1, before = F.filter(v => v <= nowM);
+  const a = before.length ? Math.max(...before) : Math.max(...F) - 1440, b = nk ? at : at + 1440, pc = n ? Math.max(2, Math.min(100, (nowM - a) / Math.max(1, b - a) * 100)) : 0;
+  el.innerHTML = `<a class="nt-bar hx-keep" href="#namazi"><span><span class="nt-n"><i>${n ? (mk ? 'До' : 'Deri në') : ''}</i> <b>${esc(nm)}</b></span><em id="npC"></em></span><span class="nt-at"><i>${esc(T(IDX[k].n))}</i><b>${n ? t[n.key] || '' : ''}</b></span><u><s style="width:${pc.toFixed(0)}%"></s></u></a><div class="nt-g">`
+    + NAMES.filter(([key]) => key !== 'imsak').map(([key]) => `<a href="#namazi" class="nt-r"><span>${esc(key === 'lindja' ? 'Lindja' : label(key, now))}</span><b>${t[key] || '—'}</b></a>`).join('') + '</div>';
+  let q = document.getElementById('heroGo');
+  if (!q) { q = document.createElement('div'); q.id = 'heroGo'; q.className = 'hgo hx-keep'; el.after(q);
+    const g = (k2, a1, a2, at2) => `<${at2 ? 'button type="button" data-dm="' + at2 + '"' : 'a href="#duate"'}><i><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ti-${k2}"/></svg></i><span>${a1}<b>${a2}</b></span></${at2 ? 'button' : 'a'}>`;
+    q.innerHTML = g('mengjesi', mk ? 'Утрински' : 'Dhikri i', mk ? 'зикр' : 'mëngjesit', 'm') + g('mbremja', mk ? 'Вечерен' : 'Dhikri i', mk ? 'зикр' : 'mbrëmjes', 'e') + g('duart', mk ? 'Сите' : 'Të gjitha', mk ? 'дови' : 'lutjet', ''); }
+  clearTimeout(homeTimes.t); homeTimes.t = setTimeout(() => { if (document.visibilityState === 'visible' && document.querySelector('#v-kreu.on')) homeTimes(); else homeTimes.t = 0; }, 60000);
   el.hidden = false;
   try { performance.mark('hx-times'); } catch (e) {}
 }
