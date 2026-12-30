@@ -115,7 +115,7 @@ async function makeBlock(p) {
 }
 /* text size (user 15 Dec 2026): one "+ −" button on the bar opens − / + for the Arabic and − / + for the Albanian, each on its own
    (and, in Përkthim, the Arabic on/off). Saved as mZoomAr / mZoomSq. */
-const OW = +(/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 999])[1] < 100;
+const OW = false;   // word boxes for old engines: OFF 30 Dec, on Android 11 the first word of the page vanished
 const ZS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const zIdx = v => { const i = ZS.indexOf(v); return i < 0 ? 2 : i; };
 // user 30 Dec 2026 (his picture, El-Fatir): from the first opening Arabic 80 % and translation 90 %; the printed Mushaf page stays full (100 %) until he changes it himself
