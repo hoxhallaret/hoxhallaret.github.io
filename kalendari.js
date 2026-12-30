@@ -98,13 +98,16 @@ async function open() {
   // 12 months
   $('#klMonths').innerHTML = ms.map(x => {
     const ns = NOTES.filter(n => n[0] === x.m);
-    return `<article class="kl-m${x.m === h.m ? ' now' : ''}${[1, 7, 11, 12].includes(x.m) ? ' haram' : ''}" data-m="${x.m}">
+    return `<article class="kl-m${ns.length > 2 ? ' wide' : ''}${x.m === h.m ? ' now' : ''}${[1, 7, 11, 12].includes(x.m) ? ' haram' : ''}" data-m="${x.m}">
       <span class="kl-mn">${x.m}</span><span class="kl-ma" lang="ar">${MON[x.m - 1][1]}</span>
       <b class="kl-mt">${esc(MON[x.m - 1][0])}</b>
       <span class="kl-md">${gs(x.s)} – ${gs(x.e, 1)} · ${x.len} ditë</span>
       ${ns.length ? `<ul>${ns.map(n => `<li><b>${n[1] ? n[1] + ' ' + MON[x.m - 1][0] + ': ' : ''}${esc(n[2])}</b><small>${esc(n[3])}</small></li>`).join('')}</ul>` : '<p class="kl-mx">Pa ditë të veçanta në Sunet.</p>'}
     </article>`;
   }).join('');
+  // the row is only as high as the months that are seen now (no big empty place under the short ones)
+  const mb = $('#klMonths'), see = new Map(); if (window.klIO) window.klIO.disconnect();
+  if (window.IntersectionObserver) { const io = window.klIO = new IntersectionObserver(L => { L.forEach(x => x.isIntersecting ? see.set(x.target, x.boundingClientRect.height) : see.delete(x.target)); if (see.size) mb.style.height = Math.ceil(Math.max(...see.values()) + 18) + 'px'; }, { root: mb, rootMargin: '900px 0px', threshold: .15 }); mb.querySelectorAll('.kl-m').forEach(x => io.observe(x)); }
   const cur = $('#klMonths .now'); if (cur) $('#klMonths').scrollLeft = cur.offsetLeft - 16;
   // important days that still come (this year and the next)
   const ev = [];
@@ -112,7 +115,7 @@ async function open() {
     NOTES.filter(n => n[1]).forEach(n => { const mo = M.find(x => x.m === n[0]); if (!mo) return; const d = add(mo.s, n[1] - 1), l = dd(now, d);
       if (l >= 0) ev.push({ d, l, t: n[2], r: n[3], h: `${n[1]} ${MON[n[0] - 1][0]} ${y}` }); }); });
   ev.sort((a, b) => a.d - b.d);
-  $('#klDays').innerHTML = ev.slice(0, 10).map(e => `<li><span class="kl-dd"><b>${e.d.getDate()}</b>${GM[e.d.getMonth()].slice(0, 3)}</span>
+  $('#klDays').innerHTML = ev.slice(0, 10).map(e => `<li><span class="kl-dd"><b>${e.d.getDate()}</b>${(window.HX.t || (x => x))(GM[e.d.getMonth()]).slice(0, 3)}</span>
     <span class="kl-dt"><b>${esc(e.t)}</b><small>${esc(e.h)} · ${esc(e.r)}</small></span><span class="kl-dl">${e.l === 0 ? 'sot' : e.l === 1 ? 'nesër' : 'pas ' + e.l + ' ditësh'}</span></li>`).join('');
   $('#klSrc').textContent = H.SRC && H.SRC[0] !== '_' ? H.SRC : '';
   built = true;
@@ -162,4 +165,6 @@ function rcPaint() {
 rcTarget().then(t => { rT = t; rcPaint(); });
 setInterval(() => { if (!document.hidden) rcPaint(); }, 1000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') kreuCard(); });
+// the page opened directly on the calendar: app.js routed before this file came (30 Dec 2026: the page stayed empty)
+if (location.hash === '#kalendari') open();
 })();

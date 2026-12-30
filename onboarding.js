@@ -9,7 +9,8 @@ if (store.get('onb', false) || (!test && !standalone) || location.search.include
 const P = window.HX.prayer; if (!P) return;
 // choices are kept at every step: after leaving (or the language reload) it continues where the user was, not from the start
 const S = store.get('onbS', null) || {};
-let step = S.step || 1, country = S.country || null, chosen = S.chosen || null, notif = S.notif || 'silent';   // default: silent notification
+let step = S.step || 1, country = S.country || null, chosen = S.chosen || null, notif = S.notif === 'vib' ? 'ez' : S.notif || 'silent';   // default: silent notification; tel = the phone's own sound, ez = ezan (user 30 Dec 2026)
+const NI = { tel: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/>', ez: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>', silent: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>', off: '<circle cx="12" cy="12" r="8.500"/><path d="M6 6l12 12"/>' };
 const keep = () => store.set('onbS', { step, country, chosen, notif });
 const FLAG = { northmacedonia: 'MK', albania: 'AL', kosovo: 'KS', germany: 'DE', switzerland: 'CH', austria: 'AT', italy: 'IT', greece: 'GR', uk: 'GB', sweden: 'SE',
   belgium: 'BE', france: 'FR', netherlands: 'NL', croatia: 'HR', slovenia: 'SI', montenegro: 'ME', denmark: 'DK', turkey: 'TR', saudi: 'SA', usa: 'US' };
@@ -35,11 +36,11 @@ function view() {
     <div class="onb-grid">${citiesOf(country).map(([k, c]) => `<button class="onb-city${chosen === k ? ' on' : ''}" data-city="${k}">${esc(c.n)}</button>`).join('')}</div>
     <button class="btn btn-sun onb-next" data-go="4" ${chosen ? '' : 'disabled'}>Vazhdo</button><button class="onb-back" data-go="2">‹ Kthehu</button>`;
   if (step === 4) h = `<span class="onb-step">Hapi 3 nga 4</span><h2>Njoftimet e namazit</h2><p>T’ju njoftojmë kur hyn koha e çdo namazi?</p>
-    <div class="onb-list">${[['silent', 'Po, pa zë dhe pa vibrim'], ['vib', 'Po, me ezan dhe vibrim'], ['off', 'Jo, pa njoftime']].map(([k, n]) => `<button class="onb-opt${notif === k ? ' on' : ''}" data-notif="${k}">${n}</button>`).join('')}</div>
-    ${window.HX_APP ? '' : '<p class="onb-small">Njoftimet punojnë në aplikacion (iPhone dhe Android).</p>'}
+    <div class="onb-list">${[['tel', 'Me zërin e telefonit'], ['ez', 'Me ezan'], ['silent', 'Pa zë'], ['off', 'Pa njoftime']].map(([k, n]) => `<button class="onb-opt onb-nt${notif === k ? ' on' : ''}" data-notif="${k}" aria-pressed="${notif === k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NI[k]}</svg><span>${n}</span></button>`).join('')}</div>
+    <p class="onb-small">Mund ta ndryshoni kurdo te Cilësimet.</p>${window.HX_APP ? '' : '<p class="onb-small">Njoftimet punojnë në aplikacion (iPhone dhe Android).</p>'}
     <button class="btn btn-sun onb-next" data-go="5">Vazhdo</button><button class="onb-back" data-go="3">‹ Kthehu</button>`;
   if (step === 5) h = `<span class="onb-step">Hapi 4 nga 4</span><h2>Gati!</h2>
-    <p>Kohët e namazit për <b>${esc((P.cities()[chosen] || {}).n || '')}</b>${notif === 'off' ? '.' : ', me njoftim ' + (notif === 'vib' ? 'me ezan dhe vibrim.' : 'pa zë dhe pa vibrim.')}</p>
+    <p>Kohët e namazit për <b>${esc((P.cities()[chosen] || {}).n || '')}</b>${notif === 'off' ? '.' : ', me njoftim ' + ({ tel: 'me zërin e telefonit.', ez: 'me ezan.' }[notif] || 'pa zë.')}</p>
     <p class="onb-small">Qytetin dhe njoftimet mund t’i ndryshoni kurdo te faqja Namazi.</p><button class="btn btn-sun onb-next" id="onbDone">Fillo</button>`;
   keep();
   ov.innerHTML = `<div class="onb-card">${step > 1 ? dots() : ''}${h}</div>`;
@@ -59,7 +60,7 @@ ov.addEventListener('click', e => {
       () => { b.textContent = 'Gjej lokacionin tim'; window.HX.toast('Lokacioni nuk u lejua. Zgjidhni shtetin.'); }, { timeout: 15000, maximumAge: 6e5 });
   }
   if (b.id === 'onbDone') {
-    P.setCity(chosen); P.setNotif(notif !== 'off', notif === 'vib'); store.set('onb', true); store.set('onbS', null);
+    P.setCity(chosen); P.setNotif(notif !== 'off', notif === 'ez' || notif === 'tel', notif === 'tel' ? 'tel' : 'ez'); store.set('onb', true); store.set('onbS', null);
     ov.classList.add('out'); document.documentElement.classList.remove('onb-on'); setTimeout(() => ov.remove(), 350);
     if (window.HX.homeTimes) window.HX.homeTimes();
     location.hash = 'kreu'; return;

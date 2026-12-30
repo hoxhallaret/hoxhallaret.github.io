@@ -399,7 +399,7 @@ window.HX.prayer = {
   setCity: k => { if (!IDX[k]) return; city = k; store.set('tkCity', k); if (built) { render(); tick(); ntfUI(); } },
   nearest: (lat, lon) => nearestCity(lat, lon),
   times: (k, d) => timesFor(k || city || defaultCity(), d),
-  setNotif: (on, vib) => { store.set('ntf', Object.assign(ntf(), { on, vib })); if (built) ntfUI(); return scheduleNotifs(); },
+  setNotif: (on, vib, snd) => { store.set('ntf', Object.assign(ntf(), { on, vib }, snd ? { snd } : {})); if (built) ntfUI(); return scheduleNotifs(); },
   setDhikr: v => { store.set('ntf', Object.assign(ntf(), { dhikr: v })); return scheduleNotifs(); },
   setNx: (k, v) => { store.set('ntf', Object.assign(ntf(), { [k]: v })); if (built) ntfUI(); return scheduleNotifs(); },
   ntf,

@@ -55,7 +55,7 @@
 /* ---------- footer: everything in the middle, the logo without a box ---------- */
 footer .wrap{flex-direction:column;justify-content:center;gap:18px;text-align:center}
 footer .pills{justify-content:center;gap:12px}
-footer .ft-logo{height:44px;background:none!important;border-radius:0;padding:0}
+footer .ft-logo{height:32px;margin-top:-4px;background:none!important;border-radius:0;padding:0}
 footer .copy{font:500 12.5px/1.4 var(--body);letter-spacing:-.01em;color:var(--muted);opacity:1}
 :root[data-pal="bardhe"] .brand img,:root[data-pal="bardhe"] footer .ft-logo{content:url(logo-dark.png)}
 /* KREU30 */
@@ -276,7 +276,7 @@ html:root[data-pal]:not(#q1):not(#q2) .p5-chg{background:var(--met),var(--soft)!
 @media (prefers-reduced-motion:reduce){#mPage .ml span[data-k],#mPage .ay{transition:none}}
 /* the reader's bar: the name of the surah is read whole on phones; nothing peeks out under the player */
 @media (max-width:899px){#v-mushaf .mbar{gap:6px}#v-mushaf .mseg button{padding:8px 7px;font-size:12px;letter-spacing:-.03em}#v-mushaf .mtitle b{letter-spacing:-.05em} .rz-on #v-mushaf #mRz{display:none}}
-@media (max-width:899px){.rz::after{content:"";position:absolute;z-index:-2;left:-12px;right:-12px;top:55%;height:96px;background:var(--bg);pointer-events:none}.rz::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:linear-gradient(165deg,var(--p5-1A5C88),var(--p5-0F3D5E))}.rz{background:none}}
+@media (max-width:899px){.rz::after{content:"";position:absolute;z-index:-2;left:-12px;right:-12px;bottom:-64px;height:84px;background:var(--bg);pointer-events:none}.rz::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:linear-gradient(165deg,var(--p5-1A5C88),var(--p5-0F3D5E))}.rz{background:none}}
 :root[data-pal="zeze"] .rz::before{background:#222327} :root[data-pal="bardhe"] .rz::before{background:#fdfdfc}
 /* 30 Dec: the player stands under the bottom bar; settings and switches in the tone of the look */
 .rz{z-index:54}
@@ -311,6 +311,46 @@ html:root[data-pal="bardhe"]:not(#q1):not(#q2):not(#q3) .rz-r[aria-pressed="true
 .sf i{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--metl),var(--lt);color:var(--ink)} .sf i svg{width:22px;height:22px} .sf span{flex:1;min-width:0;font:400 16px/1.2 PopX,var(--body);color:var(--fg);letter-spacing:-.01em} .sf .sf-v{flex:none;max-width:42%;font:500 13.5px/1.2 var(--body);color:var(--fg);opacity:.82;text-align:right} .sf em{flex:none;width:18px;height:18px;opacity:.7;transition:transform .2s} .sf em svg{width:18px;height:18px;display:block}
 .sfs.op .sf em{transform:rotate(90deg)} .sf-in{display:grid;gap:10px;padding:14px 2px 10px} .sf-in[hidden]{display:none} html:root[data-pal]:not(#q1):not(#q2) .sf,html:root[data-pal]:not(#q1):not(#q2) .sf span{color:var(--fg)!important}
 .ekp{padding:18px 18px 16px;border-radius:20px;background:var(--met),var(--soft);border:1px solid var(--mfg13)} .ekp small{display:block;font:400 12.5px/1.2 PopX,var(--body);letter-spacing:.02em;color:var(--c1)} .ekp p{margin:8px 0 0!important;font:400 17px/1.42 PopL,var(--body)!important;color:var(--fg)!important} .ekh{margin:0;padding-left:22px;display:grid;gap:7px;font:500 14.5px/1.4 var(--body);color:var(--fg)}
+:root[data-pal="roze"]{--acl:#ff94d4;--acd:#80004c}
+:root[data-pal="mint"]{--acl:#d0f6e7;--acd:#487564}
+:root[data-pal="holo"]{--acl:#ebc5f2;--acd:#683b70}
+:root[data-pal="metal"]{--acl:#f4a5a6;--acd:#731416}
+:root[data-pal="smerald"]{--acl:#aef0d3;--acd:#1e6e4c}
+:root[data-pal="tyrkez"]{--acl:#abeef2;--acd:#1c6b70}
+:root[data-pal="vjollce"]{--acl:#d7ceff;--acd:#504680}
+:root[data-pal="baker"]{--acl:#f4dac7;--acd:#73533c}
+:root[data-pal="celik"]{--acl:#e1e7ee;--acd:#5c626b}
+:root[data-pal="perendim"]{--acl:#ffcfbb;--acd:#80462e}
+:root[data-pal="qielli"]{--acl:#abcafe;--acd:#1c407e}
+/* 30 Dec: lit tiles have the light tone of the look with dark letters; soft texts stay readable in every colour */
+html:root[data-pal]:not([data-pal="zeze"]):not([data-pal="bardhe"]):not(#q1):not(#q2) .tktile.next,html:root[data-pal]:not([data-pal="zeze"]):not([data-pal="bardhe"]):not(#q1):not(#q2) .hk-c.now,html:root[data-pal]:not([data-pal="zeze"]):not([data-pal="bardhe"]):not(#q1):not(#q2) .chip.ok{background:var(--now)!important;color:var(--ink)!important}
+html:root[data-pal]:not([data-pal="zeze"]):not([data-pal="bardhe"]):not(#q1):not(#q2) .tktile.next :is(.tkn,.tkt),html:root[data-pal]:not([data-pal="zeze"]):not([data-pal="bardhe"]):not(#q1):not(#q2) .hk-c.now :is(.tx *,.ar),html:root[data-pal]:not([data-pal="zeze"]):not([data-pal="bardhe"]):not(#q1):not(#q2) .chip.ok svg{color:var(--ink)!important}
+html:root[data-pal]:not([data-pal="zeze"]):not([data-pal="bardhe"]):not(#q1):not(#q2) :is(.tktile.next .tki,.hk-c.now .ic){background:var(--ink)!important;color:#fff!important}
+html:root[data-pal]:not([data-pal="zeze"]):not([data-pal="bardhe"]) :is(.hc-lead){color:rgba(255,255,255,.8)} html:root[data-pal]:not([data-pal="bardhe"]) .kl-note{color:rgba(255,255,255,.7)}
+html:root[data-pal]:not([data-pal="zeze"]):not([data-pal="bardhe"]) :is(.k>em,#v-kreu .ayah-sq>b,.nt>b,.tkcount sup){color:var(--acd)!important} html:root[data-pal="bardhe"] .dw-k{color:#1a6f9c}
+html:root[data-pal]:not([data-pal="zeze"]):not([data-pal="bardhe"]) :is(.hk-more a,.kk-arr){color:#fff!important}
+html:root[data-pal]:not([data-pal="zeze"]):not([data-pal="bardhe"]):not(#q1):not(#q2) :is(.kl-hero,.mcta){background:var(--now)!important;color:var(--ink)!important} html:root[data-pal]:not([data-pal="zeze"]):not([data-pal="bardhe"]):not(#q1):not(#q2) :is(.kl-hero,.mcta) :is(b,small,span:not(.kl-bar)){color:var(--ink)!important} html:root[data-pal]:not([data-pal="zeze"]):not([data-pal="bardhe"]):not(#q1):not(#q2) .mcta .mcta-ic{background:rgba(0,0,0,.1)!important}
+html:root[data-pal]:not([data-pal="zeze"]):not([data-pal="bardhe"]):not(#q1):not(#q2) :is(.kl-rc b,.kk-rc b,.kk-h em,.kl-dl,.kk-ar,.kl-mn,.hk-ayh .go,.p5-dk button:not(.now) small){color:var(--acl)!important}
+.kl-months .kl-m.wide{width:min(620px,86vw);max-width:none;flex:none} .kl-m.wide ul{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start} .kl-m.wide li{margin:0}
+.onb-nt{display:flex!important;align-items:center;gap:12px;text-align:left} .onb-nt svg{width:24px;height:24px;flex:none}
+.kl-months{transition:height .25s;overflow-y:hidden}
+/* first start: the same look as the rest of the app */
+html:root[data-pal]:not(#q1):not(#q2) .onb{background:var(--lnb) center/cover,radial-gradient(90% 60% at 50% 0,var(--p5-0F3D5E),var(--bg) 80%)!important}
+html:root[data-pal]:not(#q1):not(#q2) .onb-card{background:var(--met),var(--soft)!important;color:var(--fg)!important;border:1px solid var(--mfg16)!important;box-shadow:0 30px 70px -30px rgba(0,0,0,.6)!important}
+html:root[data-pal]:not(#q1):not(#q2) .onb-card :is(h2,p,.onb-small,.onb-step,.onb-back,.palname){color:var(--fg)!important} html:root[data-pal]:not(#q1):not(#q2) .onb-card :is(.onb-small,.onb-back){opacity:.78}
+html:root[data-pal]:not(#q1):not(#q2) :is(.onb-opt,.onb-city,.onb-gps){background:rgba(255,255,255,.08)!important;color:var(--fg)!important;border:1px solid var(--mfg16)!important} html:root[data-pal]:not(#q1):not(#q2) .onb-opt b{background:rgba(255,255,255,.16)!important;color:var(--fg)!important}
+html:root[data-pal]:not(#q1):not(#q2) :is(.onb-opt,.onb-city).on{background:var(--now)!important;color:var(--ink)!important;border-color:transparent!important} html:root[data-pal]:not(#q1):not(#q2) .onb-opt.on b{background:var(--ink)!important;color:#fff!important}
+html:root[data-pal]:not(#q1):not(#q2) .onb-dots i{background:var(--mfg22)!important} html:root[data-pal]:not(#q1):not(#q2) .onb-dots i.done{background:var(--fg)!important;opacity:.6} html:root[data-pal]:not(#q1):not(#q2) .onb-dots i.on{background:var(--fg)!important}
+html:root[data-pal]:not(#q1):not(#q2) .onb-logo{background:none!important;padding:0;height:52px} :root[data-pal="bardhe"] .onb-logo{content:url(logo-dark.png)}
+html:root[data-pal="zeze"]:not(#q1):not(#q2) :is(.onb-opt,.onb-city).on{background:#e8e6e1!important;color:#17181a!important} html:root[data-pal="zeze"]:not(#q1):not(#q2) .onb-opt.on b{background:#17181a!important}
+html:root[data-pal="bardhe"]:not(#q1):not(#q2) :is(.onb-opt,.onb-city,.onb-gps){background:#fff!important;border-color:rgba(0,0,0,.14)!important} html:root[data-pal="bardhe"]:not(#q1):not(#q2) :is(.onb-opt,.onb-city).on{background:#dddbd5!important;color:#17181a!important} html:root[data-pal="bardhe"]:not(#q1):not(#q2) .onb-opt b{background:#e6e4de!important;color:#17181a!important} html:root[data-pal="bardhe"]:not(#q1):not(#q2) .onb-card{background:#f4f3f0!important}
+.onb-look{grid-template-columns:repeat(3,1fr)!important;width:100%} .onb-look .onb-opt{padding:13px 6px;font-size:14px;gap:7px} .onb-look .onb-sw{width:18px;height:18px} .onb-lang{width:100%;margin:4px 0 0} .onb-lang+.onb-small{margin-top:4px!important}
+html:root[data-pal]:not([data-pal="zeze"]):not([data-pal="bardhe"]) #v-kuran .ayah-sq>b{color:var(--acl)!important}
+/* narrow phones: the reader stays inside; computer: the two dhikr buttons near the card */
+.rz-more>*{min-width:0} .rz.op .rz-more{grid-template-columns:minmax(0,1fr)} @media (max-width:389px){.rz-ctl{gap:4px} .rz .rz-ctl .rz-s{padding:11px 7px;font-size:12px;gap:4px} .rz-ctl .rz-s svg{width:14px;height:14px} .rz .rz-rs button{font-size:12.5px}}
+@media (min-width:760px){.dw-go{left:calc(50% - 260px)!important} .dw-go~.dw-go,.dw-go:last-of-type:not(:first-of-type),.dw-go.r{left:auto!important;right:calc(50% - 260px)!important}}
+.dw-paper .seg{display:grid!important;grid-template-columns:repeat(3,1fr)} .dw-paper .seg button{justify-content:center}
+@media (max-width:345px){.rz .rz-a[data-z="ap"],.rz-ctl [data-z="p"]{display:inline-flex!important} .rz .rz-a{width:28px} .rz .rz-ctl .rz-s{padding:10px 5px;font-size:11.5px} .rz-ctl{gap:2px} .rz-ctl [data-z="g"]{display:none!important}}
 /* STATIC start (tools/p6_static.py) --mfg9=fg,9,transparent|--mfg8=fg,8,transparent|--mfg13=fg,13,transparent|--mfg16=fg,16,transparent|--mfg22=fg,22,transparent|--mfg10=fg,10,transparent|--mc117x=c1,17,var(--p5-0F3D5E)|--mc134x=c1,34,#fff|--mink17=ink,17,transparent|--mc155=c1,55,transparent| */
 :root,:root[data-pal="qielli"]{--mfg9:rgba(246,248,251,.09);--mfg8:rgba(246,248,251,.08);--mfg13:rgba(246,248,251,.13);--mfg16:rgba(246,248,251,.16);--mfg22:rgba(246,248,251,.22);--mfg10:rgba(246,248,251,.10);--mc117x:#163481;--mc134x:#cde8fe;--mink17:rgba(3,25,91,.17);--mc155:rgba(107,186,251,.55)}
 :root[data-pal="zeze"]{--mfg9:rgba(236,235,232,.09);--mfg8:rgba(236,235,232,.08);--mfg13:rgba(236,235,232,.13);--mfg16:rgba(236,235,232,.16);--mfg22:rgba(236,235,232,.22);--mfg10:rgba(236,235,232,.10);--mc117x:#3b3a39;--mc134x:#f6f5f3;--mink17:rgba(23,24,26,.17);--mc155:rgba(228,226,221,.55)}

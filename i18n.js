@@ -156,6 +156,22 @@ const P = [
   [/^(\d+) (\S+) (\d{4})$/, (m, d, mo, y) => D[mo] ? `${d} ${D[mo]} ${y}` : null],
   [/^(\d+) (\S+)$/, (m, d, mo) => D[mo] ? `${d} ${D[mo]}` : null],
 ];
+// the calendar page (30 Dec 2026)
+Object.assign(D, { 'Tani': 'Сега', ', me njoftim me ezan.': ', со известување со езан.', ', me njoftim pa zë.': ', со известување без звук.', ', me njoftim me zërin e telefonit.': ', со известување со звукот на телефонот.', 'Me zërin e telefonit': 'Со звукот на телефонот', 'Me ezan': 'Со езан', 'Pa zë': 'Без звук', 'Pa njoftime': 'Без известувања', 'me zërin e telefonit.': 'со звукот на телефонот.', 'Mund ta ndryshoni kurdo te Cilësimet.': 'Можете да го смените секогаш во Поставки.',
+  'Sot sipas hixhretit': 'Денес по Хиџра', 'min': 'мин', 'sek': 'сек', '12 muajt · ditët e rëndësishme': '12-те месеци · важни денови', 'Deri në': 'До', 'Et-Tevbe 36': 'Ет-Тевбе 36', 'El-Bekare 183–185': 'Ел-Бекаре 183–185',
+  'Datat: kalendari i Diyanetit 2026–2027 (të njëjta me Umm al-Qura për Ramazanin dhe Bajramet). BFI nuk i ka shpallur ende datat e vitit 2027.': 'Датуми: календарот на Дијанет 2026–2027 (исти со Умм ел-Кура за Рамазан и Бајрамите). ИВЗ сѐ уште не ги објавила датумите за 2027.', 'e diel': 'недела', 'e hënë': 'понеделник', 'e martë': 'вторник', 'e mërkurë': 'среда', 'e enjte': 'четврток', 'e premte': 'петок', 'e shtunë': 'сабота',
+  'Muharrem': 'Мухаррем', 'Safer': 'Сафер', 'Rebiul-evel': 'Ребиул-еввел', 'Rebiul-ahir': 'Ребиул-ахир', 'Xhumadel-ula': 'Џумадел-ула', 'Xhumadel-ahire': 'Џумадел-ахире', 'Rexheb': 'Реџеб', 'Shaban': 'Шабан', 'Ramazan': 'Рамазан', 'Sheval': 'Шеввал', 'Dhul-ka’de': 'Зул-каде', 'Dhul-hixhe': 'Зул-хиџџе',
+  'ditë': 'дена', 'orë': 'часа', 'minuta': 'минути', 'sekonda': 'секунди', 'Iftari': 'Ифтар', 'sot': 'денес', 'nesër': 'утре', '12 muajt e vitit': '12-те месеци во годината', 'rrëshqit anash →': 'лизгај настрана →', 'Ditët që vijnë': 'Денови што доаѓаат',
+  'Muaj i shenjtë': 'Свет месец', 'Agjërimi më i mirë pas Ramazanit': 'Најдобриот пост по Рамазан', 'Agjërimi i ditës së 9 (Tasua)': 'Постот на 9-тиот ден (Тасуа)', 'Agjërimi i Ashures': 'Постот на Ашура', 'Agjërimi i shpeshtë në Shaban': 'Чест пост во Шабан', 'Fillon agjërimi i Ramazanit': 'Почнува рамазанскиот пост', 'Nata e Kadrit: në netët tek të dhjetë të fundit': 'Ноќта Кадр: во непарните ноќи од последните десет', 'Bajrami i Ramazanit': 'Рамазан Бајрам', 'Gjashtë ditë agjërim në Sheval': 'Шест дена пост во Шеввал', 'Dhjetë ditët e para': 'Првите десет дена', 'Dita e Arafatit: agjërimi': 'Денот на Арефат: пост', 'Kurban Bajrami': 'Курбан Бајрам', 'Ditët e teshrikut (11, 12, 13)': 'Деновите тешрик (11, 12, 13)', 'Pa ditë të veçanta në Sunet.': 'Без посебни денови во Сунетот.', "In sha' Allah": 'Ин ша Аллах',
+  'Fillimi i muajve varet nga shikimi i hënës: kur BFI e shpall ndryshe, data mund të lëvizë një ditë.': 'Почетокот на месеците зависи од гледањето на месечината: ако ИВЗ објави поинаку, датумот може да се помести за еден ден.' });
+P.unshift(
+  [/^Buhariu (\d+)$/, (m, a) => `Бухари ${a}`], [/^Muslimi (\d+)$/, (m, a) => `Муслим ${a}`],
+  [/^Agjërimi i parë: (.+)$/, (m, a) => `Прв пост: ${tr(a.replace(/\u00a0/g, ' '))}`],
+  [/^(\d+) sipas hixhretit$/, (m, a) => `${a} по Хиџра`], [/^Dita (\d+) nga (\d+) e muajit$/, (m, a, b) => `Ден ${a} од ${b} во месецот`], [/^Dita (\d+)$/, (m, a) => `Ден ${a}`],
+  [/^Ramazani (\d+)$/, (m, a) => `Рамазан ${a}`], [/^Fillon (e \S+), (.+)$/, (m, a, b) => `Почнува во ${a === 'e mërkurë' ? 'среда' : a === 'e diel' ? 'недела' : a === 'e shtunë' ? 'сабота' : tr(a)}, ${tr(b)}`],
+  [/^Nata e parë e Ramazanit hyn më (.+?) \((e \S+)\) me akshamin( \([\d:]+\))? · agjërimi i parë më (.+?) \((e \S+)\) · Bajrami më (.+?) \((e \S+)\)$/, (m, a, b, c, d, e, f, g) => `Првата рамазанска ноќ настапува на ${tr(a)} (${tr(b)}) со акшам${c || ''} · првиот пост на ${tr(d)} (${tr(e)}) · Бајрам на ${tr(f)} (${tr(g)})`],
+  [/^(\d+ \S+) – (\d+ \S+ \d{4}) · (\d+) ditë$/, (m, a, b, c) => `${tr(a)} – ${tr(b)} · ${c} дена`], [/^(\d+) (\S+): (.+)$/, (m, a, b, c) => D[b] ? `${a} ${D[b]}: ${tr(c)}` : null], [/^(\d+) (\S+): $/, (m, a, b) => D[b] ? `${a} ${D[b]}: ` : null],
+  [/^pas (\d+) ditësh$/, (m, a) => `по ${a} дена`], [/^(\d+) ditë ([\d:]+)$/, (m, a, b) => `${a} дена ${b}`], [/^(\d+) ditë$/, (m, a) => `${a} дена`]);
 // translate one text: exact → pattern → by parts (" · " and ", ")
 function tr(s) {
   if (LANG !== 'mk' || !s) return s;
