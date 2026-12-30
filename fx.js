@@ -8,6 +8,9 @@
   watch(); addEventListener('hashchange', () => setTimeout(watch, 400)); setTimeout(watch, 1500);
   // while the finger scrolls, the moving film and the carousel stand still (they were what made scrolling stutter); they go on right after
   let st = 0; window.HX_SCROLL = false;
+  // saving for "without internet" waits while the person touches or scrolls (user 30 Dec 2026: "mos bllokoje"): resolves 1.2 s after the last touch
+  let last = 0; const hit = () => { last = performance.now(); }; ['touchstart', 'touchmove', 'wheel', 'keydown', 'scroll'].forEach(t => addEventListener(t, hit, { passive: true }));
+  window.HX_CALM = () => new Promise(r => { const f = () => { const w = 1200 - (performance.now() - last); last && w > 0 ? setTimeout(f, w + 20) : r(); }; f(); });
   const pause = on => { window.HX_SCROLL = on; const w = document.getElementById('heroWall'), c = document.getElementById('hoxCar'); [w, c].forEach(e => e && !e.classList.contains('offscreen') && e.classList.toggle('scr', on)); };
   addEventListener('scroll', () => { if (!st) pause(true); clearTimeout(st); st = setTimeout(() => { st = 0; ['heroWall', 'hoxCar'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.remove('scr'); }); window.HX_SCROLL = false; }, 220); }, { passive: true });
 })();

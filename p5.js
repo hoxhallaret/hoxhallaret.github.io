@@ -214,7 +214,7 @@
     caches.open('hx-foto').then(function (c) {
       (function next() {
         if (i >= 2 * L.length || !navigator.onLine) return;
-        if (D.hidden) { setTimeout(next, 5000); return; }
+        if (D.hidden || window.HX_SCROLL) { setTimeout(next, D.hidden ? 5000 : 900); return; }
         var u = (i < L.length ? sm : md)(P[L[i++ % L.length]].img);
         c.match(u).then(function (m) { return m || fetch(u).then(function (r) { return r.ok ? c.put(u, r) : 0; }); }).then(function (m) { setTimeout(next, m ? 0 : 150); }, function () {});
       })();

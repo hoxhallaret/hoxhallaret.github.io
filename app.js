@@ -836,9 +836,8 @@ function hoxCarousel() {
       <img decoding="async" data-src="${esc(img)}" alt=""><span class="pc-tag torn" style="font-size:${Math.min(8.6, (LANG === 'mk' ? 128 : 160) / tag.length).toFixed(2)}cqw">${esc(tag)}</span>${PF && PF.t1 ? `<span class="pc-title"><span class="t1 torn">${esc(PF.t1)}</span><span class="t2">${esc(PF.t2)}</span></span>` : ''}</span></span>
       <span class="cf-cap"><b>${esc(nm)}</b><small>${g.c ? `${isP ? 'Profili · ' : ''}${g.c} video ${isP ? '→' : '↗'}` : 'Profili →'}</small></span>`;
   };
-  const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;   // phones hide .cf-bg anyway -> don't download 45 photos for it
-  el.innerHTML = `<div class="cf-bg" aria-hidden="true">${(fine ? gs.slice(0, 45) : []).map(g => `<img loading="lazy" decoding="async" src="${esc(SM((P[g.k] || L[g.k] || {}).img || 'img/hox/' + g.k + '.webp?v=22'))}" alt="">`).join('')}</div>
-    <span class="cf-echo t" aria-hidden="true">HOXHALLARËT</span><span class="cf-echo b" aria-hidden="true">TANË</span>
+  // user 30 Dec 2026 (scrolling must never stop): the 45 almost invisible photos behind the carousel (7%, only on computers) are gone
+  el.innerHTML = `<span class="cf-echo t" aria-hidden="true">HOXHALLARËT</span><span class="cf-echo b" aria-hidden="true">TANË</span>
     <div class="cf-stage"><i class="cf-beam" aria-hidden="true"></i><div class="cf-track">${gs.map((g, i) => card(g, i, true)).join('')}</div></div>
     <div class="cf-nav"><button class="cf-btn" data-cfm="-1" aria-label="Para">‹</button><span class="cf-cnt"><b id="cfI">1</b> / ${gs.length}</span><button class="cf-btn" data-cfm="1" aria-label="Pas">›</button></div>
     <div class="hox" style="margin-top:18px">` + extra.map(g => `<a class="hx" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener"><span class="av">${g.k === 'quran' || g.k === 'komplet' ? 'ق' : g.k === 'dua' ? 'د' : '+'}</span><span><b>${esc(g.n)}</b><small>${g.c ? g.c + ' video ↗' : 'Lista ↗'}</small></span></a>`).join('') + `</div>`;

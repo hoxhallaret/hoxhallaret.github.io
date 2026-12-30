@@ -320,7 +320,8 @@ async function offSave() {
     let i = 0, stop = false;
     const worker = async () => {
       while (!stop && i < todo.length) {
-        const u = todo[i++];
+        if (window.HX_CALM) await window.HX_CALM();
+        const u = todo[i++]; if (!u) break;
         if (!navigator.onLine) { stop = true; break; }
         try {
           const r = await fetch(u, { cache: 'no-cache' });
@@ -337,7 +338,7 @@ async function offSave() {
 }
 window.HX.quranOffline = offSave;
 // start a little after the app has opened, and again whenever the internet comes back
-const offStart = () => setTimeout(() => (window.requestIdleCallback || (f => f()))(offSave), 5000);
+const offStart = () => setTimeout(() => (window.requestIdleCallback || (f => f()))(offSave), 8000);
 if (document.readyState === 'complete') offStart(); else addEventListener('load', offStart, { once: true });
 addEventListener('online', () => setTimeout(offSave, 2000));
 addEventListener('offline', offShow);
