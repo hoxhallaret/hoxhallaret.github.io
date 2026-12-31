@@ -4,11 +4,10 @@
    The last listenings (reciter, surah, second) are always saved: localStorage hx-rzl. Nothing loads before he presses play. */
 (() => {
 const { $, esc, toast, store } = window.HX, MK = store.get('lang', 'sq') === 'mk', L = (a, b) => MK ? b : a;
-const R = [['mishary-alafasy', 'Mishary Rashid Alafasy', 'Мишари Рашид Алафаси'], ['yasser-dosari', 'Yasser Al-Dosari', 'Јасер Ал-Досари'], ['maher-muaiqly', "Maher Al-Mu'aiqly", 'Махер Ал-Муајкли'], ['idrees-abkar', 'Idris Abkar', 'Идрис Абкар'],
+const R = [['abubakr-shatri', 'Abu Bakr Ash-Shatri', 'Абу Бакр Аш-Шатри'], ['mishary-alafasy', 'Mishary Rashid Alafasy', 'Мишари Рашид Алафаси'], ['yasser-dosari', 'Yasser Al-Dosari', 'Јасер Ал-Досари'], ['maher-muaiqly', "Maher Al-Mu'aiqly", 'Махер Ал-Муајкли'], ['idrees-abkar', 'Idris Abkar', 'Идрис Абкар'],
   ['abdulrahman-sudais', 'Abdur-Rahman As-Sudais', 'Абдурахман Ас-Судејс'],
   ['saud-shuraim', 'Saud Ash-Shuraim', 'Сауд Аш-Шурејм'],
   ['saad-ghamdi', 'Saad Al-Ghamdi', 'Сад Ал-Гамди'],
-  ['abubakr-shatri', 'Abu Bakr Ash-Shatri', 'Абу Бакр Аш-Шатри'],
   ['hani-rifai', 'Hani Ar-Rifai', 'Хани Ар-Рифаи'],
   ['khalifa-tunaiji', 'Khalifa At-Tunaiji', 'Халифа Ат-Тунејџи'],
   ['bandar-baleela', 'Bandar Baleela', 'Бандар Балила'],
@@ -20,11 +19,13 @@ const R = [['mishary-alafasy', 'Mishary Rashid Alafasy', 'Мишари Раши�
   ['muhammad-minshawi', 'Mohamed Siddiq Al-Minshawi', 'Мухамед Сидик Ал-Миншави']];   // exact names by the user, 30 Dec 2026
 const rName = r => { const x = R.find(v => v[0] === r) || R[0]; return MK ? x[2] : x[1]; };
 const sName = n => MK && window.QMK ? window.QMK[n - 1] : window.QM.s[n - 1].sq;
-const IN0 = R.slice(0, 4).map(x => x[0]), IN = (r, n) => IN0.includes(r) && (n === 1 || n >= 93), inU = (r, n) => `data/ze/${r}/${String(n).padStart(3, '0')}.m4a`;   // these surahs come inside the app
+const IN0 = R.slice(0, 5).map(x => x[0]), IN = (r, n) => IN0.includes(r) && (n === 1 || n >= 93), inU = (r, n) => `data/ze/${r}/${String(n).padStart(3, '0')}.m4a`;   // these surahs come inside the app
 const MB = {'mishary-alafasy': 1718, 'yasser-dosari': 1440, 'maher-muaiqly': 709, 'idrees-abkar': 1787, 'abdulrahman-sudais': 1222, 'saud-shuraim': 1052, 'saad-ghamdi': 1071, 'abubakr-shatri': 1501, 'hani-rifai': 1481, 'khalifa-tunaiji': 1214, 'bandar-baleela': 1793, 'ali-jaber': 2232, 'abdulbasit-abdulsamad.r3': 448, 'abdulbasit-abdulsamad': 3492, 'mahmoud-husary': 2470, 'mahmoud-husary.r6': 2773, 'muhammad-minshawi': 1670};
 // "name.r3" = another recording of the same reciter
 const url = (r, n) => `https://cdn.mp3quran.net/audio/${r.split('.')[0]}/${r.split('.')[1] || 'r1'}/${String(n).padStart(3, '0')}.mp3`;
 const mm = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+/* user 31 Dec 2026: Abu Bakr Ash-Shatri is the first reciter; everybody can choose another one. Who only ever heard the old first reciter (never chose) gets him once. */
+if (!store.get('rzF')) { store.set('rzF', 1); const l0 = [].concat(store.get('rzl', []) || []).filter(Boolean); if (store.get('rzR', '') === 'mishary-alafasy' && l0.every(x => x.r === 'mishary-alafasy')) store.set('rzR', R[0][0]); }
 let rec = store.get('rzR', R[0][0]); if (!R.some(x => x[0] === rec)) rec = R[0][0];
 let cur = null, au = null, open = false, blobU = '', lastSave = 0, want = 0, tok = 0;
 const I = {
