@@ -39,18 +39,18 @@ const root = document.documentElement;
 /* P6 (user 22 Dec 2026): 'zeze' = "E zezë tamam": really black, only white letters (p5.css PUREBLACK block), offered at the first start. */
 /* P6b (user 22 Dec 2026, Pinterest gradient cards): every colour except the black = his exact pairs (first, second hex). */
 // user 30 Dec 2026: "ngjyrat e aplikacionit të jenë këta": exactly these seven, with his exact gradients (site/p6.css --fr has the same stops)
-const PALS = [['qielli', 'Blu', 'linear-gradient(135deg,#cbe9fd,#6bbafb 22%,#3781fc 44%,#1951fc 62%,#0b2cb1 80%,#03195b)'], ['zeze', 'E zezë', 'linear-gradient(135deg,#2b2c30,#111214 60%)'],
+const PALS = [['ikona', 'Portokalli', 'linear-gradient(135deg,#ff9a63,#f47c41 26%,#e25b29 52%,#ffffff 53%,#fff4ee)'], ['qielli', 'Blu', 'linear-gradient(135deg,#cbe9fd,#6bbafb 22%,#3781fc 44%,#1951fc 62%,#0b2cb1 80%,#03195b)'], ['zeze', 'E zezë', 'linear-gradient(135deg,#2b2c30,#111214 60%)'],
   ['bardhe', 'E bardhë', 'linear-gradient(135deg,#ffffff,#e9e7e2)'], ['roze', 'Cyber Bloom', 'linear-gradient(135deg,#ff0099,#493240)'], ['mint', 'Mint Eclipse', 'linear-gradient(135deg,#90eac7,#1f4037)'],
   ['holo', 'Hologram', 'linear-gradient(135deg,#DA9EE2,#B07EF0,#FDFDFD,#F7C3DB,#BC68DB,#EFB5E3,#F7EEFA,#CF76E0)'], ['metal', 'Metallic Red', 'linear-gradient(135deg,#902E31,#E6292C,#EF9092,#E62629,#8C2D30,#E62629)'],
   ['smerald', 'Smerald', 'linear-gradient(135deg,#0f7a52,#3ddc97 30%,#b8f5d8 48%,#3ddc97 64%,#052a1d)'], ['tyrkez', 'Tyrkez', 'linear-gradient(135deg,#0d7480,#38d6e0 30%,#b9f3f6 48%,#38d6e0 64%,#04272e)'], ['vjollce', 'Vjollcë', 'linear-gradient(135deg,#4c35b5,#a08bff 30%,#ded6ff 48%,#a08bff 64%,#1b1244)'], ['baker', 'Bakër', 'linear-gradient(135deg,#8a4b2a,#e6a679 30%,#fbe0cc 48%,#e6a679 64%,#2c1810)'], ['celik', 'Çelik', 'linear-gradient(135deg,#566578,#b7c5d6 30%,#eef3f8 48%,#b7c5d6 64%,#1c232d)'], ['perendim', 'Perëndim', 'linear-gradient(135deg,#b23a1c,#ff8d5c 30%,#ffd9c7 48%,#ff8d5c 64%,#35120c)']];
-const palPaint = k => { root.dataset.pal = k; root.dataset.theme = k === 'bardhe' ? 'light' : 'dark'; const m = $('meta[name=theme-color]'); if (m) m.content = { zeze: '#111214', bardhe: '#f4f3f0', roze: '#493240', mint: '#0f2321', holo: '#2c1238', metal: '#3a1214', smerald: '#052a1d', tyrkez: '#04272e', vjollce: '#1b1244', baker: '#2c1810', celik: '#1c232d', perendim: '#35120c' }[k] || '#03195b'; };
+const palPaint = k => { root.dataset.pal = k; root.dataset.theme = k === 'bardhe' ? 'light' : 'dark'; const m = $('meta[name=theme-color]'); if (m) m.content = { zeze: '#111214', bardhe: '#f4f3f0', roze: '#493240', mint: '#0f2321', holo: '#2c1238', metal: '#3a1214', smerald: '#052a1d', tyrkez: '#04272e', vjollce: '#1b1244', baker: '#2c1810', celik: '#1c232d', perendim: '#35120c', ikona: '#b43a14' }[k] || '#03195b'; };
 function setPal(k, auto) {
-  if (!PALS.some(p => p[0] === k)) k = 'qielli';
+  if (!PALS.some(p => p[0] === k)) k = 'ikona';
   if (k === 'bardhe' && root.dataset.pal !== 'bardhe') store.set('palBack', root.dataset.pal);
   palPaint(k); store.set('auto', !!auto); store.set('pal', k); store.set('theme', root.dataset.theme);
 }
-const curPal = () => root.dataset.pal || 'qielli';
-if (!/[?&]pal=/.test(location.search) && !store.get('auto', false) && store.get('pal', 'qielli') !== curPal()) { const o = store.get('pal', ''); setPal(curPal()); if (curPal() === 'bardhe') store.set('palBack', { zeze: 'zeze', jeshile: 'mint', kuqe: 'metal', bordo: 'metal', kuqezi: 'metal' }[o] || 'qielli'); }
+const curPal = () => root.dataset.pal || 'ikona';
+if (!/[?&]pal=/.test(location.search) && !store.get('auto', false) && store.get('pal', 'ikona') !== curPal()) { const o = store.get('pal', ''); setPal(curPal()); if (curPal() === 'bardhe') store.set('palBack', { zeze: 'zeze', jeshile: 'mint', kuqe: 'metal', bordo: 'metal', kuqezi: 'metal' }[o] || 'ikona'); }
 palPaint(curPal());
 const palHTML = () => `<div class="pals" role="group" aria-label="Ngjyra e aplikacionit">${PALS.map(([k, n, g]) =>
   `<button type="button" class="palsw" data-pal="${k}" aria-pressed="${curPal() === k}" aria-label="${n}" title="${n}" style="background:${g}"></button>`).join('')}</div>

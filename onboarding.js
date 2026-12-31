@@ -6,7 +6,7 @@ const test = location.search.includes('onbtest');   // 'Shiko hapat e parë' (Se
 // user 6 Dec: a refresh or leaving the app must never start the steps again -> drop the flag from the address at once
 if (test) history.replaceState(null, '', location.pathname + location.hash);
 if (store.get('onb', false) || (!test && !standalone) || location.search.includes('noonb')) return;
-const P = window.HX.prayer; if (!P) return;
+const P = window.HX.prayer; if (!P) { document.documentElement.classList.remove('onb0'); return; }
 // choices are kept at every step: after leaving (or the language reload) it continues where the user was, not from the start
 const S = store.get('onbS', null) || {};
 let step = S.step || 1, country = S.country || null, chosen = S.chosen || null, notif = S.notif === 'vib' ? 'ez' : S.notif || 'silent';   // default: silent notification; tel = the phone's own sound, ez = ezan (user 30 Dec 2026)
@@ -25,7 +25,7 @@ function view() {
     <p>Hadithe, Kur’ani i plotë, dhikri, lutjet dhe kohët e namazit. Falas dhe pa reklama.</p>
     <div class="onb-lang" role="group" aria-label="Gjuha · Јазик">${[['sq', 'Shqip'], ['mk', 'Македонски']].map(([k, n]) => `<button class="onb-opt${(window.HX.lang || 'sq') === k ? ' on' : ''}" data-lang="${k}">${n}</button>`).join('')}</div>
     <p class="onb-small" style="margin-top:14px">Pamja e aplikacionit</p>
-    <div class="onb-lang onb-look" role="group" aria-label="Pamja e aplikacionit">${[['qielli', 'Blu'], ['zeze', 'E zezë'], ['bardhe', 'E bardhë']].map(([k, n]) => `<button class="onb-opt${(window.HX.curPal ? window.HX.curPal() : 'qielli') === k ? ' on' : ''}" data-look="${k}"><i class="onb-sw onb-sw-${k}"></i>${n}</button>`).join('')}</div>
+    <div class="onb-lang onb-look" role="group" aria-label="Pamja e aplikacionit">${[['ikona', 'Portokalli'], ['qielli', 'Blu'], ['zeze', 'E zezë'], ['bardhe', 'E bardhë']].map(([k, n]) => `<button class="onb-opt${(window.HX.curPal ? window.HX.curPal() : 'ikona') === k ? ' on' : ''}" data-look="${k}"><i class="onb-sw onb-sw-${k}"></i>${n}</button>`).join('')}</div>
     <p class="onb-small">Ngjyra të tjera</p>${window.HX.palHTML ? window.HX.palHTML() : ''}
     <p class="onb-small">Në 4 hapa të shkurtër e rregullojmë për ju.</p><button class="btn btn-sun onb-next" data-go="2">Vazhdo</button>`;
   if (step === 2) h = `<span class="onb-step">Hapi 1 nga 4</span><h2>Ku jetoni?</h2><p>Zgjidhni shtetin për kohët e namazit.</p>
@@ -44,6 +44,7 @@ function view() {
     <p class="onb-small">Qytetin dhe njoftimet mund t’i ndryshoni kurdo te faqja Namazi.</p><button class="btn btn-sun onb-next" id="onbDone">Fillo</button>`;
   keep();
   ov.innerHTML = `<div class="onb-card">${step > 1 ? dots() : ''}${h}</div>`;
+  document.documentElement.classList.remove('onb0');   // the cover of the first opening (index.html)
 }
 ov.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;

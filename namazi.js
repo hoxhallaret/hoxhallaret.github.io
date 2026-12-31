@@ -275,6 +275,7 @@ function ntfUI() {
   box.innerHTML = (st.on && miss.length ? `<div class="ntfwarn"><b>Njoftimet: ${esc(miss.join(' · '))}</b><button class="btn btn-sun" id="ntfFix">Rregulloji njoftimet</button><small>Shtyp «Lejo» në çdo pyetje që del.</small></div>` : '') + ntfSw(cityN)
     + `<div class="ezprev"><button class="btn btn-sun ezTryBtn" id="ezTry" type="button">${ezOn() ? '⏹ Ndal ezanin' : '▶ Dëgjo ezanin'}</button></div>
     <div class="ntfmore" ${st.on ? '' : 'hidden'}>${NX.map(([k, b, sm]) => `<label class="ntfrow ntfsm"><span><b>${b}</b><small>${sm}</small></span><input type="checkbox" data-nx="${k}" ${st[k] !== false ? 'checked' : ''}><i></i></label>`).join('')}</div>`;
+  box.querySelector('#ezTry').onclick = window.HX.ezToggle;   // user 31 Dec 2026: the button did nothing in the apps since 30 Dec
   box.querySelectorAll('[data-nx]').forEach(c => c.onchange = () => { const s2 = ntf(); s2[c.dataset.nx] = c.checked; store.set('ntf', s2); scheduleNotifs(); });
   const fx = box.querySelector('#ntfFix'); if (fx) fx.onclick = () => { try { window.webkit.messageHandlers.hx.postMessage({ t: 'ntfFix' }); } catch (e) {} };
 }
@@ -284,7 +285,7 @@ window.HX.scheduleNotifs = scheduleNotifs;
    Old apps ignore the message. Sent once after opening and again when city, language or colour changed. */
 const wPost = m => { try { window.webkit.messageHandlers.hx.postMessage(m); return true; } catch (e) { return false; } };
 // the letters of the widgets are always white: the black and the white look get a soft dark ground
-const wCol = () => { const R = document.documentElement, pal = R.dataset.pal || 'qielli', cs = getComputedStyle(R), v = (n, f) => cs.getPropertyValue(n).trim() || f;
+const wCol = () => { const R = document.documentElement, pal = R.dataset.pal || 'ikona', cs = getComputedStyle(R), v = (n, f) => cs.getPropertyValue(n).trim() || f;
   return pal === 'zeze' ? ['#141518', '#FFFFFF'] : pal === 'bardhe' ? ['#34363B', '#FFFFFF'] : [v('--p5-0E3A5A', '#0E3A5A'), v('--p5-86BFDF', '#86BFDF')]; };
 /* user 30 Dec 2026: "ta vendosësh në ekran aplikacionin edhe të bën kujtesë me hadithe, ajete … pa ikonë like, koment; praktik, modern".
    The phone gets the short ayat / hadith (data/ekran.js) and shows them itself: widget + quiet reminder on the lock screen, without internet. */
@@ -303,7 +304,7 @@ window.HX.ek = { get: ekSet, set: (k, v) => { const o = ekSet(); o[k] = v; store
 setTimeout(ekSend, 5000); document.addEventListener('visibilitychange', () => ekSend());
 async function widgetSend() {
   if (!window.HX_APP) return;
-  const k = city || defaultCity(), mk = window.HX.lang === 'mk', R = document.documentElement, pal = R.dataset.pal || 'qielli';
+  const k = city || defaultCity(), mk = window.HX.lang === 'mk', R = document.documentElement, pal = R.dataset.pal || 'ikona';
   const d0 = new Date(); d0.setHours(12, 0, 0, 0);
   const sig = [k, mk, pal, ym(d0), d0.getDate()].join('|'); if (widgetSend.sig === sig) return; widgetSend.sig = sig;
   const d = []; try { await loadCity(k); } catch (e) {}
@@ -328,7 +329,8 @@ document.addEventListener('visibilitychange', () => { widgetSend().catch(() => {
    In the Android / iPhone app the phone plays it with the notification. On the website (and the iPhone home-screen
    version) it can only play while the page is open: a 5-second check, once per prayer, with a bar to stop it. */
 let ezA = null, ezDay = '', ezT = null;
-const ezOn = window.HX.ezOn = () => !!(ezA && !ezA.paused);
+let ezLoad = 0;
+const ezOn = window.HX.ezOn = () => !!(ezLoad || ezA && !ezA.paused);
 function ezBar(txt) {
   let b = document.getElementById('ezBar');
   if (!txt) { if (b) b.remove(); return; }
@@ -337,17 +339,37 @@ function ezBar(txt) {
   b.innerHTML = `<div class="upd-t"><b>${esc(txt)}</b><span>${mk ? 'Езанот повикува' : 'Ezani po thërret'}</span></div><div class="upd-b"><button type="button" class="upd-go">⏹ ${mk ? 'Запри го езанот' : 'Ndal ezanin'}</button></div>`;
   b.querySelector('button').onclick = ezStop;
 }
-function ezStop() { ezWant = false; if (ezA) { ezA.pause(); try { ezA.currentTime = 0; } catch (e) {} } ezBar(''); ezSync(); if (window.HX.rzBack) window.HX.rzBack(); }
+function ezStop() { ezWant = false; ezLoad = 0; if (ezA) { ezA.pause(); try { ezA.currentTime = 0; } catch (e) {} } ezBar(''); ezSync(); if (window.HX.rzBack) window.HX.rzBack(); }
 // the Android app does not carry audio/ (kept small; the phone has its own copy for the notification):
 // if the app cannot give the file, it comes from the site (the apps allow sound without a second tap)
 const EZ_WEB = 'https://hoxhallaret.github.io/audio/ezan.mp3';
 let ezWant = false;
 function ezMake() {
   if (ezA) return;
-  ezA = new Audio('audio/ezan.mp3'); ezA.preload = 'auto';
+  ezA = window.HX_APP ? new Audio() : new Audio('audio/ezan.mp3'); ezA.preload = 'auto';
   ezA.onended = () => { ezWant = false; ezBar(''); ezSync(); if (window.HX.rzBack) window.HX.rzBack(); };
-  ezA.onerror = () => { if (!window.HX_APP || ezA.src === EZ_WEB) return; ezA.src = EZ_WEB; if (ezWant) { const p = ezA.play(); if (p && p.catch) p.catch(() => {}); } };
 }
+/* the apps (user 31 Dec 2026: "kur shtyp butonin e ezanit nuk lëshohet"): the whole file is taken first (the app's own copy, else the copy
+   saved on the phone, else the site) and then played, so it also works without internet; when it can not be taken, the user is told. */
+const ezOk = r => r && r.ok && !/html/.test(r.headers.get('content-type') || '') ? r.blob().then(b => b.size > 2e5 ? b : null) : null;
+const ezBox = () => window.caches ? caches.open('hx-ezan').catch(() => null) : Promise.resolve(null);
+async function ezFile() {
+  let b = await fetch('audio/ezan.mp3').then(ezOk).catch(() => null); if (b) return b;
+  const c = await ezBox(); b = c && await c.match(EZ_WEB).then(ezOk).catch(() => null); if (b) return b;
+  const r = await fetch(EZ_WEB).catch(() => null); if (!r || !r.ok) return null;
+  if (c) await c.put(EZ_WEB, r.clone()).catch(() => {});
+  return ezOk(r);
+}
+async function ezApp() {
+  const my = ezLoad = Date.now(), b = ezA.src ? 1 : await ezFile().catch(() => null);
+  if (ezLoad !== my) return;
+  if (b) { if (b !== 1) ezA.src = URL.createObjectURL(b); await ezA.play().catch(() => {}); }
+  if (ezLoad !== my) return; ezLoad = 0;
+  if (ezA.paused) { ezStop(); window.HX.toast(window.HX.lang === 'mk' ? 'Езанот не се вчита. Поврзи се на интернет и пробај повторно.' : 'Ezani nuk u ngarkua. Lidhu me internet dhe provo përsëri.'); }
+  ezSync();
+}
+// older apps do not carry the file: it is saved once, quietly, so that the button works later without internet
+if (window.HX_APP) setTimeout(() => { if (navigator.onLine) ezFile().catch(() => {}); }, 25000);
 // every "Dëgjo ezanin" button (Namazi page, Cilësimet) shows the same state
 function ezSync() { const mk = window.HX.lang === 'mk', t = ezOn() ? (mk ? '⏹ Запри го езанот' : '⏹ Ndal ezanin') : (mk ? '▶ Слушни го езанот' : '▶ Dëgjo ezanin'); document.querySelectorAll('.ezTryBtn').forEach(b => { b.textContent = t; }); }
 window.HX.ezSync = ezSync;
@@ -357,7 +379,7 @@ function ezPlay(name, time) {
   try { ezA.currentTime = 0; } catch (e) {}
   ezA.muted = false;
   if (window.HX.rzPause) window.HX.rzPause(1);   // the recitation stops for the ezan and goes on after it
-  const pr = ezA.play(); if (pr && pr.catch) pr.catch(() => {});
+  if (window.HX_APP) ezApp(); else { const pr = ezA.play(); if (pr && pr.catch) pr.catch(() => {}); }
   ezBar(name ? `${name} ${time}` : 'Ezani');
 }
 // Safari/Chrome play sound only after a tap: the tap on the switch prepares the player for later
