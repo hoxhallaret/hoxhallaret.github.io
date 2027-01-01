@@ -38,22 +38,26 @@ const root = document.documentElement;
    The old default "E zezë me kafe" is kept as a choice: it is stored as 'kafe' (no palette rules = the old look). */
 /* P6 (user 22 Dec 2026): 'zeze' = "E zezë tamam": really black, only white letters (p5.css PUREBLACK block), offered at the first start. */
 /* P6b (user 22 Dec 2026, Pinterest gradient cards): every colour except the black = his exact pairs (first, second hex). */
-// user 30 Dec 2026: "ngjyrat e aplikacionit të jenë këta": exactly these seven, with his exact gradients (site/p6.css --fr has the same stops)
-const PALS = [['ikona', 'Portokalli', 'linear-gradient(135deg,#ff9a63,#f47c41 26%,#e25b29 52%,#ffffff 53%,#fff4ee)'], ['qielli', 'Blu', 'linear-gradient(135deg,#cbe9fd,#6bbafb 22%,#3781fc 44%,#1951fc 62%,#0b2cb1 80%,#03195b)'], ['zeze', 'E zezë', 'linear-gradient(135deg,#2b2c30,#111214 60%)'],
-  ['bardhe', 'E bardhë', 'linear-gradient(135deg,#ffffff,#e9e7e2)'], ['roze', 'Cyber Bloom', 'linear-gradient(135deg,#ff0099,#493240)'], ['mint', 'Mint Eclipse', 'linear-gradient(135deg,#90eac7,#1f4037)'],
-  ['holo', 'Hologram', 'linear-gradient(135deg,#DA9EE2,#B07EF0,#FDFDFD,#F7C3DB,#BC68DB,#EFB5E3,#F7EEFA,#CF76E0)'], ['metal', 'Metallic Red', 'linear-gradient(135deg,#902E31,#E6292C,#EF9092,#E62629,#8C2D30,#E62629)'],
-  ['smerald', 'Smerald', 'linear-gradient(135deg,#0f7a52,#3ddc97 30%,#b8f5d8 48%,#3ddc97 64%,#052a1d)'], ['tyrkez', 'Tyrkez', 'linear-gradient(135deg,#0d7480,#38d6e0 30%,#b9f3f6 48%,#38d6e0 64%,#04272e)'], ['vjollce', 'Vjollcë', 'linear-gradient(135deg,#4c35b5,#a08bff 30%,#ded6ff 48%,#a08bff 64%,#1b1244)'], ['baker', 'Bakër', 'linear-gradient(135deg,#8a4b2a,#e6a679 30%,#fbe0cc 48%,#e6a679 64%,#2c1810)'], ['celik', 'Çelik', 'linear-gradient(135deg,#566578,#b7c5d6 30%,#eef3f8 48%,#b7c5d6 64%,#1c232d)'], ['perendim', 'Perëndim', 'linear-gradient(135deg,#b23a1c,#ff8d5c 30%,#ffd9c7 48%,#ff8d5c 64%,#35120c)']];
-const palPaint = k => { root.dataset.pal = k; root.dataset.theme = k === 'bardhe' ? 'light' : 'dark'; const m = $('meta[name=theme-color]'); if (m) m.content = { zeze: '#111214', bardhe: '#f4f3f0', roze: '#493240', mint: '#0f2321', holo: '#2c1238', metal: '#3a1214', smerald: '#052a1d', tyrkez: '#04272e', vjollce: '#1b1244', baker: '#2c1810', celik: '#1c232d', perendim: '#35120c', ikona: '#b43a14' }[k] || '#03195b'; };
+// user 1 Jan 2027: "ngjyra shumë të lehta për syrin, tek i gjithë aplikacioni", "secilën vendos edhe të zezë efektin": six soft dark colours + white (tools/ngjyrat_erreta.py)
+const PALS = [['e1', 'Portokalli', '#33190f'], ['e2', 'Blu', '#0f2335'], ['e3', 'Jeshile', '#10291c'], ['e4', 'Krem', '#2c2112'], ['e5', 'Vjollcë', '#221835'], ['e6', 'E zezë', '#131416'], ['bardhe', 'E bardhë', '#f4f3f0']];
+const palKey = k => { k = (window.HXPM || {})[k] || k; return PALS.some(p => p[0] === k) ? k : 'e1'; };
+const palPaint = k => { const w = k === 'bardhe'; if (w) delete root.dataset.ton; else root.dataset.ton = k; root.dataset.pal = w ? k : 'zeze'; root.dataset.theme = w ? 'light' : 'dark'; const m = $('meta[name=theme-color]'); if (m) m.content = PALS.find(p => p[0] === k)[2]; };
+const curPal = () => root.dataset.ton || (root.dataset.pal === 'bardhe' ? 'bardhe' : 'e1');
 function setPal(k, auto) {
-  if (!PALS.some(p => p[0] === k)) k = 'ikona';
-  if (k === 'bardhe' && root.dataset.pal !== 'bardhe') store.set('palBack', root.dataset.pal);
+  k = palKey(k);
+  if (k === 'bardhe' && curPal() !== 'bardhe') store.set('palBack', curPal());
   palPaint(k); store.set('auto', !!auto); store.set('pal', k); store.set('theme', root.dataset.theme);
+  // Cilësimet open: the swatches, the name and "Pamja" always say the same
+  document.querySelectorAll('.pals').forEach(b => { b.querySelectorAll('.palsw').forEach(x => x.setAttribute('aria-pressed', x.dataset.pal === k)); const n = b.nextElementSibling; if (n && n.classList.contains('palname')) n.textContent = PALS.find(p => p[0] === k)[1]; });
+  const t = auto ? 'auto' : k === 'bardhe' ? 'light' : 'dark'; document.querySelectorAll('.setsec [data-t]').forEach(x => x.setAttribute('aria-pressed', (x.dataset.t === 'light' || x.dataset.t === 'dark' ? x.dataset.t : 'auto') === t));
 }
-const curPal = () => root.dataset.pal || 'ikona';
-if (!/[?&]pal=/.test(location.search) && !store.get('auto', false) && store.get('pal', 'ikona') !== curPal()) { const o = store.get('pal', ''); setPal(curPal()); if (curPal() === 'bardhe') store.set('palBack', { zeze: 'zeze', jeshile: 'mint', kuqe: 'metal', bordo: 'metal', kuqezi: 'metal' }[o] || 'ikona'); }
+// "Si telefoni": the own dark colour is remembered for the moon, and the look follows the phone also while the app is open
+if (store.get('auto', false)) { const o = palKey(store.get('pal', 'e1')); if (curPal() === 'bardhe' && o !== 'bardhe') store.set('palBack', o); }
+try { matchMedia('(prefers-color-scheme:light)').addEventListener('change', e => { if (store.get('auto', false)) setPal(e.matches ? 'bardhe' : curPal() === 'bardhe' ? store.get('palBack', null) || 'e6' : curPal(), true); }); } catch (e) {}
+if (!/[?&]pal=/.test(location.search) && !store.get('auto', false) && store.get('pal', 'e1') !== curPal()) { const o = store.get('pal', ''); setPal(curPal()); if (curPal() === 'bardhe' && o && palKey(o) !== 'bardhe') store.set('palBack', palKey(o)); }
 palPaint(curPal());
-const palHTML = () => `<div class="pals" role="group" aria-label="Ngjyra e aplikacionit">${PALS.map(([k, n, g]) =>
-  `<button type="button" class="palsw" data-pal="${k}" aria-pressed="${curPal() === k}" aria-label="${n}" title="${n}" style="background:${g}"></button>`).join('')}</div>
+const palHTML = () => `<div class="pals" role="group" aria-label="Ngjyra e aplikacionit">${PALS.map(([k, n]) =>
+  `<button type="button" class="palsw" data-pal="${k}" aria-pressed="${curPal() === k}" aria-label="${n}" title="${n}"${k === 'bardhe' ? ' style="background:linear-gradient(135deg,#ffffff,#e9e7e2)"' : ''}></button>`).join('')}</div>
   <p class="palname">${(PALS.find(p => p[0] === curPal()) || PALS[0])[1]}</p>`;
 document.addEventListener('click', e => {
   const b = e.target.closest('.palsw'); if (!b) return;
@@ -79,6 +83,7 @@ const PH = [
 const now = new Date(), hr = now.getHours() + now.getMinutes() / 60;
 const phase = PH.filter(p => p.from <= hr).pop();
 const mode = (hr >= 3 && hr < 14) ? 'm' : 'e';
+const modeNow = () => { const h = new Date().getHours(); return (h >= 3 && h < 14) ? 'm' : 'e'; };
 
 window.HX.phase = phase; window.HX.hr = hr;
 
@@ -427,8 +432,9 @@ function hkBan(k, em, w, sub, idx) {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('#tDhikr [data-dm],#heroGo [data-dm]'); if (!b) return;
-  dMode = b.dataset.dm; location.hash = '#dhikri';
-  const go = () => window.HXW ? setTimeout(go, 60) : (dhikr(), $('#dhGo').click()); setTimeout(go, 350);
+  dMode = b.dataset.dm; dPick = 1; location.hash = '#dhikri';
+  const go = () => { if (window.HXW) { setTimeout(go, 60); return; } if (cur !== 'dhikri' || plGet('dhikri')) return;   // the router has already opened the place where he stopped
+    dhikr(); $('#dhGo').click(); }; setTimeout(go, 350);
 });
 function homeCountTile() {
   if (!$('#tCount')) return;   // user 12 Dec: not on Kreu any more (Numëruesi is in the menu)
@@ -479,7 +485,9 @@ const refList = m => { if (m in REFX) return REFX[m]; const D = window.DH_REF ||
   return (REFX[m] = D[m === 'm' ? 'end' : m === 's' ? 'send' : 'eend'] ? head : head.concat(MBD.filter(x => !ids.has(x.id) && (x.w === 'me' || x.w === m || x.w === 'd')))); };
 // user 8 Dec: in Macedonian the dhikr comes from his book "Секојдневен зикр и дови" (data/mk_dua.js: morning, evening, before sleep)
 const dItems = m => (LANG === 'mk' && window.DH_MK && window.DH_MK[m]) || refList(m) || MBD.filter(x => x.w === 'me' || x.w === m || x.w === 'd');
-const dKey = m => 'dh2-' + today() + '-' + m;
+// the day of the dhikr goes until 03:00 (like modeNow): who reads before sleep and passes midnight keeps his place and his marks
+const dDay = () => { const d = new Date(Date.now() - 108e5); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const dKey = m => 'dh2-' + dDay() + '-' + m;
 const dState = m => store.get(dKey(m), {});
 let dMode = mode;
 // user 2 Dec: the adhkar follow one another DOWNWARDS (rolling): every dhikr is a full page in one long column; when its count
@@ -520,9 +528,10 @@ const dIcon = d => { const s = ((d.ti || '') + ' ' + (/kuran|кур/i.test(d.src
     : /gjum|flejm|fle |спие/.test(s) ? 'gjumi' : /salavat|muhamed|мухамед/.test(s) ? 'dhikri' : /zgjuam|mëngjes|осамн|утро/.test(s) && dMode === 'm' ? 'mengjesi' : /mbrëmj|вечер/.test(s) && dMode === 'e' ? 'mbremja' : 'duart'; };
 // user 30 Dec 2026 ("pa ngecje"): the first cards at once, the others in small pieces while the phone is free
 window.HX.idle = (f, ms) => window.requestIdleCallback ? requestIdleCallback(f, { timeout: ms || 300 }) : setTimeout(f, 30);
-let dRest = [], dGen = 0;
+let dRest = [], dGen = 0, dShown = '', dPick = 0;   // dShown = day + part (morning / evening / sleep) that stands on the page now; dPick = he chose the part himself on Kreu
 const dMore = all => { if (!dRest.length) return; $('#dl').insertAdjacentHTML('beforeend', dRest.splice(0, all ? 99 : 1).join('')); };
 function dhikr() {
+  dShown = dDay() + dMode;
   $('#segM').setAttribute('aria-pressed', dMode === 'm'); $('#segE').setAttribute('aria-pressed', dMode === 'e'); $('#segS').setAttribute('aria-pressed', dMode === 's');
   const W = dMode === 'm' ? 'MËNGJESIT' : dMode === 's' ? 'GJUMIT' : 'MBRËMJES';
   $('#dhTitle').textContent = W; $('#dhEcho').textContent = W; $('#v-dhikri .dw-k').textContent = dMode === 's' ? 'Dhikri para' : 'Dhikri i';
@@ -576,7 +585,7 @@ $('#dl').addEventListener('click', e => {
 $('#segM').onclick = () => { dMode = 'm'; dhikr(); };
 $('#segE').onclick = () => { dMode = 'e'; dhikr(); };
 $('#segS').onclick = () => { dMode = 's'; dhikr(); };
-$('#dhReset').onclick = () => { store.set(dKey(dMode), {}); dhikr(); homeDhikrTile(); };
+$('#dhReset').onclick = () => { plDrop(); store.set(dKey(dMode), {}); dhikr(); homeDhikrTile(); };
 $('#dhGo').onclick = () => { const items = dItems(dMode), st = dState(dMode); const f = items.findIndex(x => (st[x.id] || 0) < x.x); dScroll(f < 0 ? 0 : f); };
 
 /* ---------- counter (1 Dec 2026, user rule 3): pinned paper notes on a board, one per dhikr word,
@@ -751,7 +760,7 @@ $('#btnSearch').onclick = () => {
     V.videos.forEach((v, i) => vIdx[i] && w.every(x => vIdx[i].includes(x)) && r.push(`<button class="sitem" data-vid="${v.id}" data-s="${v.s}"><span class="k">Video</span><span>${esc(v.t)}</span></button>`));
     $('#gsr').innerHTML = r.slice(0, 60).join('') || '<p class="empty" style="padding:12px">Asgjë.</p>';
   };
-  $('#gsr').onclick = e => { const a = e.target.closest('a.sitem'); if (a) { closeModal(); if (a.dataset.gs === 'h') $('#hq').value = inp.value; else $('#aq').value = inp.value; setTimeout(() => { ($('#hq').value ? $('#hq') : $('#aq')).dispatchEvent(new Event('input')); }, 30); } };
+  $('#gsr').onclick = e => { const a = e.target.closest('a.sitem'); if (a) { closeModal(); plT++; PLM[a.dataset.gs === 'h' ? 'hadithe' : 'kuran'] = null; if (a.dataset.gs === 'h') $('#hq').value = inp.value; else $('#aq').value = inp.value; setTimeout(() => $(a.dataset.gs === 'h' ? '#hq' : '#aq').dispatchEvent(new Event('input')), 30); } };
 };
 
 
@@ -937,6 +946,45 @@ function toTop() {
   if (window.scrollY > 0) window.scrollTo(0, 0);
   setTimeout(() => { de.style.scrollBehavior = ''; }, 50);
 }
+// user 1 Jan 2027: leave the dhikr at page 2-3, look at Kreu how long until the prayer, come back = the SAME place, never from the beginning.
+// The card at the top of the screen and its distance are kept (not pixels: the texts load in pieces). Dhikri keeps it on the phone too
+// (the app may be closed meanwhile), for the same day; Lutjet, Hadithe and Kur'ani while the app is open. Kreu, Namazi… open at the top as before.
+const PLC = { dhikri: '#dl .dk', duate: '#duList .dtk, #duList .envs > *', hadithe: '#hl > *:not(.lv-more)', kuran: '#al > *:not(.lv-more)' }, PLM = {};
+let plK = '', plT = 0, dLast = null;   // dLast = the list he read last (also past midnight)
+const plKey = h => h === 'dhikri' ? 'dhikri-' + dMode : h === 'duate' ? location.hash.replace('#duate-r-', '#duate-') : h;
+const plPut = (k, v) => { PLM[k] = v; if (k.startsWith('dhikri-')) { const a = store.get('dhPl', null), o = a && a.d === dDay() ? a : { d: dDay(), p: {} }; o.p[k.slice(7)] = v; o.l = k.slice(7); o.t = Date.now(); store.set('dhPl', o); } };
+// which part opens when he did not choose it himself: the one he was reading (also just before bed, after the app was closed);
+// after more than an hour away, or on a new day, the one that fits the time now (the evening reminder opens the evening dhikr)
+function dAuto() {
+  if (dPick) { dPick = 0; return; }
+  const s0 = store.get('dhPl', null), a = dLast && (!s0 || dLast.t >= s0.t) ? dLast : s0, age = a ? Date.now() - a.t : 9e9;
+  const near = a && age >= 0 && (age < 36e5 || a.l === 's' && modeNow() === 'e' && age < 216e5);   // the sleep dhikr stays the sleep dhikr for the evening, also past midnight
+  if (near) { if (!dShown) dMode = a.l; } else if (!dShown || !dShown.startsWith(dDay()) || a) dMode = modeNow();
+}
+const plDrop = () => plPut('dhikri-' + dMode, null);
+const plGet = h => { if (!PLC[h]) return null; if (h !== 'dhikri') { const v = PLM[plKey(h)]; return v && (h !== 'duate' || (v.q || '') === $('#duQ').value.trim()) ? v : null; } const a = store.get('dhPl', null); return a && a.d === dDay() && a.p[dMode] || null; };
+function plSave() {   // the page that is being left (or the app goes to the background)
+  if (!PLC[cur] || !plK || window.HXW) return;
+  if (cur === 'dhikri') dLast = { l: dMode, t: Date.now() };
+  const k = cur === 'dhikri' ? 'dhikri-' + dMode : plK; if (cur === 'dhikri' && dShown !== dDay() + dMode) return;
+  if (scrollY < 60) { plPut(k, null); return; }
+  const L = $$(PLC[cur]);
+  for (let i = 0; i < L.length; i++) { const r = L[i].getBoundingClientRect(); if (r.height && r.bottom > 110) { plPut(k, { i, o: Math.round(r.top), q: cur === 'duate' ? $('#duQ').value.trim() : '' }); return; } }
+}
+function plGo(h, v) {
+  if (h === 'dhikri') dMore(1);
+  const g = ++plT, de = document.documentElement, el = () => $$(PLC[h])[v.i]; if (!el()) { toTop(); return; }
+  let hand = 0; const mine = () => { hand = 1; }, ev = ['touchstart', 'wheel', 'keydown', 'mousedown']; ev.forEach(x => addEventListener(x, mine, { once: true, passive: true }));
+  const put = () => { const e = el(); if (hand || g !== plT || cur !== h || !e) return; const d = e.getBoundingClientRect().top - v.o; if (Math.abs(d) < 2) return;
+    de.style.scrollBehavior = 'auto'; try { window.scrollTo({ top: scrollY + d, left: 0, behavior: 'instant' }); } catch (_) { window.scrollTo(0, scrollY + d); } setTimeout(() => { de.style.scrollBehavior = ''; }, 50); };
+  put(); requestAnimationFrame(put); [90, 260, 600, 1100].forEach(t => setTimeout(put, t)); setTimeout(() => ev.forEach(x => removeEventListener(x, mine)), 1200);   // again when the Arabic letters have come
+}
+addEventListener('pagehide', plSave); document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { plSave(); return; }
+  if (cur !== 'dhikri' || window.HXW) return; const a = store.get('dhPl', null);   // back in the app, still on Dhikri: a new day or more than an hour away = the list that fits now
+  if (dShown.startsWith(dDay()) && !(a && Date.now() - a.t > 36e5)) return;
+  dAuto(); if (dShown === dDay() + dMode) return; dhikr(); plK = plKey('dhikri'); const v = plGet('dhikri'); if (v) plGo('dhikri', v); else toTop();
+});
 const VIEWS = ['kreu', 'namazi', 'kalendari', 'kibla', 'hadithe', 'kuran', 'mushaf', 'duate', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio', 'hoxha'];
 const built = {};
 let cur = '', first = 1;
@@ -948,7 +996,7 @@ function route() {
   if (h.startsWith('duate-')) { sub = h.slice(6); h = 'duate'; }
   if (h === 'numeruesi-salavat') { h = 'numeruesi'; cPh = 6; store.set('cph', 6); if (built.numeruesi) counter(); }
   if (!VIEWS.includes(h)) h = 'kreu';
-  cur = h;
+  plSave(); plT++; cur = h; plK = plKey(h);
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + h));
   const navH = h === 'mushaf' ? 'kuran' : h === 'duate' || h === 'numeruesi' ? 'dhikri' : h === 'kibla' || h === 'kalendari' ? 'namazi' : h === 'hoxha' ? 'video' : h;
   $$('.nav a, .tabs a').forEach(a => a.getAttribute('href') === '#' + navH ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
@@ -960,7 +1008,6 @@ function route() {
     if (h === 'kuran') { listView({ items: C.A, card: ayahCard, listEl: $('#al'), filterEl: $('#af'), searchEl: $('#aq') });
       const g = k => V.groups.find(x => x.k === k);
       $('#quranLinks').innerHTML = [['komplet', 'Komplet Kur’ani me titra shqip'], ['quran', 'Recitime kur’anore'], ['dua', 'Dua me titra shqip']].map(([k, l]) => g(k) && g(k).pl ? `<a class="btn btn-line" href="https://www.youtube.com/playlist?list=${g(k).pl}" target="_blank" rel="noopener">${ICON.yt}${l} ↗</a>` : '').join(''); }
-    if (h === 'dhikri') dhikr();
     if (h === 'numeruesi') counter();
     if (h === 'video') videos();
     if (h === 'thenie') { location.replace('#studio'); return; }
@@ -975,10 +1022,11 @@ function route() {
   if (h === 'namazi' && window.HX.namaziOpen) window.HX.namaziOpen();
   if (h === 'kalendari' && window.HX.kalendariOpen) window.HX.kalendariOpen();
   if (h === 'mushaf' && window.HX.mushafOpen) window.HX.mushafOpen(sub);
-  if (h === 'duate' && window.HX.duateOpen) window.HX.duateOpen(sub);
+  if (h === 'duate' && window.HX.duateOpen) window.HX.duateOpen(plGet(h) ? sub.replace(/^r-/, '') : sub);   // his place is known: no jump to the start of the ticket
+  if (h === 'dhikri') { dAuto(); if (dShown !== dDay() + dMode) dhikr(); plK = plKey(h); }
   if (h === 'dhikri' && window.HX.duQuickPaint) window.HX.duQuickPaint();
   if (h === 'kuran') kuResume();
-  if (first) { first = 0; try { history.scrollRestoration = 'manual'; } catch (e) {} } else toTop();   // opening: already at the top, no extra layout
+  if (first) { first = 0; try { history.scrollRestoration = 'manual'; } catch (e) {} if (plGet(h)) plGo(h, plGet(h)); } else if (plGet(h)) plGo(h, plGet(h)); else toTop();   // opening: already at the top, no extra layout
 }
 window.HX.vReady = () => { vIx = null; if (cur === 'video' && built.video) vRender(); };   // the video list has come
 window.HX.ready = () => { window.HXW = 0; if (cur !== 'kreu') route(); };

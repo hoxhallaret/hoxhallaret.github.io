@@ -257,8 +257,8 @@ addEventListener('hashchange', () => { if (!own && follow && inBook()) setFollow
 
 /* ---------- the bar above the tabs ---------- */
 // first dot = the colour that suits the look (user 30 Dec 2026: never green in the brown look); the dots that look the same as it, or do not suit, are hidden there
-const AUC = { ikona: ['#ffe63d', 'v'], baker: ['#ffb03b', 'go'], qielli: ['#4fe9ff', ''], celik: ['#4fe9ff', ''], roze: ['#ffe63d', 'v'], metal: ['#ffb03b', 'go'], vjollce: ['#ffe14d', 'v'], holo: ['#ffe14d', 'v'], perendim: ['#ffe63d', 'v'], smerald: ['#ffe63d', 'v'], mint: ['#ffe63d', 'v'], tyrkez: ['#ffe63d', 'v'], bardhe: ['#008a47', 'g'] };
-const auc = () => AUC[document.documentElement.dataset.pal] || ['#3dffa0', 'g'];
+const AUC = { e1: ['#ffe14d', 'v'], e2: ['#4fe9ff', ''], e3: ['#ffe63d', 'v'], e4: ['#ffe63d', 'v'], e5: ['#ffe14d', 'v'], ikona: ['#ffe63d', 'v'], baker: ['#ffb03b', 'go'], qielli: ['#4fe9ff', ''], celik: ['#4fe9ff', ''], roze: ['#ffe63d', 'v'], metal: ['#ffb03b', 'go'], vjollce: ['#ffe14d', 'v'], holo: ['#ffe14d', 'v'], perendim: ['#ffe63d', 'v'], smerald: ['#ffe63d', 'v'], mint: ['#ffe63d', 'v'], tyrkez: ['#ffe63d', 'v'], bardhe: ['#008a47', 'g'] };
+const auc = () => AUC[document.documentElement.dataset.ton || document.documentElement.dataset.pal] || ['#3dffa0', 'g'];
 const wc = () => { const c = store.get('rzCol', ''); return c && 'gpvo'.includes(c) && !auc()[1].includes(c) ? c : 'a'; };
 const wcSet = () => { const D = document.documentElement, A = auc(), w = wc(); D.style.setProperty('--rza', A[0]); if (D.dataset.rzc !== w) D.dataset.rzc = w; if (bar) bar.querySelectorAll('[data-wcol]').forEach(x => { const k = x.dataset.wcol; x.hidden = A[1].includes(k); x.setAttribute('aria-pressed', k === w); }); };
 if (window.MutationObserver) new MutationObserver(wcSet).observe(document.documentElement, { attributes: true, attributeFilter: ['data-pal'] });

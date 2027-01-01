@@ -286,7 +286,7 @@ window.HX.scheduleNotifs = scheduleNotifs;
 const wPost = m => { try { window.webkit.messageHandlers.hx.postMessage(m); return true; } catch (e) { return false; } };
 // the letters of the widgets are always white: the black and the white look get a soft dark ground
 const wCol = () => { const R = document.documentElement, pal = R.dataset.pal || 'ikona', cs = getComputedStyle(R), v = (n, f) => cs.getPropertyValue(n).trim() || f;
-  return pal === 'zeze' ? ['#141518', '#FFFFFF'] : pal === 'bardhe' ? ['#34363B', '#FFFFFF'] : [v('--p5-0E3A5A', '#0E3A5A'), v('--p5-86BFDF', '#86BFDF')]; };
+  return R.dataset.ton && R.dataset.ton !== 'e6' ? [v('--zP', '#33190f').toUpperCase(), v('--zN', '#dd9873').toUpperCase()] : pal === 'zeze' ? ['#141518', '#FFFFFF'] : pal === 'bardhe' ? ['#34363B', '#FFFFFF'] : [v('--p5-0E3A5A', '#0E3A5A'), v('--p5-86BFDF', '#86BFDF')]; };
 /* user 30 Dec 2026: "ta vendosësh në ekran aplikacionin edhe të bën kujtesë me hadithe, ajete … pa ikonë like, koment; praktik, modern".
    The phone gets the short ayat / hadith (data/ekran.js) and shows them itself: widget + quiet reminder on the lock screen, without internet. */
 const ekSet = () => Object.assign({ on: false, k: 'b', e: 3 }, store.get('ekr', {}));
@@ -304,7 +304,7 @@ window.HX.ek = { get: ekSet, set: (k, v) => { const o = ekSet(); o[k] = v; store
 setTimeout(ekSend, 5000); document.addEventListener('visibilitychange', () => ekSend());
 async function widgetSend() {
   if (!window.HX_APP) return;
-  const k = city || defaultCity(), mk = window.HX.lang === 'mk', R = document.documentElement, pal = R.dataset.pal || 'ikona';
+  const k = city || defaultCity(), mk = window.HX.lang === 'mk', R = document.documentElement, pal = R.dataset.ton || R.dataset.pal || 'e1';
   const d0 = new Date(); d0.setHours(12, 0, 0, 0);
   const sig = [k, mk, pal, ym(d0), d0.getDate()].join('|'); if (widgetSend.sig === sig) return; widgetSend.sig = sig;
   const d = []; try { await loadCity(k); } catch (e) {}
