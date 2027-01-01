@@ -211,18 +211,14 @@ async function scheduleNotifs() {
         const b = new Date(at.getTime() + 15 * 60000);
         if (b.getTime() > now + 30000) items.push({ at: Math.floor(b.getTime() / 1000), hash: 'dhikri',
           title: mk ? 'Утрински зикр' : 'Dhikri i mëngjesit', icon: 'dhikrm',
-          body: mk ? 'По сабах намазот, време е за утринскиот зикр.' : 'Pas namazit të sabahut, koha për dhikrin e mëngjesit.',
-          kicker: mk ? 'ПО САБАХ НАМАЗОТ' : 'PAS NAMAZIT TË SABAHUT', big: mk ? 'Утрински зикр' : 'Dhikri i mëngjesit',
-          sub: mk ? 'Време е за утринскиот зикр' : 'Koha për dhikrin e mëngjesit' });
+          body: '', kicker: '', big: mk ? 'Утрински зикр' : 'Dhikri i mëngjesit', sub: '' });   // user 1 Jan 2027: ONLY the title, nothing else
       }
       // evening dhikr reminder 30 minutes before Akshami (user 29 Nov); tapping it opens the evening dhikr
       if (p === 'akshami' && st.dhikr !== false) {
         const b = new Date(at.getTime() - 30 * 60000);
         if (b.getTime() > now + 30000) items.push({ at: Math.floor(b.getTime() / 1000), hash: 'dhikri',
           title: mk ? 'Вечерен зикр' : 'Dhikri i mbrëmjes', icon: 'dhikre',
-          body: mk ? `За 30 минути влегува Акшам (${t[p]}). Време е за вечерниот зикр.` : `Pas 30 minutash hyn Akshami (${t[p]}). Koha për dhikrin e mbrëmjes.`,
-          kicker: mk ? 'ЗА 30 МИНУТИ АКШАМ' : 'PAS 30 MINUTASH AKSHAMI', big: mk ? 'Вечерен зикр' : 'Dhikri i mbrëmjes',
-          sub: mk ? `Акшам влегува во ${t[p]}` : `Akshami hyn në ${t[p]}` });
+          body: '', kicker: '', big: mk ? 'Вечерен зикр' : 'Dhikri i mbrëmjes', sub: '' });   // user 1 Jan 2027: "shkruaj veç dhikri i mbrëmjes"
       }
       if (at.getTime() > now + 30000) items.push({ at: Math.floor(at.getTime() / 1000), title,
         body: `${mk ? 'Езанот повикува' : 'Ezani po thërret'} · ${place}`, kicker, big: name, sub: `${t[p]} · ${place}`, icon: p, ez: st.snd === 'tel' ? 0 : 1 });
