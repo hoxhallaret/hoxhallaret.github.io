@@ -128,6 +128,7 @@ function again() { if (!cur || !cur.bad) return; if (navigator.onLine || inPh(cu
 addEventListener('online', () => setTimeout(again, 500));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && cur && au) { if (cur.blk) { cur.blk = 0; const p = au.play(); if (p) p.catch(() => {}); } again(); if (reload && au.paused) reload(); } });
 function play(n, r, t) {
+  if (window.HX.hsStop) window.HX.hsStop();   // a story (histori.js) never sounds together with the Qur'an
   const a = audio(), my = ++tok; if (cur && !a.paused) remember(true);
   r = r || rec; const k = r + '/' + n; if (t == null) { const l = list().find(x => x.r === r && x.n === n); t = l && l.d && l.t < l.d - 5 ? l.t : 0; }
   cur = { r, n, d: 0 }; rec = r; store.set('rzR', r); want = t || 0;

@@ -985,7 +985,7 @@ addEventListener('pagehide', plSave); document.addEventListener('visibilitychang
   if (dShown.startsWith(dDay()) && !(a && Date.now() - a.t > 36e5)) return;
   dAuto(); if (dShown === dDay() + dMode) return; dhikr(); plK = plKey('dhikri'); const v = plGet('dhikri'); if (v) plGo('dhikri', v); else toTop();
 });
-const VIEWS = ['kreu', 'namazi', 'kalendari', 'kibla', 'hadithe', 'kuran', 'mushaf', 'duate', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio', 'hoxha'];
+const VIEWS = ['kreu', 'namazi', 'kalendari', 'kibla', 'hadithe', 'kuran', 'mushaf', 'duate', 'dhikri', 'numeruesi', 'video', 'thenie', 'studio', 'hoxha', 'histori'];
 const built = {};
 let cur = '', first = 1;
 function route() {
@@ -998,7 +998,7 @@ function route() {
   if (!VIEWS.includes(h)) h = 'kreu';
   plSave(); plT++; cur = h; plK = plKey(h);
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + h));
-  const navH = h === 'mushaf' ? 'kuran' : h === 'duate' || h === 'numeruesi' ? 'dhikri' : h === 'kibla' || h === 'kalendari' ? 'namazi' : h === 'hoxha' ? 'video' : h;
+  const navH = h === 'mushaf' ? 'kuran' : h === 'duate' || h === 'numeruesi' ? 'dhikri' : h === 'kibla' || h === 'kalendari' ? 'namazi' : h === 'hoxha' ? 'video' : h === 'histori' ? 'kreu' : h;
   $$('.nav a, .tabs a').forEach(a => a.getAttribute('href') === '#' + navH ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (window.HXW && h !== 'kreu') { toTop(); return; }   // the page's own files are still coming (HX.ready opens it)
   if (!built[h]) {
@@ -1017,6 +1017,7 @@ function route() {
   if (h === 'video' && sub) { if (sub.startsWith('hx-')) { vHx = sub.slice(3); vTp = ''; } else vTp = V.topics.some(t => t.k === sub) ? sub : ''; vShown = 36; videos();
     const on = $('#vhf [aria-pressed="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' }); }
   if (h === 'hoxha') hoxhaPage(sub);
+  if (h === 'histori' && window.HX.historiOpen) window.HX.historiOpen();
   if (h === 'studio' && window.HX.studioOpen) window.HX.studioOpen();
   if (h === 'kibla' && window.HX.kiblaOpen) window.HX.kiblaOpen();
   if (h === 'namazi' && window.HX.namaziOpen) window.HX.namaziOpen();
