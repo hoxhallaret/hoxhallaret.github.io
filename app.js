@@ -813,7 +813,7 @@ function hoxhaPage(k) {
       <div class="pf-who"><small>${P.pre || 'Hoxhë'}</small><h1>${esc(P.name)}</h1><p>${esc(P.sub)}</p></div>
       <div class="pf-acts">
         ${n ? `<a class="btn btn-sun" href="#video-hx-${k}">${PLAY}Ligjëratat <em>${n}</em></a>` : ''}
-        ${g && g.pl ? `<a class="btn btn-line" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener">${ICON.yt}Në YouTube ↗</a>` : ''}
+        ${g && g.pl ? `<a class="btn btn-line" href="https://www.youtube.com/playlist?list=${encodeURIComponent(g.pl)}" target="_blank" rel="noopener">${ICON.yt}Në YouTube ↗</a>` : P.yt ? `<a class="btn btn-line" href="${esc(P.yt)}" target="_blank" rel="noopener">${ICON.yt}Në YouTube ↗</a>` : ''}
       </div>
       <div class="pf-facts">${P.facts.map(([a, b]) => `<div class="pf-fact"><small>${esc(a)}</small><b>${esc(b)}</b></div>`).join('')}</div>
       ${P.sec.map(sec).join('')}
