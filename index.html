@@ -378,7 +378,7 @@ try { if (localStorage.getItem('hx-lang') === '"mk"') document.write('<script sr
 <script type="hx/later" src="duate.js?v=23"></script>
 <script type="hx/later" src="studio.js?v=29"></script>
 <script type="hx/later" src="data/places.js?v=20"></script>
-<script type="hx/later" src="kibla.js?v=20"></script>
+<script type="hx/later" src="kibla.js?v=21"></script>
 <script type="hx/later" src="data/hixhri.js?v=1"></script>
 <script type="hx/later" src="kalendari.js?v=8"></script>
 <script type="hx/later" src="fx.js?v=5"></script>
@@ -388,7 +388,8 @@ try { if (localStorage.getItem('hx-lang') === '"mk"') document.write('<script sr
 <script type="hx/later" src="settings.js?v=17"></script>
 <script>
 (function(){var D=document,L=[].map.call(D.querySelectorAll('script[type="hx/later"]'),function(s){return s.getAttribute('src')});
-if(window.HXF)L.sort(function(a,b){return (b.indexOf('onboarding')===0)-(a.indexOf('onboarding')===0)});
+/* never sort() here: browsers before 2018 (Android 7-9) mix up the order of equal items, and then a file runs before its data */
+if(window.HXF){var F=function(u){return u.indexOf('onboarding')===0};L=L.filter(F).concat(L.filter(function(u){return !F(u)}))}
 if(!window.HXW){D.write(L.map(function(u){return '<script src="'+u+'"><\/script>'}).join(''));return}
 var sb=D.getElementById('btnSettings'),want=0,tap=function(){want=1};sb.addEventListener('click',tap);
 function go(){var n=L.length,end=function(){if(--n)return;sb.removeEventListener('click',tap);window.HX.ready();if(want)window.HX.openSettings&&window.HX.openSettings()};

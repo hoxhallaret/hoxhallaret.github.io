@@ -3,10 +3,13 @@
 'use strict';
 const { $, esc, toast, store } = window.HX;
 const KAABA = [21.422487, 39.826206];
-const P = window.PLACES;
+let P = window.PLACES || { p: [] }, idx = [];
 const norm = s => String(s).toLowerCase().replace(/dž/g, 'xh').replace(/š/g, 'sh').replace(/ž/g, 'zh').replace(/č/g, 'ç').replace(/ć/g, 'q').replace(/đ/g, 'gj')
   .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’'`]/g, '');
-const idx = P.p.map(r => norm(r[0] + ' ' + r[1]));
+const places = () => { P = window.PLACES || P; idx = P.p.map(r => norm(r[0] + ' ' + r[1])); };
+places();
+// the list of villages did not arrive (seen once on Android 8, first opening): Kibla works without it, and the list is asked for again
+if (!window.PLACES) { const t = document.querySelector('script[src*="data/places.js"]'), s = document.createElement('script'); s.onload = places; s.src = t ? t.getAttribute('src') : 'data/places.js'; document.body.appendChild(s); }
 const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
 const km = (a, b, c, d) => { const h = Math.sin(rad(c - a) / 2) ** 2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(rad(d - b) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
 function bearing(lat, lon) {
