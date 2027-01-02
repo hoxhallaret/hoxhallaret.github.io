@@ -1,23 +1,25 @@
 /* Stories for the road (user 1 Jan 2027: "tani bëj këta filma në aplikacion me buton, edhe me thumbnail: dëgjo histori të vërteta nga Kurani gjatë udhëtimit …
    me klik të shkojnë direkt në YouTube, ose pa internet të dëgjohen").
-   Picture = the film on YouTube. "Dëgjo" = only the voice (our own recording, no nasheed), audio/histori/*.m4a from our site; it is saved on the phone (IndexedDB)
+   Picture = the film on YouTube. "Dëgjo" = the voice together with the nasheed of the film (user 2 Jan 2027; nasheeds by Nuran Asani, credit at the end of the page), audio/histori/*.m4a from our site; it is saved on the phone (IndexedDB)
    and then plays without internet, with the screen off and with the buttons of the car. Nothing loads before he presses. */
 (() => {
 const { $, esc, toast, store } = window.HX, MK = store.get('lang', 'sq') === 'mk', L = (a, b) => MK ? b : a;
 // key, YouTube, seconds, bytes, titles, one line, source, group (0 = stories, 1 = for the heart)
 const S = [
-  ['kopshti', 'p06g7XQREB4', 928, 5740051, 'Pronarët e kopshtit', 'Сопствениците на градината', 'Një kopsht plot me fruta, dhe një plan i fshehtë natën.', 'Градина полна со плодови и таен план во ноќта.', "Kur'ani, El-Kalem 17–33", 'Куран, Ел-Калем 17–33', 0],
-  ['xhulejbibi', '7GMKK0ElEu0', 1220, 7627281, 'Historia e Xhulejbibit', 'Приказната за Џулејбиб', 'Pejgamberi ﷺ tha: “Mua më mungon Xhulejbibi.”', 'Пратеникот ﷺ рече: „Мене ми недостасува Џулејбиб.“', 'Muslimi · Ahmedi', 'Муслим · Ахмед', 0],
-  ['kab', 'iSvtDbbgZBk', 359, 2217849, "Ka'b ibn Maliku", 'Каб ибн Малик', 'E tha të vërtetën, edhe kur ishte e rëndë.', 'Ја кажа вистината, и кога беше тешко.', 'Buhariu · Muslimi', 'Бухари · Муслим', 0],
-  ['shpella', 'pWYYTmX5-oA', 263, 1636928, 'Tre njerëzit në shpellë', 'Тројцата во пештерата', 'Një shkëmb ua mbylli daljen. I shpëtoi lutja.', 'Карпа им го затвори излезот. Ги спаси довата.', 'Buhariu', 'Бухари', 0],
-  ['dherr', '29UaazgFvq4', 221, 1341299, 'Historia e Ebu Dherrit', 'Приказната за Ебу Дер', 'Një rrugë e gjatë, për ta gjetur të vërtetën.', 'Долг пат за да ја најде вистината.', 'Buhariu', 'Бухари', 0],
-  ['tri', 'vhUsSA7zQ-E', 541, 3373628, 'Tri histori të vërteta', 'Три вистински приказни', 'Ai që u pendua. Huaja në det. Tre të sprovuarit.', 'Оној што се покаја. Заемот во морето. Тројцата на искушение.', 'Buhariu · Muslimi', 'Бухари · Муслим', 0],
-  ['reja', 'I8j0fl4-kgY', 175, 1089366, 'Zëri nga reja', 'Гласот од облакот', 'Një re që shkoi te kopshti i një njeriu të mirë.', 'Облак што отиде кон градината на еден добар човек.', 'Muslimi', 'Муслим', 0],
-  ['bosh', 'izpyeFxMnig', 229, 1393618, 'Kur zemra ndihet bosh', 'Кога срцето е празно', 'Fjalë të qeta, për një zemër të lodhur.', 'Тивки зборови за уморно срце.', '', '', 1],
-  ['pendimi', 'u4VleH8_xes', 939, 5836195, 'Sa vite larg Allahut?', 'Колку години далеку од Аллах?', 'Dera e pendimit është e hapur.', 'Вратата на покајанието е отворена.', '', '', 1],
-  ['zemrat', 'kPFWJJUe_00', 588, 3658044, 'Allahu e sheh', 'Аллах гледа', 'Askush nuk të falënderoi? Allahu e sheh.', 'Никој не ти се заблагодари? Аллах гледа.', '', '', 1]
+  ['kopshti', 'p06g7XQREB4', 928, 7677324, 'Pronarët e kopshtit', 'Сопствениците на градината', 'Një kopsht plot me fruta, dhe një plan i fshehtë natën.', 'Градина полна со плодови и таен план во ноќта.', "Kur'ani, El-Kalem 17–33", 'Куран, Ел-Калем 17–33', 0],
+  ['xhulejbibi', '7GMKK0ElEu0', 1220, 10121540, 'Historia e Xhulejbibit', 'Приказната за Џулејбиб', 'Pejgamberi ﷺ tha: “Mua më mungon Xhulejbibi.”', 'Пратеникот ﷺ рече: „Мене ми недостасува Џулејбиб.“', 'Muslimi · Ahmedi', 'Муслим · Ахмед', 0],
+  ['kab', 'iSvtDbbgZBk', 359, 2974208, "Ka'b ibn Maliku", 'Каб ибн Малик', 'E tha të vërtetën, edhe kur ishte e rëndë.', 'Ја кажа вистината, и кога беше тешко.', 'Buhariu · Muslimi', 'Бухари · Муслим', 0],
+  ['shpella', 'pWYYTmX5-oA', 263, 2183167, 'Tre njerëzit në shpellë', 'Тројцата во пештерата', 'Një shkëmb ua mbylli daljen. I shpëtoi lutja.', 'Карпа им го затвори излезот. Ги спаси довата.', 'Buhariu', 'Бухари', 0],
+  ['dherr', '29UaazgFvq4', 221, 1834690, 'Historia e Ebu Dherrit', 'Приказната за Ебу Дер', 'Një rrugë e gjatë, për ta gjetur të vërtetën.', 'Долг пат за да ја најде вистината.', 'Buhariu', 'Бухари', 0],
+  ['tri', 'vhUsSA7zQ-E', 541, 4487982, 'Tri histori të vërteta', 'Три вистински приказни', 'Ai që u pendua. Huaja në det. Tre të sprovuarit.', 'Оној што се покаја. Заемот во морето. Тројцата на искушение.', 'Buhariu · Muslimi', 'Бухари · Муслим', 0],
+  ['reja', 'I8j0fl4-kgY', 175, 1447468, 'Zëri nga reja', 'Гласот од облакот', 'Një re që shkoi te kopshti i një njeriu të mirë.', 'Облак што отиде кон градината на еден добар човек.', 'Muslimi', 'Муслим', 0],
+  ['bosh', 'izpyeFxMnig', 229, 1904874, 'Kur zemra ndihet bosh', 'Кога срцето е празно', 'Fjalë të qeta, për një zemër të lodhur.', 'Тивки зборови за уморно срце.', '', '', 1],
+  ['pendimi', 'u4VleH8_xes', 939, 7777322, 'Sa vite larg Allahut?', 'Колку години далеку од Аллах?', 'Dera e pendimit është e hapur.', 'Вратата на покајанието е отворена.', '', '', 1],
+  ['zemrat', 'kPFWJJUe_00', 588, 4868873, 'Allahu e sheh', 'Аллах гледа', 'Askush nuk të falënderoi? Allahu e sheh.', 'Никој не ти се заблагодари? Аллах гледа.', '', '', 1],
+  ['meshira', 'tN1lnl6tEWA', 564, 4658974, 'Mëshira e Allahut', 'Милоста на Аллах', 'Ke gabuar përsëri? Mos e humb shpresën.', 'Повторно згреши? Не губи надеж.', '', '', 1],
+  ['afer', '9V-COKgz33w', 502, 4153679, 'Allahu është afër teje', 'Аллах е блиску до тебе', 'Kur të gjithë të braktisin, Ai të dëgjon.', 'Кога сите ќе те остават, Тој те слуша.', '', '', 1]
 ].map(x => ({ k: x[0], yt: x[1], s: x[2], b: x[3], t: L(x[4], x[5]), p: L(x[6], x[7]), src: L(x[8], x[9]), g: x[10] }));
-const VER = 1, by = k => S.find(x => x.k === k), isApp = !!window.HX_APP;
+const VER = 2, by = k => S.find(x => x.k === k), isApp = !!window.HX_APP;
 const url = k => (isApp ? 'https://hoxhallaret.github.io/' : '') + `audio/histori/${k}.m4a?v=${VER}`, pic = k => `img/histori/${k}.webp?v=1`, tube = x => 'https://www.youtube.com/watch?v=' + x.yt;
 const mm = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const mb = b => Math.max(1, Math.round(b / 1048576)) + ' MB';
@@ -30,13 +32,18 @@ const I = {
 };
 
 /* ---------- saved on the phone ---------- */
-let dbP = null, all = false; const saved = new Set(), busy = {}, ask = {};
+let dbP = null, all = false; const saved = new Set(), busy = {}, ask = {}, at = {};   // at = an older sound still on the phone (it plays until the new one is saved)
 const db = () => dbP || (dbP = new Promise((ok, no) => { const q = indexedDB.open('hx-histori', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }));
 const tx = (m, f) => db().then(d => new Promise((ok, no) => { const t = d.transaction('s', m), q = f(t.objectStore('s')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); }));
 const id = k => k + '@' + VER, cell = () => { const c = navigator.connection; return !!(c && (c.type === 'cellular' || c.saveData)); };
-if ('indexedDB' in window) tx('readonly', s => s.getAllKeys()).then(a => { S.forEach(x => a.includes(id(x.k)) && saved.add(x.k)); const old = a.filter(y => !S.some(x => id(x.k) === y)); if (old.length) tx('readwrite', s => { let q; old.forEach(y => { q = s.delete(y); }); return q; }).catch(() => {}); paint(); }).catch(() => {});
+if ('indexedDB' in window) tx('readonly', s => s.getAllKeys()).then(a => {
+  S.forEach(x => { if (a.includes(id(x.k))) saved.add(x.k); else { const o = a.filter(y => String(y).split('@')[0] === x.k).pop(); if (o) { at[x.k] = o; saved.add(x.k); } } });
+  const old = a.filter(y => !S.some(x => id(x.k) === y || at[x.k] === y)); if (old.length) tx('readwrite', s => { let q; old.forEach(y => { q = s.delete(y); }); return q; }).catch(() => {}); paint(); setTimeout(renew, 15000);
+}).catch(() => {});
+const key0 = k => at[k] || id(k);
+async function renew() { for (const k of Object.keys(at)) { if (!navigator.onLine || cell()) return; await keep(k, 1); } }   // quietly, one by one, only on Wi-Fi
 async function keep(k, quiet) {   // true = it is on the phone
-  if (saved.has(k)) return true; if (busy[k]) return busy[k].p;
+  if (saved.has(k) && !at[k]) return true; if (busy[k]) return busy[k].p;
   if (!navigator.onLine) { if (!quiet) toast(L('Për ta ruajtur duhet internet vetëm një herë.', 'За зачувување е потребен интернет само еднаш.')); return false; }
   const c = busy[k] = { a: window.AbortController ? new AbortController() : null, t: '0%' }; paint();
   return (c.p = (async () => {
@@ -47,7 +54,7 @@ async function keep(k, quiet) {   // true = it is on the phone
       if (q.body && q.body.getReader) { const rd = q.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (Date.now() - sh > 350) { sh = Date.now(); c.t = Math.min(99, Math.floor(got / size * 100)) + '%'; paint(); } } }
       else { const b0 = await q.blob(); parts.push(b0); got = b0.size; }
       if (got < by(k).b * .98) throw 0;   // never half a story
-      const b = new Blob(parts, { type: 'audio/mp4' }); await tx('readwrite', s => s.put(b, id(k))); saved.add(k); good = true;
+      const b = new Blob(parts, { type: 'audio/mp4' }); await tx('readwrite', s => { const q = s.put(b, id(k)); if (at[k]) s.delete(at[k]); return q; }); delete at[k]; saved.add(k); good = true;
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
       new Image().src = pic(k);
       if (!quiet) toast(L('U ruajt. Dëgjohet edhe pa internet.', 'Зачувано. Се слуша и без интернет.'));
@@ -59,11 +66,11 @@ const again2 = k => { if (Date.now() - (ask[k] || 0) < 4000) { ask[k] = 0; retur
 async function saveOne(k) {
   if (busy[k]) { if (busy[k].a) busy[k].a.abort(); return; }
   if (!saved.has(k)) { keep(k); return; } if (!again2(k)) return;
-  try { await tx('readwrite', s => s.delete(id(k))); saved.delete(k); toast(L('U hoq nga telefoni.', 'Избришано од телефонот.')); } catch (e) {} paint();
+  try { await tx('readwrite', s => s.delete(key0(k))); delete at[k]; saved.delete(k); toast(L('U hoq nga telefoni.', 'Избришано од телефонот.')); } catch (e) {} paint();
 }
 async function saveAll() {
   if (all) { all = false; Object.keys(busy).forEach(k => busy[k].a && busy[k].a.abort()); paint(); return; }
-  if (S.every(x => saved.has(x.k))) { if (!again2('*')) return; try { await tx('readwrite', s => s.clear()); saved.clear(); toast(L('U hoqën nga telefoni.', 'Избришани од телефонот.')); } catch (e) {} paint(); return; }
+  if (S.every(x => saved.has(x.k))) { if (!again2('*')) return; try { await tx('readwrite', s => s.clear()); Object.keys(at).forEach(k => delete at[k]); saved.clear(); toast(L('U hoqën nga telefoni.', 'Избришани од телефонот.')); } catch (e) {} paint(); return; }
   if (!navigator.onLine) { keep(S.find(x => !saved.has(x.k)).k); return; }
   all = true; paint();
   for (const x of S) { if (!all) return; if (!await keep(x.k, 1) && all && !await keep(x.k, 1)) break; }
@@ -92,7 +99,7 @@ function audio() {
 const nextK = k => { const i = S.findIndex(x => x.k === k); for (let j = i + 1; j < S.length; j++) if (navigator.onLine || saved.has(S[j].k)) return S[j].k; return ''; };
 function prep() {   // a phone with the screen off lets only an immediate start through: the next one is ready before this one ends
   if (nx && nx.f === cur.k) return; if (nx && nx.u) URL.revokeObjectURL(nx.u); const o = nx = { f: cur.k, k: nextK(cur.k), u: '' }; if (!o.k) return;
-  keep(o.k, 1).then(y => y && nx === o && tx('readonly', s => s.get(id(o.k))).then(b => { if (nx === o && b) o.u = URL.createObjectURL(b); })).catch(() => {});
+  keep(o.k, 1).then(y => (y || saved.has(o.k)) && nx === o && tx('readonly', s => s.get(key0(o.k))).then(b => { if (nx === o && b) o.u = URL.createObjectURL(b); })).catch(() => {});
 }
 function play(k, t) {
   const a = audio(), my = ++tok, x = by(k); if (!x) return; if (cur && !a.paused) remember(true);
@@ -102,7 +109,7 @@ function play(k, t) {
   const go = src => { if (my !== tok) return; a.src = src; const p = a.play(); if (p) p.catch(() => paint()); media(); paint(); };
   const net = () => { if (!navigator.onLine) { toast(L('Për herën e parë duhet internet. Pastaj dëgjohet pa internet.', 'За првпат е потребен интернет. Потоа се слуша без интернет.')); stop(); return; } go(url(k)); setTimeout(() => { if (my === tok && on() && !cell()) keep(k, 1); }, 9000); };
   if (nx && nx.k === k && nx.u) { blobU = nx.u; nx = null; go(blobU); }
-  else if (saved.has(k)) tx('readonly', s => s.get(id(k))).then(b => { if (my !== tok) return; if (!b) { saved.delete(k); net(); return; } blobU = URL.createObjectURL(b); go(blobU); }).catch(net);
+  else if (saved.has(k)) tx('readonly', s => s.get(key0(k))).then(b => { if (my !== tok) return; if (!b) { saved.delete(k); net(); return; } blobU = URL.createObjectURL(b); go(blobU); }).catch(net);
   else net();
   if (old) setTimeout(() => URL.revokeObjectURL(old), 1000);
   remember(true); paint();
@@ -157,7 +164,8 @@ function page() {
   const v = $('#hsPage'); if (!v || v._b) return; v._b = 1;
   v.innerHTML = `<div class="page-head"><span class="eyebrow">${S.length} ${L('histori dhe këshilla', 'приказни и совети')}</span><h1><i>${L('Histori', 'Вистински')}</i> <b>${L('të vërteta', 'приказни')}</b></h1><p>${L('Nga Kurani dhe hadithi, për udhëtimin tënd. Prek foton për ta parë në YouTube, ose dëgjoje këtu, edhe pa internet.', 'Од Куранот и хадисите, за твоето патување. Допри ја сликата за YouTube, или слушај тука, и без интернет. Гласот е на албански јазик.')}</p></div>
   <button type="button" class="rz-in hs-all" data-all="1"></button>
-  <div class="hs-l">${S.filter(x => !x.g).map(card).join('')}</div><h2 class="hs-h"><i>${L('Për', 'За')}</i> <b>${L('zemrën', 'срцето')}</b></h2><div class="hs-l">${S.filter(x => x.g).map(card).join('')}</div>`;
+  <div class="hs-l">${S.filter(x => !x.g).map(card).join('')}</div><h2 class="hs-h"><i>${L('Për', 'За')}</i> <b>${L('zemrën', 'срцето')}</b></h2><div class="hs-l">${S.filter(x => x.g).map(card).join('')}</div>
+  <p class="hs-cr">${L('Nashidet', 'Нашиди')}: <a href="https://www.youtube.com/@nuranasani1988" target="_blank" rel="noopener">Nuran Asani</a> · Palestina, Jannah, Hope of Paradise, Sadaqah, The Morning Wind</p>`;
   v.addEventListener('click', e => {
     if (e.target.closest('[data-all]')) { saveAll(); return; } const c = e.target.closest('.hs-c'); if (!c) return; const k = c.dataset.k;
     if (e.target.closest('[data-yt]')) { if (!navigator.onLine) { e.preventDefault(); toast(L('YouTube hapet me internet. Pa internet prek “Dëgjo”.', 'YouTube се отвора со интернет. Без интернет допри „Слушај“.')); } else if (on()) au.pause(); return; }
