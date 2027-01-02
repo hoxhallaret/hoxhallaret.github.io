@@ -362,7 +362,7 @@ function home() {
   const hd = $('#heroDhikr'); hd.querySelector('span').textContent = mode === 'm' ? 'Dhikri i mëngjesit' : 'Dhikri i mbrëmjes';
   hd.querySelector('svg').outerHTML = mode === 'm' ? ICON.sun : ICON.moon;
   const PRF = window.PROFILES || {}, nHox = new Set(V.groups.map(g => g.k).filter(k => !['quran', 'dua', 'komplet', 'others', 'fillimi'].includes(k)).concat(Object.keys(PRF).filter(k => !PRF[k].dij))).size;   // 24 Dec: with all the profiles
-  $('#heroStats').innerHTML = `<span><b>${C.H.length}</b>hadithe</span><span><b id="statDua">${nDua() || '—'}</b>lutje</span><span><b>${V.n}</b>video</span><span><b>${nHox}</b>hoxhallarë</span>`;
+  // user 2 Jan 2027: "keta hiq … shumë shkrime në një vend": no numbers (hadithe, lutje, video, hoxhallarë) on Kreu
   const d = dayNo(), hi = d % C.H.length, ai = (d * 7 + 3) % C.A.length, h = C.H[hi], a = C.A[ai];
   // user 12 Dec 2026: Hadithi = poster banner + white paper note, the whole text in ONE size (key words in the app colour), nothing repeated
   $('#tHadith').innerHTML = hkBan('Pejgamberi <span class="saw">ﷺ</span>', 'ka thënë', 'Hadithi', 'Hadithi i ditës') + `<div class="hk-note"><div class="note">

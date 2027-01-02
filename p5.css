@@ -220,20 +220,6 @@
 :root[data-pal] .hero .hero-stats.hs-out{grid-template-columns:repeat(4,1fr)!important;padding:8px 2px!important;background:rgba(var(--p5r-144A6E),.7)}
 :root[data-pal] .hero .hs-out>span{padding:6px 4px!important;text-align:center;font-size:11.5px!important}
 :root[data-pal] .hero .hs-out b{font-size:22px!important}
-:root[data-pal] .p5-dk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:720px;margin:10px auto 0}
-:root[data-pal] .p5-dk button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:12px 10px 11px;border:0;border-radius:18px;text-align:left;cursor:pointer;color:var(--p5-F0FAFF);background:linear-gradient(rgba(var(--p5r-2C6890),.82),rgba(var(--p5r-1A5278),.82));box-shadow:inset 0 1px 0 rgba(var(--p5r-F0FAFF),.2),0 14px 30px -16px rgba(var(--p5r-000A0F),.8)}
-:root[data-pal] .p5-dk .ic{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgba(var(--p5r-F0FAFF),.1);color:var(--p5-86BFDF)}
-:root[data-pal] .p5-dk .ic svg{width:19px;height:19px}
-:root[data-pal] .p5-dk .tx{display:grid;gap:3px;min-width:0}
-:root[data-pal] .p5-dk b{font:700 13.5px/1.15 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:root[data-pal] .p5-dk small{font:500 11.5px/1 var(--body);color:var(--p5-86BFDF)}
-:root[data-pal] .p5-dk button.now{background:linear-gradient(160deg,var(--p5-86BFDF),var(--p5-5D9DC1));color:var(--p5-0E3A5A)}
-:root[data-pal] .p5-dk button.now .ic{background:var(--p5-0E3A5A);color:var(--p5-86BFDF)}
-:root[data-pal] .p5-dk button.now small{color:var(--p5-1B4B66)}
-:root[data-pal] .p5-dk button:active{transform:scale(.97)}
-:root[data-pal] .p5-dkh{display:block;max-width:720px;margin:20px auto 0;padding:0 2px;font:700 20px/1.1 var(--display);color:var(--p5-F0FAFF);letter-spacing:-.01em;text-align:left}
-:root[data-pal] .p5-dkh b{font-weight:700}
-:root[data-pal] .p5-dkh span{font-family:PoppinsReg,var(--body);font-weight:400;font-style:normal;color:var(--p5-86BFDF)}
 
 /* user 15 Dec 05:50: rings centred on the hoxha's head (not above it) */
 :root[data-pal] .p5-hox::before{content:none}

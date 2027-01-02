@@ -479,3 +479,5 @@ html:root[data-pal]:not(#q1) .hs-r>.hs-go{flex:1.25;min-width:0;background:var(-
 .hs-r>*:focus-visible,.hs-im:focus-visible,.hs-big:focus-visible{outline:2px solid var(--fg)!important;outline-offset:2px} .rz.hs .rz-s{padding:11px 9px;font-size:12.5px} .hs-on main{padding-bottom:110px}
 @media(max-width:350px){.hs .rz-s[data-h="b"]{display:none!important}.hs-yt svg{display:none}}
 html:root[data-pal="bardhe"]:not(#q1):not(#q2) .hs-r>.hs-go,html:root[data-pal="bardhe"]:not(#q1):not(#q2) .hs-r>.hs-go *{background:#26272b;color:#fff!important;-webkit-text-fill-color:#fff!important} html:root[data-pal="bardhe"]:not(#q1):not(#q2) .hs-r>.hs-go svg{background:none} html[lang="mk"] :is(.hs-s,.hs-t,.hs-p,.hs-c h3,.hs-c p,.hs-h,.hs.rz .rz-nm b){letter-spacing:-.005em!important}
+/* user 2 Jan 2027: numbers + "Dhikret e ditës" gone from Kreu → the Hijri card moves up into their place */
+:root[data-pal]:not(#hxt) #v-kreu>.wrap>#tKl.sec{padding-top:0!important;margin-top:8px!important}

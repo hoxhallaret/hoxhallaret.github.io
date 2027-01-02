@@ -73,16 +73,9 @@
         var m = row.scrollWidth - row.clientWidth, p = m > 0 ? row.scrollLeft / m : 0, n = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
         [].forEach.call(dots.children, function (d, i) { d.className = i === n ? 'on' : ''; });
       }, { passive: true });
-      // user 15 Dec 01:40: "hiqi hoxhallarët nga këtu, vendos dhikret … të jetë sa më praktike" → no hoxhas behind the
-      // numbers; right under them the three dhikr lists, one tap opens the list (same as the Dhikri cards lower on Kreu)
-      var st = $('#heroStats');
-      if (st) { var dk = D.createElement('div'); dk.className = 'p5-dk'; dk.id = 'p5Dk'; st.parentNode.insertBefore(dk, st.nextSibling);
-        // user: "shënoje Dhikret e ditës, pastaj poshtë ajo" → the title first, the three buttons under it
-        var dh = D.createElement('h2'); dh.className = 'p5-dkh'; dh.id = 'p5Dkh'; st.parentNode.insertBefore(dh, dk);
-        dk.onclick = function (e) { var b = e.target.closest('[data-p5dm]'); if (!b) return; var t = D.querySelector('#tDhikr [data-dm="' + b.getAttribute('data-p5dm') + '"]');
-          if (t) t.click(); else location.hash = '#dhikri'; }; }
+      // user 2 Jan 2027: "keta hiq … mos ta lodhë syrin": the numbers and "Dhikret e ditës" are gone; the dhikr has its buttons in the first view
     }
-    paintHox(); paintDk();
+    paintHox();
   }
   var hd = function (k) { var p = PR()[k]; return HEAD[k] || (p && p.hd) || [50, 22]; };   // new profiles carry their own head centre
   var HEAD = {"abdyl":[49.2,28.2],"agim":[61.0,21.3],"ahmed":[46.7,22.8],"amir":[52.8,20.2],"arif":[53.0,20.5],"bajram":[62.0,22.3],"bedri":[44.4,28.6],"bekir":[50.2,20.9],"bexhet":[45.5,23.5],"dauti":[39.1,24.6],"ekrem":[46.8,29.3],"enis":[50.9,18.4],"enver":[45.5,18.6],"erald":[44,24],"ernes":[41.7,21.1],"fatmir":[50.5,24.5],"ferid":[50.1,24.9],"fitim":[46.9,23.3],"hajredin":[46.9,23.1],"hasan":[49.0,26.1],"ismail":[47.1,19.1],"jusuf":[51.1,29.5],"kujtim":[42.5,16.4],"lukman":[49.8,21.0],"mazllam":[45.4,24.8],"metush":[44.5,24.4],"mirel":[53.6,18.2],"muharem":[51.9,18.6],"nehat":[52.2,28.3],"omer":[50.3,22.3],"ramadan":[62,30],"refat":[58.9,28.4],"remzi":[49.3,28.4],"sabahudin":[46.4,18.9],"sabit":[45.4,26.1],"sadullah":[42.2,25.0],"selman":[46.7,26.7],"shefqet":[34.4,28.1],"talha":[49.9,25.7],"uvejs":[44.3,22.8],"vedat":[59.8,20.8],"xheladin":[51.9,27.5],"zekerija":[48.4,22.4],"zeki":[48.8,27.0]};
@@ -107,20 +100,6 @@
   }
   var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg>'.replace(/(\.\d)00/g, '$1');
   var EYX = EYE.replace('</svg>', '<path d="M4 20 20 4"/></svg>');
-  // two-tone solid icons, one family with the bottom bar (user 30 Dec 2026: "më modern, më të bukur")
-  var IC = { m: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5.2"/><g opacity=".5">' + [0, 45, 90, 135, 180, 225, 270, 315].map(function (r) { return '<rect x="10.9" y="1.5" width="2.2" height="3.7" rx="1.1" transform="rotate(' + r + ' 12 12)"/>'; }).join('') + '</g></svg>',
-    e: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 3.7c.6-.2 1.1.4.9 1a7.2 7.2 0 0 0 8.8 9c.7-.2 1.2.4 1 1A8.9 8.9 0 1 1 10 3.7z"/><path opacity=".5" d="M16.7 3.3c.2-.5.8-.5 1 0l.5 1.3 1.3.5c.5.2.5.8 0 1l-1.3.5-.5 1.3c-.2.5-.8.5-1 0l-.5-1.3-1.3-.5c-.5-.2-.5-.8 0-1l1.3-.5z"/></svg>',
-    s: '<svg viewBox="0 0 24 24" fill="currentColor"><path opacity=".5" d="M10.8 8h6.4a4 4 0 0 1 4 4v2.2H10.8z"/><circle cx="6.900" cy="10.700" r="2.300"/><path d="M2 6.200a1.100 1.100 0 0 1 2.200 0v7h16.500c.6 0 1.100.5 1.100 1.100V18a1.100 1.100 0 0 1-2.200 0v-1.700H4.200V18A1.100 1.100 0 0 1 2 18z"/></svg>'.replace(/(\.\d)00/g, '$1') };
-  function paintDk() {
-    var dk = $('#p5Dk'); if (!dk) return;
-    var dh = $('#p5Dkh'); if (dh) dh.innerHTML = T('<b>Dhikret</b> <span>e ditës</span>', '<b>Зикрови</b> <span>за денот</span>');
-    var nmK = { m: T('Mëngjesi', 'Утро'), e: T('Mbrëmja', 'Вечер'), s: T('Para gjumit', 'Пред спиење') };
-    var h = ['m', 'e', 's'].map(function (m) {
-      var t = D.querySelector('#tDhikr [data-dm="' + m + '"]'), sm2 = t && t.querySelector('small'), now = t && t.classList.contains('now');
-      return '<button type="button" data-p5dm="' + m + '"' + (now ? ' class="now"' : '') + '><span class="ic">' + IC[m] + '</span><span class="tx"><b>' + nmK[m] + '</b><small>' + esc(sm2 ? sm2.textContent : '') + '</small></span></button>';
-    }).join('');
-    if (dk.innerHTML !== h) dk.innerHTML = h;
-  }
   var tick = 0;
   function clock() {
     // user 30 Dec 2026: "ora që tregon sa është … hiqe komplet": no clock here, only the time left to the next prayer (namazi.js #hxNext)
